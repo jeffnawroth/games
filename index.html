@@ -41,7 +41,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 [data-menge=viel] #spiele{--n:4;--luft:clamp(16px,2.2vw,30px)}
 @media (max-width:1080px){[data-menge=mittel] #spiele{--n:2}[data-menge=viel] #spiele{--n:3}}
 @media (max-width:700px){[data-menge=viel] #spiele{--n:2}}
-@media (max-width:620px){[data-menge=wenig] #spiele,[data-menge=mittel] #spiele{--n:1}h1{font-size:clamp(30px,10.4vw,46px)}#zufall{width:100%}}
+@media (max-width:620px){[data-menge=wenig] #spiele,[data-menge=mittel] #spiele{--n:1}h1{font-size:clamp(26px,10.2vw,46px)}#zufall{width:100%}}
 
 .kasten{position:relative;display:flex;flex-direction:column;height:100%;padding:12px;border-radius:8px;background:var(--farbe);color:inherit;text-decoration:none;cursor:pointer;
   box-shadow:0 10px 0 var(--dunkel),0 20px 22px #0005;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .18s cubic-bezier(.3,1.6,.6,1),box-shadow .18s}
@@ -451,7 +451,7 @@ function ueberrasche(){
   if(ruhig.matches||karten.length<2)return starte(ziel);
   let rest=6,vorher=null;
   const huepf=()=>{
-    if(rest--){vorher=waehle(karten.filter(k=>k!==vorher&&(rest||k!==ziel)));zeige(vorher);uhr=setTimeout(huepf,170-rest*14)}
+    if(rest--){vorher=waehle(karten.filter(k=>k!==vorher&&(rest||k!==ziel)))||ziel;zeige(vorher);uhr=setTimeout(huepf,170-rest*14)}
     else{zeige(ziel);ziel.a.scrollIntoView({block:"nearest",behavior:"smooth"});uhr=setTimeout(()=>starte(ziel),750)}
   };
   huepf();
