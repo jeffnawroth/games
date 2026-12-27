@@ -7,6 +7,7 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. `index.html` doppelkl
 | [Kometenhüpfer](kometenhuepfer/index.html) | Jump 'n' Run über drei Planeten mit vier Helden |
 | [Gurkenblitz](gurkenblitz/index.html) | Autorennen mit Farn und Gurke quer durch die Riesenstadt, bevor Omas Eintopf kalt wird |
 | [Gurkalender](gurkalender/index.html) | Adventskalender mit 24 Türchen voller verrückter Gurken und einem Album zum Sammeln |
+| [Zwickmöwe](zwickmoewe/index.html) | „Würdest du eher …?“ für zwei: 144 verrückte Fragen für die Fahrt nach Fehmarn und den Urlaub dort |
 
 ## Neues Spiel hinzufügen
 

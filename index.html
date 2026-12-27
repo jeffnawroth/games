@@ -113,6 +113,8 @@ const SPIELE = [
     farbe:"#ffc52e", bild:"gurkenblitz" },
   { ordner:"gurkalender", name:"Gurkalender", satz:"Öffne 24 Türchen. Hinter jedem hüpft eine Gurke hervor!",
     farbe:"#d94a4a", bild:"gurkalender" },
+  { ordner:"zwickmoewe", name:"Zwickmöwe", satz:"Würdest du eher …? 144 verrückte Fragen für zwei.",
+    farbe:"#2f7fd0", bild:"zwickmoewe" },
   // Neue Spiele hier eintragen
 ];
 
@@ -391,6 +393,78 @@ const KALENDERGURKEN=(()=>{
   };
 })();
 
+/* ============ FIGUREN AUS DER ZWICKMÖWE ============ Ursprung = Füße.
+   Möwe ca. 100 × 100, Strandkorbmobil ca. 124 × 104 mit Krebs und Seehund an Bord. */
+const MOEWENBANDE=(()=>{
+  function malAuge(g,x,y,r,t,bx=0,by=0){
+    if(t%4.1<.12){strich(g,"#14202b",r*.4,x-r*.8,y,x+r*.8,y);return}
+    g.fillStyle="#fff";ell(g,x,y,r,r*1.1);g.fillStyle="#14202b";ell(g,x+bx*r*.4,y+by*r*.4,r*.55);g.fillStyle="#fff";ell(g,x+bx*r*.4-r*.17,y+by*r*.4-r*.2,r*.17);
+  }
+  // Die Zwickmöwe, etwa 100 breit und 96 hoch, schaut nach links. auf = Schnabel offen, 0 bis 1
+  function malMoewe(g,t,auf=0){
+    const n=Math.sin(t*2)*1.2;
+    strich(g,"#f08a24",4,-4,-16,-6,-1,-14,-1);strich(g,"#f08a24",4,10,-16,9,-1,1,-1);
+    g.fillStyle="#3b4754";poly(g,30,-38,56,-30,52,-22,26,-22);
+    g.fillStyle="#fbfcfa";g.beginPath();g.moveTo(-30,-60);g.bezierCurveTo(-36,-30,-26,-10,4,-11);g.bezierCurveTo(26,-11,40,-24,38,-36);g.bezierCurveTo(26,-46,10,-48,6,-64);g.closePath();g.fill();
+    g.fillStyle="#dfe7ea";g.beginPath();g.moveTo(-22,-20);g.quadraticCurveTo(-4,-7,18,-14);g.quadraticCurveTo(-2,-16,-22,-20);g.fill();
+    g.save();g.translate(12,-42);g.rotate(-auf*.9+Math.sin(t*2)*.03);
+    g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-14,2);g.bezierCurveTo(-8,-12,18,-8,36,14);g.bezierCurveTo(16,22,-10,18,-14,2);g.fill();
+    g.fillStyle="#3b4754";poly(g,24,3,38,15,20,17);g.restore();
+    g.save();g.translate(0,n);
+    g.fillStyle="#fbfcfa";ell(g,-12,-70,23,21);
+    g.fillStyle="#e8503a";g.beginPath();g.moveTo(-33,-56);g.quadraticCurveTo(-12,-42,9,-58);g.lineTo(10,-49);g.quadraticCurveTo(-12,-34,-32,-47);g.closePath();g.fill();
+    g.fillStyle="#c23a28";poly(g,2,-51,14,-32,5,-28,-5,-46);
+    g.save();g.translate(-27,-65);g.rotate(-auf*.55);g.fillStyle="#d9731a";g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(-14,8,-25,4);g.quadraticCurveTo(-14,-2,2,-5);g.fill();g.restore();
+    if(auf>.15){g.fillStyle="#a3263a";poly(g,-24,-68,-40,-66+auf*5,-26,-61+auf*4)}
+    g.save();g.translate(-27,-69);g.rotate(auf*.4);g.fillStyle="#ffab2e";g.beginPath();g.moveTo(3,-8);g.quadraticCurveTo(-22,-12,-33,4);g.quadraticCurveTo(-33,9,-29,7);g.quadraticCurveTo(-18,2,3,5);g.closePath();g.fill();g.fillStyle="#d9731a";ell(g,-15,-3,2.4,1.4,-.3);g.restore();
+    malAuge(g,-21,-79,7.6,t,-.8,.1);malAuge(g,-4,-79,8.6,t,-.8,.1);
+    strich(g,"#14202b",3.2,-29,-88,-18,-90);strich(g,"#14202b",3.2,-11,-95-auf*3,5,-90-auf*3);
+    strich(g,"#fbfcfa",3,-8,-90,-4,-99,2,-94);
+    g.restore();
+  }
+  // Der Krebs mit dem blauen Eimerhut, etwa 72 breit und 66 hoch
+  function malKrebs(g,t){
+    const w=Math.sin(t*3)*2;
+    for(const s of [-1,1]){for(let i=0;i<3;i++)strich(g,"#b93421",3.6,s*(13+i*4),-13,s*(22+i*5),-11-i*2,s*(21+i*7),-1);
+      strich(g,"#d94a30",6,s*18,-22,s*28,-31+w*s);g.save();g.translate(s*30,-38+w*s);g.scale(s,1);g.fillStyle="#ef5f40";ell(g,0,0,9,10);g.fillStyle="#b93421";poly(g,-1,-1,-3,-13,6,-12);g.restore();
+      strich(g,"#d94a30",4,s*8,-30,s*9,-42)}
+    g.fillStyle="#ef5f40";ell(g,0,-20,24,16);g.fillStyle="#ff8a66";ell(g,-7,-28,9,4,-.2);
+    g.fillStyle="#2380c4";poly(g,-13,-50,-9,-65,9,-65,13,-50);g.fillStyle="#1a639a";kiste(g,-17,-52,34,5,2.5);
+    malAuge(g,-9,-43,6.4,t,.2,.2);malAuge(g,9,-43,6.4,t,.2,.2);
+    g.strokeStyle="#7a1d10";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(0,-22,9,.3,Math.PI-.3);g.stroke();
+  }
+  // Der Seehund mit Schnurrbart und gelber Pudelmütze, etwa 64 breit und 82 hoch
+  function malRobbe(g,t){
+    const w=Math.sin(t*2.4)*.08;
+    g.fillStyle="#5c628c";poly(g,14,-8,38,-12,34,-4,40,2,12,0);
+    g.fillStyle="#7b82b0";g.beginPath();g.moveTo(-24,0);g.bezierCurveTo(-32,-30,-26,-70,0,-70);g.bezierCurveTo(26,-70,32,-30,24,0);g.closePath();g.fill();
+    g.fillStyle="#c9cde6";g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-17,-28,0,-29);g.quadraticCurveTo(17,-28,14,0);g.fill();
+    for(const s of [-1,1]){g.save();g.translate(s*23,-24);g.rotate(s*(-.7+w));g.fillStyle="#5c628c";ell(g,0,8,6,13);g.restore()}
+    malAuge(g,-10,-50,6.2,t,.1,.1);malAuge(g,10,-50,6.2,t,.1,.1);
+    g.fillStyle="#e4e6f3";ell(g,-7,-37,9,7);ell(g,7,-37,9,7);
+    g.fillStyle="#6a4526";g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(-12,-41,-19,-30);g.quadraticCurveTo(-8,-29,0,-34);g.quadraticCurveTo(8,-29,19,-30);g.quadraticCurveTo(12,-41,0,-39);g.fill();
+    g.fillStyle="#14202b";ell(g,0,-42,4.4,3.2);
+    g.fillStyle="#ffcb1f";g.beginPath();g.moveTo(-21,-59);g.quadraticCurveTo(-18,-79,0,-79);g.quadraticCurveTo(18,-79,21,-59);g.closePath();g.fill();
+    g.fillStyle="#e0a800";kiste(g,-23,-63,46,7,3.5);g.fillStyle="#fff3c4";ell(g,0,-80,5.5);
+  }
+  // Das Strandkorbmobil, etwa 124 breit und 104 hoch, fährt nach rechts
+  function malMobil(g,t,rollt=0){
+    const h=Math.abs(Math.sin(t*7))*1.6*(rollt?1:.3);
+    g.save();g.translate(0,-h);
+    strich(g,"#7a5a36",3,-52,-24,-52,-106);g.fillStyle="#e8503a";g.beginPath();g.moveTo(-52,-106);g.quadraticCurveTo(-66,-108+Math.sin(t*5)*3,-80,-99);g.quadraticCurveTo(-66,-94+Math.sin(t*5)*3,-52,-90);g.fill();
+    g.fillStyle="#e3b873";g.beginPath();g.moveTo(-48,-20);g.lineTo(-48,-66);g.quadraticCurveTo(-46,-98,-14,-98);g.lineTo(34,-98);g.quadraticCurveTo(48,-96,48,-78);g.lineTo(48,-20);g.closePath();g.fill();
+    g.fillStyle="#24506e";kiste(g,-41,-84,82,60,10);
+    g.save();g.translate(-19,-28);g.scale(.62,.62);malKrebs(g,t);g.restore();
+    g.save();g.translate(18,-24);g.scale(.62,.62);malRobbe(g,t+1);g.restore();
+    for(let i=0;i<8;i++){const x=-50+i*13;g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.beginPath();g.moveTo(x,-98);g.lineTo(x+13,-98);g.lineTo(x+13,-84);g.arc(x+6.5,-84,6.5,0,Math.PI);g.closePath();g.fill()}
+    g.fillStyle="#d2a35c";kiste(g,-54,-40,112,28,8);
+    g.strokeStyle="#a97b3c";g.lineWidth=1.6;g.beginPath();for(let i=0;i<9;i++){g.moveTo(-50+i*12,-38);g.lineTo(-44+i*12,-14);g.moveTo(-44+i*12,-38);g.lineTo(-50+i*12,-14)}g.stroke();
+    g.fillStyle="#fff2a8";ell(g,57,-28,5,6);g.restore();
+    for(const x of [-32,34]){g.fillStyle="#14202b";ell(g,x,-12,12.5);g.fillStyle="#fdfdf8";ell(g,x,-12,6.5);const a=t*(rollt?9:0);strich(g,"#14202b",2,x-Math.cos(a)*6,-12-Math.sin(a)*6,x+Math.cos(a)*6,-12+Math.sin(a)*6)}
+  }
+  return {moewe:malMoewe,mobil:malMobil};
+})();
+
 /* ============ VORSCHAUBILDER ============
    Ein Bild ist eine Funktion (g, t, blick) und malt auf eine Fläche von 400 × 300.
    g      Zeichenstift (Canvas 2D)
@@ -484,6 +558,31 @@ const BILDER = {
     papier(g,204+v,268-hopp*20,124,136,c=>KALENDERGURKEN.kugelbert(c,t,0));
     papier(g,66+blick*17,290,124,142,c=>KALENDERGURKEN.kasimir(c,t,0));
     papier(g,334+blick*17,290,116,124,c=>KALENDERGURKEN.karla(c,t,0));
+  },
+  zwickmoewe(g,t,blick){
+    // Himmel, Meer und Sundbrücke
+    g.fillStyle=verlauf(g,0,0,0,210,"#7cc8ea","#dff2f7");g.fillRect(0,0,400,300);
+    g.fillStyle="#fff";for(const [x,y,r] of [[70,40,15],[92,36,20],[115,42,14],[300,28,12],[318,24,16],[338,30,11]])ell(g,(x+t*5+30)%460-30+blick*3,y,r*1.4,r*.8);
+    g.fillStyle="#2f8fb5";g.fillRect(0,196,400,104);
+    g.fillStyle="#7cc3d8";for(let i=0;i<14;i++)g.fillRect(streu(i)*400+Math.sin(t+i)*5+blick*4,204+streu(i+30)*30,16,2);
+    const m=200+blick*5;g.strokeStyle="#5f7480";g.lineWidth=2;g.beginPath();for(let i=1;i<14;i++){const q=i/14,x=m-95+190*q;g.moveTo(x,196-Math.sin(q*Math.PI)*92);g.lineTo(x+(q<.5?14:-14),196)}g.stroke();
+    g.lineWidth=7;g.beginPath();for(let i=0;i<=24;i++)g.lineTo(m-95+190*i/24,196-Math.sin(i/24*Math.PI)*92);g.stroke();
+    g.fillStyle="#5f7480";g.fillRect(-10,194,420,7);for(const x of [30,370])g.fillRect(x-4+blick*5,198,8,34);
+    // Straße am Strand
+    const s=blick*9;
+    g.fillStyle="#efd799";g.beginPath();g.moveTo(-20,300);g.lineTo(-20,238);g.quadraticCurveTo(110+s,222,210+s,236);g.quadraticCurveTo(320+s,248,420,230);g.lineTo(420,300);g.fill();
+    g.fillStyle="#46525e";g.fillRect(-10,260,420,40);g.fillStyle="#fdfdf8";for(let i=-1;i<8;i++)g.fillRect(i*60+s*1.4+(100-t*50%60),279,30,4);
+    // Zwei Schilder, die Möwe obendrauf
+    const schild=(x,y,dreh,farbe,innen,buchstabe)=>papier(g,x+blick*11,y,136,176,c=>{
+      c.fillStyle="#8b9aa4";kiste(c,-5,-90,10,90,2);
+      c.save();c.translate(0,-116);c.rotate(dreh+Math.sin(t*1.8+x)*.025);
+      c.fillStyle=farbe;kiste(c,-58,-42,116,84,12);c.strokeStyle=innen;c.lineWidth=4;c.beginPath();c.roundRect(-52,-36,104,72,8);c.stroke();
+      c.fillStyle=innen;c.font="900 58px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(buchstabe,0,3);c.restore();
+    });
+    schild(88,250,-.06,"#0b57a8","#ffffff","A");schild(312,250,.06,"#ffd21f","#14202b","B");
+    const auf=Math.max(0,Math.sin(t*3-1.4));
+    papier(g,204+blick*15,124-Math.abs(Math.sin(t*2.4))*7,130,116,c=>{c.translate(8,0);MOEWENBANDE.moewe(c,t,auf*.8)});
+    papier(g,200+blick*17,291,168,122,c=>{c.translate(8,0);MOEWENBANDE.mobil(c,t,1)});
   },
 };
 

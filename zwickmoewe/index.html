@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zwickmöwe</title>
+<style>
+/* Idee: eine Straße ans Meer. Jede Frage steht auf zwei Verkehrsschildern, A blau und B gelb. */
+:root{
+  --tinte:#14202b;--blau:#0a55a3;--gelb:#ffd21f;--orange:#ff9d2e;--asphalt:#333d47;--asphalt2:#46525e;--weiss:#fdfdf8;
+  --himmel1:#8fd0ee;--himmel2:#dff2f5;--boden:#86bd5c;--fokus:#e0218a;
+  --schild:"DIN Alternate",Bahnschrift,"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-ort=insel]{--himmel1:#7cc6ea;--himmel2:#fdf0d2;--boden:#efd799}
+*{box-sizing:border-box}
+html{background:var(--himmel1);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinte);font-family:var(--schild);font-weight:700;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:4px solid var(--fokus);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.schirm{position:fixed;left:0;right:0;top:0;bottom:0;background:linear-gradient(var(--himmel1),var(--himmel2) 62%)}
+.klein{background:var(--weiss);border-radius:9px;min-height:44px;padding:6px 14px;font-size:17px;box-shadow:0 2px 0 #14202b40}
+.klein:hover{background:#fff6cf}
+.gross{background:var(--gelb);color:var(--tinte);border-radius:12px;min-height:60px;padding:10px 26px;font-size:24px;line-height:1.1;box-shadow:inset 0 0 0 3px var(--gelb),inset 0 0 0 6px var(--tinte)}
+.gross:hover{background:#ffe066}
+.gross:active,.klein:active{transform:translateY(2px)}
+.neben{background:var(--asphalt2);color:#fff;border-radius:12px;min-height:52px;padding:10px 20px;font-size:19px}
+.neben:hover{background:#586675}
+
+/* ---------- Start ---------- */
+#start{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+#start .oben{flex:none;position:relative;padding:max(10px,env(safe-area-inset-top)) 16px 0;display:grid;justify-items:center}
+#start .oben .klein{justify-self:end}
+.ortsschild{position:relative;margin-top:44px;background:var(--gelb);border-radius:14px;padding:16px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--gelb),inset 0 0 0 8px var(--tinte)}
+.ortsschild::before,.ortsschild::after{content:"";position:absolute;top:100%;width:10px;height:90px;background:#8d99a3}
+.ortsschild::before{left:15%}.ortsschild::after{right:15%}
+h1{font-size:clamp(42px,12.5vw,76px);line-height:1;letter-spacing:-.01em}
+.ortsschild p{font-size:clamp(17px,4.6vw,23px);margin-top:4px}
+#moeweStart{position:absolute;right:20px;bottom:calc(100% - 7px);width:96px;height:96px}
+#streckeStart{display:block;width:100%;height:92px;margin-top:6px;position:relative}
+#einst{position:relative;flex:1 0 auto;background:var(--asphalt);color:#fff;border-top:5px solid var(--weiss);padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
+.felder{max-width:900px;margin:auto;display:grid;gap:16px 34px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0 0 8px;font-size:19px}
+.reihe{display:flex;gap:8px;flex-wrap:wrap}
+.wahl{position:relative;flex:1 1 0;display:grid;min-width:max-content}
+.wahl input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.wahl span{display:grid;place-items:center;text-align:center;min-height:54px;padding:8px 12px;border-radius:10px;background:var(--asphalt2);font-size:19px;line-height:1.1}
+.wahl input:checked+span{background:var(--blau);box-shadow:inset 0 0 0 3px var(--blau),inset 0 0 0 5px #fff}
+.wahl input:focus-visible+span{outline:4px solid var(--gelb);outline-offset:2px}
+.namen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.namen label{display:flex;align-items:center;gap:6px;min-width:0}
+.namen canvas{width:50px;height:50px;flex:none}
+.namen input{width:100%;min-width:0;height:52px;border:0;border-radius:10px;background:#fff;color:var(--tinte);padding:0 10px;font-size:20px}
+.schalter{display:flex;align-items:center;gap:14px;min-height:48px;font-size:20px;cursor:pointer}
+.schalter input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:58px;height:34px;border-radius:17px;background:#7d8993;position:relative;cursor:pointer}
+.schalter input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}
+.schalter input:checked{background:#3f9e55}
+.schalter input:checked::after{transform:translateX(24px)}
+.tipp{font-size:17px;line-height:1.35;color:#dbe4ea;margin:4px 0 10px;max-width:46ch}
+.tipp.achtung{color:#ffd9a6}
+#los{position:sticky;bottom:0;z-index:2;background:var(--asphalt);padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;justify-content:center;gap:10px;box-shadow:0 -8px 14px #333d47}
+#los .gross{flex:1 1 auto;max-width:440px}
+@media(min-width:700px){.felder{grid-template-columns:1fr 1fr}#autoFeld{grid-row:span 2}}
+
+/* ---------- Spiel ---------- */
+#spiel{display:flex;flex-direction:column;overflow:hidden}
+.kopf{flex:none;position:relative;z-index:4;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.kopf div{display:flex;gap:8px}
+#frage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;width:100%;max-width:1060px;margin:auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+#auftakt{flex:none;display:flex;align-items:flex-end;min-height:66px;padding:6px 96px 8px 4px;font-size:clamp(23px,6.4vw,38px);line-height:1.05}
+#moewe{position:absolute;z-index:3;right:20px;top:-8px;width:78px;height:78px;cursor:pointer}
+#sonder{flex:none;background:var(--orange);border-radius:9px;margin:0 0 8px;padding:8px 14px;font-size:clamp(17px,4.5vw,23px);line-height:1.15;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 0 4px var(--tinte)}
+#schilder{flex:1 1 auto;min-height:0;position:relative;display:grid;grid-template-rows:1fr 1fr;gap:20px;max-height:520px;padding-bottom:14px}
+#schilder::before,#schilder::after{content:"";position:absolute;top:20px;bottom:-700px;width:11px;background:linear-gradient(90deg,#7b8892,#b4c0c8 45%,#7b8892)}
+#schilder::before{left:14%}#schilder::after{right:14%}
+.schild{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:0;text-align:left;border-radius:14px;padding:12px 18px 12px 16px;transition:opacity .2s,transform .12s}
+.schild.a{background:var(--blau);color:#fff;box-shadow:inset 0 0 0 4px var(--blau),inset 0 0 0 7px #fff,0 5px 0 #0003}
+.schild.b{background:var(--gelb);color:var(--tinte);box-shadow:inset 0 0 0 4px var(--gelb),inset 0 0 0 7px var(--tinte),0 5px 0 #0003}
+.schild:not(:disabled):hover{transform:scale(1.012)}
+.schild:not(:disabled):active{transform:scale(.98)}
+.schild:disabled{cursor:default;opacity:1}
+.schild.weg{opacity:.5}
+.schild b{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:9px;font-size:clamp(24px,6vw,36px)}
+.schild.a b{background:#fff;color:var(--blau)}.schild.b b{background:var(--tinte);color:var(--gelb)}
+.schild .text{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;line-height:1.14;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+#schilder.ganz .text{overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+.schild .text span{min-width:0;max-width:100%}
+.marken{position:absolute;right:18px;bottom:-21px;display:flex;gap:4px;z-index:2}
+.marken canvas{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--tinte);animation:plopp .25s both}
+.marken canvas.tipp1{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--fokus)}
+@keyframes plopp{from{transform:scale(.2)}60%{transform:scale(1.18)}}
+#strecke{flex:none;display:block;width:100%;height:clamp(70px,14vh,150px);position:relative;z-index:1}
+#tafel{flex:none;position:relative;z-index:2;background:var(--asphalt);color:#fff;border-top:5px solid var(--weiss);padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;justify-content:center}
+.tafelInnen{width:100%;max-width:1032px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.ansage{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.ansage canvas{flex:none;width:56px;height:56px;background:#fff;border-radius:50%}
+.ansage h2{font-size:clamp(21px,5.6vw,30px);line-height:1.08;overflow-wrap:anywhere}
+.ansage p{font-size:clamp(17px,4.6vw,21px);line-height:1.2;color:#dbe4ea;margin-top:3px;overflow-wrap:anywhere}
+.knoepfe{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.knoepfe .gross{flex:1}
+.knoepfe .neben{min-height:46px;font-size:17px;padding:6px 14px}
+#zaehler{font-size:17px;color:#dbe4ea;white-space:nowrap}
+.wurf #schilder .schild{animation:wurf .62s cubic-bezier(.2,1.25,.45,1) both}
+.wurf #schilder .schild.b{animation-delay:.2s}
+.wurf #sonder{animation:wurf .5s .35s cubic-bezier(.2,1.25,.45,1) both}
+@keyframes wurf{0%{transform:translate(34%,-120px) scale(.06) rotate(-200deg);opacity:0}15%{opacity:1}100%{transform:none}}
+@media(orientation:landscape) and (min-width:540px){
+  #schilder{grid-template:1fr/1fr 1fr;gap:22px;max-height:330px}
+  #schilder::before{left:23%}#schilder::after{right:23%}
+  .tafelInnen{flex-direction:row;align-items:center;min-height:74px;gap:18px}
+  .knoepfe{flex:none}
+  .ansage{flex:1}
+  #auftakt{justify-content:center;padding-left:96px;font-size:clamp(22px,4.4vw,40px)}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:480px){
+  #auftakt{position:absolute;left:96px;right:230px;bottom:100%;min-height:0;padding:0 0 9px;font-size:clamp(18px,3.4vw,25px);z-index:5;pointer-events:none}
+  #frage{padding-top:14px}
+  #moewe{width:66px;height:66px;top:-46px;right:calc(50% - 33px);display:none}
+  #schilder{padding-bottom:12px}
+  .schild{padding:9px 14px 9px 12px;gap:10px}
+  .schild b{font-size:22px}
+  .marken canvas{width:42px;height:42px}.marken{bottom:-14px}
+  #strecke{height:56px}
+  #tafel{padding-top:7px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+  .tafelInnen{min-height:62px}
+  .ansage canvas{width:48px;height:48px}
+  .ansage h2{font-size:20px}.ansage p{font-size:17px}
+  #sonder{font-size:17px;padding:6px 12px;margin-bottom:8px}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:350px){
+  #strecke{height:42px}#frage{padding-top:8px}#tafel{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}.tafelInnen{min-height:54px}
+  .ansage h2{font-size:18px}.ansage p{font-size:16px;line-height:1.1}.knoepfe .gross{min-height:50px;font-size:20px}
+}
+@media(max-width:360px){.ansage{gap:9px}.marken canvas{width:40px;height:40px}.ansage canvas{width:46px;height:46px}.ansage h2{font-size:20px}.ansage p{font-size:16px;line-height:1.15}.klein{padding:6px 10px;font-size:16px}.schild{padding:10px 14px 10px 12px;gap:10px}#auftakt{min-height:52px}#moewe{width:62px;height:62px;top:-4px}}
+
+/* ---------- Auswertung ---------- */
+#ende{overflow-y:auto;background:var(--asphalt);color:#fff}
+#bild{display:block;width:100%;height:210px;background:linear-gradient(#7cc6ea,#fdf0d2)}
+.urkunde{max-width:720px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.urkunde h2{font-size:clamp(30px,8.4vw,50px);line-height:1.02;color:var(--gelb);text-wrap:balance}
+.urkunde .satz{font-size:clamp(19px,5vw,24px);line-height:1.3}
+#zahlen{display:grid;gap:12px;margin:0;padding:0;list-style:none;font-size:19px;line-height:1.25}
+.balken{height:16px;border-radius:8px;background:#1f272e;margin-top:6px;overflow:hidden}
+.balken i{display:block;height:100%;border-radius:8px;background:var(--gelb)}
+.moment{font-size:18px;line-height:1.35;color:#dbe4ea}
+.moment strong{color:#fff}
+#ende .knoepfe{flex-wrap:wrap;justify-content:flex-start}
+#ende .knoepfe .gross{flex:1 1 220px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="schirm" id="start">
+  <div class="oben">
+    <button class="klein" data-ton></button>
+    <div class="ortsschild">
+      <canvas id="moeweStart" aria-hidden="true"></canvas>
+      <h1>Zwickmöwe</h1>
+      <p>Würdest du eher …?</p>
+    </div>
+  </div>
+  <canvas id="streckeStart" aria-hidden="true"></canvas>
+  <form id="einst" autocomplete="off">
+    <div class="felder">
+      <fieldset><legend>Wo seid ihr?</legend><div class="reihe">
+        <label class="wahl"><input type="radio" name="bereich" value="fahrt"><span>Auf der Fahrt</span></label>
+        <label class="wahl"><input type="radio" name="bereich" value="fehmarn"><span>Auf Fehmarn</span></label>
+        <label class="wahl"><input type="radio" name="bereich" value="gemischt"><span>Alles gemischt</span></label>
+      </div></fieldset>
+      <fieldset><legend>Wie spielt ihr?</legend><div class="reihe">
+        <label class="wahl"><input type="radio" name="modus" value="beide"><span>Beide antworten</span></label>
+        <label class="wahl"><input type="radio" name="modus" value="rate"><span>Rate den anderen</span></label>
+      </div></fieldset>
+      <fieldset><legend>Wer spielt mit?</legend><div class="namen">
+        <label><canvas data-figur="0" aria-hidden="true"></canvas><input id="name0" maxlength="14" aria-label="Name von Spieler 1" enterkeyhint="done"></label>
+        <label><canvas data-figur="1" aria-hidden="true"></canvas><input id="name1" maxlength="14" aria-label="Name von Spieler 2" enterkeyhint="done"></label>
+      </div></fieldset>
+      <fieldset id="autoFeld">
+        <label class="schalter"><input type="checkbox" id="vorlesen">Vorlesemodus fürs Auto</label>
+        <p class="tipp" id="vorlesenText"></p>
+        <div id="handyFeld"><p class="tipp">Wer hält das Handy und liest vor?</p><div class="reihe">
+          <label class="wahl"><input type="radio" name="handy" value="0"><span id="handy0"></span></label>
+          <label class="wahl"><input type="radio" name="handy" value="1"><span id="handy1"></span></label>
+        </div></div>
+      </fieldset>
+      <fieldset><legend>Wie lang ist die Reise?</legend><div class="reihe">
+        <label class="wahl"><input type="radio" name="strecke" value="10"><span>10 Fragen</span></label>
+        <label class="wahl"><input type="radio" name="strecke" value="20"><span>20 Fragen</span></label>
+        <label class="wahl"><input type="radio" name="strecke" value="40"><span>40 Fragen</span></label>
+      </div></fieldset>
+      <fieldset>
+        <label class="schalter" id="selbstFeld" hidden><input type="checkbox" id="selbst">Handy liest jede Frage vor</label>
+        <p class="tipp" id="vorrat"></p>
+      </fieldset>
+    </div>
+  </form>
+  <div id="los"><button class="neben" id="neu" hidden>Neue Reise</button><button class="gross" id="losfahren">Losfahren</button></div>
+</section>
+
+<section class="schirm" id="spiel" hidden>
+  <div class="kopf"><button class="klein" id="menue">Menü</button><div><button class="klein" id="sprich" hidden>Vorlesen</button><button class="klein" data-ton></button></div></div>
+  <div id="frage">
+    <p id="auftakt">Würdest du eher …</p>
+    <canvas id="moewe" aria-hidden="true"></canvas>
+    <p id="sonder" hidden></p>
+    <div id="schilder">
+      <button class="schild a" id="wahlA"><b>A</b><span class="text"><span></span></span><span class="marken"></span></button>
+      <button class="schild b" id="wahlB"><b>B</b><span class="text"><span></span></span><span class="marken"></span></button>
+    </div>
+  </div>
+  <canvas id="strecke" role="img" aria-label="Reise-Fortschritt"></canvas>
+  <div id="tafel"><div class="tafelInnen">
+    <div class="ansage" aria-live="polite"><canvas id="dran" aria-hidden="true"></canvas><div><h2 id="titel"></h2><p id="unter"></p></div></div>
+    <div class="knoepfe"><button class="neben" id="zurueck"></button><span id="zaehler"></span><button class="gross" id="weiter" hidden></button></div>
+  </div></div>
+</section>
+
+<section class="schirm" id="ende" hidden>
+  <canvas id="bild" aria-hidden="true"></canvas>
+  <div class="urkunde">
+    <p class="satz" id="endeOben"></p>
+    <h2 id="endeTitel"></h2>
+    <p class="satz" id="endeSatz"></p>
+    <ul id="zahlen"></ul>
+    <p class="moment" id="einig" hidden></p>
+    <p class="moment" id="uneinig" hidden></p>
+    <p class="moment" id="fakt"></p>
+    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+/*<LOGIK>*/
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  UNSERE FRAGEN – hier könnt ihr eigene dazuschreiben                   ║
+   ╚══════════════════════════════════════════════════════════════════════╝
+   Jede Zeile ist eine Frage mit zwei Seiten. Davor denkt ihr euch "Würdest du eher ...":
+
+     ["ein Eis essen", "eine Waffel essen"],
+
+   Wichtig: beide Seiten in Anführungszeichen, ein Komma dazwischen, ein Komma ans Zeilenende.
+   Höchstens etwa 60 Zeichen pro Seite. Für Anführungszeichen im Text „so“ schreiben. */
+const FRAGEN = {
+
+  // ---------- AUF DER FAHRT ----------
+  fahrt: [
+    ["mit einem Auto fahren, das bei jedem Bremsen pupst", "mit einem Auto fahren, das bei jedem Blinken rülpst"],
+    ["in einem rollenden Baumhaus reisen", "in einem rollenden Bällebad reisen"],
+    ["in einem Stau stehen, in dem alle zusammen singen", "freie Fahrt haben, aber im Radio läuft nur Blockflöte"],
+    ["einen Tag lang nur flüstern", "einen Tag lang nur singen"],
+    ["ein Navi haben, das wie ein Pirat redet", "ein Navi haben, das nur in Reimen redet"],
+    ["als Proviant nur kalte Nudeln dabeihaben", "als Proviant nur warme Gurkenscheiben dabeihaben"],
+    ["an einer Raststätte für Riesen halten", "an einer Raststätte für Zwerge halten"],
+    ["jeder Kuh einen Namen geben müssen", "jedem Lastwagen eine gute Reise wünschen müssen"],
+    ["einen Kofferraum haben, so groß wie eine Turnhalle", "einen Koffer haben, der dir von allein hinterherrollt"],
+    ["neben einem Lama sitzen, das ständig niest", "neben einem Wildschwein sitzen, das laut schnarcht"],
+    ["Scheibenwischer haben, die im Takt klatschen", "Scheinwerfer haben, die lustige Bilder malen"],
+    ["die Wolken umformen können", "die Farbe des Himmels aussuchen können"],
+    ["bei jeder Brücke leise „Juhu“ flüstern müssen", "bei jedem Tunnel mit den Zehen wackeln müssen"],
+    ["ein Auto aus Schokolade haben, das nie schmilzt", "ein Auto aus Käse haben, das nie stinkt"],
+    ["in einem Bus voller Papageien mitfahren", "in einem Bus voller Schafe mitfahren"],
+    ["eine Mütze aus Salamischeiben tragen", "Handschuhe aus Käsescheiben tragen"],
+    ["eine Kanne haben, in der nie der Kakao ausgeht", "eine Dose haben, in der nie die Kekse ausgehen"],
+    ["in jedem Dorf von einer Blaskapelle begrüßt werden", "in jedem Dorf von einem Eichhörnchen einen Witz hören"],
+    ["mit einem Kamel verreisen, das alles besser weiß", "mit einem Esel verreisen, der alles zweimal fragt"],
+    ["nie wieder im Stau stehen", "nie wieder an einer Kasse anstehen"],
+    ["auf einer Straße aus Trampolinen reisen", "auf einer Straße aus Wackelpudding reisen"],
+    ["im Bauch eines freundlichen Wals verreisen", "im Beutel eines riesigen Kängurus verreisen"],
+    ["mit Autos reden können", "mit Kühen reden können"],
+    ["Kaugummi mit Gemüsesuppengeschmack kauen", "Gemüsesuppe mit Kaugummigeschmack löffeln"],
+    ["einen Lastwagen voller Luftballons geschenkt bekommen", "einen Lastwagen voller Knete geschenkt bekommen"],
+    ["ein Auto haben, das jeden Pups laut ansagt", "einen Rucksack haben, der jeden Keksdieb verpetzt"],
+    ["im Auto eine Popcornmaschine haben", "im Auto einen Kühlschrank voller Pudding haben"],
+    ["in fünf Minuten da sein, aber ohne Koffer", "in fünf Stunden da sein, aber mit drei Pausen in der Eisdiele"],
+    ["mit der Nase blinken können", "mit den Ohren hupen können"],
+    ["durch einen Tunnel voller Glitzer fahren", "durch eine Waschanlage voller Himbeersoße fahren"],
+    ["eine Stunde lang jedes Wort rückwärts sagen", "eine Stunde lang nur in Tierlauten reden"],
+    ["einen fliegenden Teppich mit Sitzheizung haben", "ein U-Boot mit Rutsche haben"],
+    ["eine Reisegruppe aus Schnecken anführen", "eine Reisegruppe aus Flöhen anführen"],
+    ["auf eine Toilette gehen, die laut applaudiert", "auf eine Toilette gehen, die dich mit Namen begrüßt"],
+    ["für den Urlaub nur eine Zahnbürste einpacken", "für den Urlaub alles außer der Zahnbürste einpacken"],
+    ["einen Sitz haben, der dich am Rücken krault", "einen Sitz haben, der dir Witze erzählt"],
+    ["in jeder Pause einen neuen Hut bekommen", "in jeder Pause einen neuen Spitznamen bekommen"],
+    ["Pommes mit Vanillesoße essen", "Waffeln mit Ketchup essen"],
+    ["in einem Zug aus Gurken fahren", "in einem Heißluftballon aus Unterhosen fliegen"],
+    ["immer wissen, wie lange die Fahrt noch dauert", "immer wissen, was es am Ziel zu essen gibt"],
+    ["einen kleinen Stern mitnehmen dürfen", "eine kleine Wolke mitnehmen dürfen"],
+    ["eine Stunde lang alles über Kartoffeln erzählt bekommen", "eine Stunde lang alles über Staubsauger erzählt bekommen"],
+    ["zehn Minuten lang gar nicht lachen dürfen", "zehn Minuten lang über jedes Wort lachen müssen"],
+    ["eine Hupe haben, die wiehert", "eine Hupe haben, die „Entschuldigung“ sagt"],
+    ["in einem Land leben, in dem alle Straßen Rutschen sind", "in einem Land leben, in dem alle Häuser Räder haben"],
+    ["einen Zwerg im Handschuhfach haben, der Kekse backt", "einen Zwerg im Handschuhfach haben, der Musik macht"],
+    ["in einem Auto übernachten, das schnurrt", "in einem Zug übernachten, der Geschichten erzählt"],
+    ["einen Regenbogen als Rutsche benutzen", "einen Regenbogen als Schal tragen"],
+    ["unsichtbar sein, aber ständig laut pfeifen", "fliegen können, aber nur so hoch wie ein Stuhl"],
+    ["vier Arme haben, die sich ständig streiten", "vier Beine haben, die alle woandershin wollen"],
+    ["jeden Tag Geburtstag haben, aber nie Kuchen", "jeden Tag Kuchen haben, aber nie Geburtstag"],
+    ["die Zeit anhalten können, aber nur beim Zähneputzen", "die Zeit vorspulen können, aber nur beim Nudelkochen"],
+    ["Haare aus Spaghetti haben", "Fingernägel aus Schokolade haben"],
+    ["ein Haustier haben, das so groß wie ein Bus ist", "ein Haustier haben, das so klein wie ein Krümel ist"],
+    ["mit 100 aufgeregten Flamingos verreisen", "mit einem einzigen beleidigten Elefanten verreisen"],
+    ["einen Freizeitpark für Regenwürmer bauen", "eine Disco für Marienkäfer bauen"],
+    ["einen Tag lang nur Fragen stellen dürfen", "einen Tag lang nur mit Ja oder Nein antworten dürfen"],
+    ["beim Reden Seifenblasen machen", "beim Lachen Konfetti streuen"],
+    ["einen Roboter haben, der alles aufräumt, aber ständig jammert", "einen Roboter haben, der gar nichts tut, aber tolle Witze macht"],
+    ["ein Eis erfinden, das nach Regen schmeckt", "einen Regen erfinden, der nach Eis schmeckt"],
+    ["überallhin hüpfen statt gehen", "überallhin rückwärts statt vorwärts gehen"],
+    ["einen Radiosender hören, auf dem nur Hunde singen", "einen Radiosender hören, auf dem Babys das Wetter ansagen"],
+    ["einen Schatz finden, den du niemandem zeigen darfst", "eine Krone finden, die du nie wieder abnehmen darfst"],
+    ["als Riese in einem winzigen Auto sitzen", "als Zwerg einen riesigen Bus putzen"],
+    ["im Winter mit dem Schlitten bis ans Meer fahren", "im Sommer mit dem Segelboot bis in die Berge fahren"],
+    ["bei Regen aus jedem Tropfen Musik hören", "bei Nebel überall freundliche Drachen entdecken"],
+    ["einen kitzeligen Löwen frisieren", "einer eitlen Giraffe einen Schal aussuchen"],
+    ["alle Leute mit „Eure Majestät“ anreden", "nach jedem Satz „quak“ sagen"],
+    ["mit einem Stinktier Verstecken spielen", "mit einem Faultier Fangen spielen"],
+    ["auf dem Mond eine Raststätte eröffnen", "unter Wasser eine Tankstelle für U-Boote eröffnen"],
+    ["einen Müsliriegel haben, der nie kleiner wird", "ein Eis haben, das jede Minute die Sorte wechselt"],
+    ["die Gedanken von Pommes hören können", "die Gedanken von Ampeln hören können"],
+  ],
+
+  // ---------- AUF FEHMARN ----------
+  fehmarn: [
+    ["ein Fischbrötchen mit Schokosoße essen", "ein Vanilleeis mit sauren Gurken essen"],
+    ["eine Möwe als Wecker haben", "einen Krebs als Friseur haben"],
+    ["in einem Leuchtturm wohnen", "in einem riesigen Strandkorb wohnen"],
+    ["im Bademantel kitesurfen", "mit Zylinder und Fliege kitesurfen"],
+    ["so stark pusten können wie der Wind", "so laut kreischen können wie eine Möwe"],
+    ["im Zelt neben einem schnarchenden Walross schlafen", "in der Ferienwohnung unter einem tanzenden Elefanten schlafen"],
+    ["eine Sandburg bauen, die ewig hält", "eine Sandburg bauen, in der du wohnen kannst"],
+    ["mit nassen Socken jonglieren", "mit rohen Eiern kegeln"],
+    ["einen Tag lang Sand in den Schuhen haben", "einen Tag lang Wasser in den Schuhen haben"],
+    ["in Badesachen durch Pfützen springen", "in Gummistiefeln am Sonnenstrand liegen"],
+    ["an die Sundbrücke eine Riesenhose zum Trocknen hängen", "an die Sundbrücke eine Riesenschaukel hängen"],
+    ["dein Fischbrötchen an eine Möwe verlieren", "deine Mütze an den Wind verlieren"],
+    ["auf der Fähre jede Durchsage singen", "vom Leuchtturm jedem Schiff Gute Nacht sagen"],
+    ["einen Strandtag ohne Eis verbringen", "einen Strandtag ohne Schaufel verbringen"],
+    ["Muscheln finden, die Witze erzählen", "Steine finden, die im Dunkeln leuchten"],
+    ["Flaschenpost von einem höflichen Piraten bekommen", "Flaschenpost von einem verliebten Kraken bekommen"],
+    ["seitwärts gegen einen Krebs um die Wette laufen", "im Schlafsack gegen eine Schnecke um die Wette hüpfen"],
+    ["den Strand mit einem Teelöffel umgraben", "das Meer mit einer Suppenkelle umrühren"],
+    ["einen Drachen haben, der wie eine Unterhose aussieht", "einen Drachen haben, der bei jedem Looping pupst"],
+    ["ein Zelt haben, das innen ein Schloss ist", "eine Ferienwohnung haben, die nur aus Hängematten besteht"],
+    ["im Winter am Strand einen Schneemann bauen", "im Winter am Strand heißen Kakao trinken"],
+    ["einen Seehund als Bademeister haben", "einen Pinguin als Eisverkäufer haben"],
+    ["alle fünf Leuchttürme der Insel kunterbunt anmalen", "allen fünf Leuchttürmen der Insel Riesenmützen stricken"],
+    ["auf einem Leuchtturm frühstücken", "auf einer Fähre zu Abend essen"],
+    ["einen Tag lang nur seitwärts gehen wie ein Krebs", "einen Tag lang nur blubbern wie ein Fisch"],
+    ["eine Möwe sein, die Angst vor Wasser hat", "ein Fisch sein, der Angst vor Blubberblasen hat"],
+    ["Algen als Perücke tragen", "Muscheln als Ohrringe bis zum Knie tragen"],
+    ["am Regentag Karten gegen einen schummelnden Seehund spielen", "am Regentag Pfannkuchen mit einer krümelnden Möwe backen"],
+    ["beim Radfahren immer Rückenwind haben", "beim Baden immer Sonne haben"],
+    ["alle Sandkörner in einem Eimer zählen", "einen ganzen Tag lang alle Wellen zählen"],
+    ["einen Strandkorb mit Raketenantrieb haben", "eine Luftmatratze mit eingebauter Eismaschine haben"],
+    ["einen Geheimgang zum Strand entdecken", "einen Geheimgang zur Eisdiele entdecken"],
+    ["vom Wind eine Brokkoli-Frisur bekommen", "vom Salzwasser grüne Haare bekommen"],
+    ["ein Fischbrötchen ohne Fisch essen", "ein Fischbrötchen ohne Brötchen essen"],
+    ["einen Goldschatz finden, der nach altem Fisch stinkt", "eine kleine Muschel finden, die einen Wunsch erfüllt"],
+    ["mit einem durchsichtigen U-Boot durchs Meer fahren", "mit einem durchsichtigen Ballon über die Insel fliegen"],
+    ["Gummistiefel voller Wackelpudding anziehen", "eine Regenjacke voller Spaghetti anziehen"],
+    ["einen Tag lang eine Möwe sein", "einen Tag lang ein Seehund sein"],
+    ["den Wind in einer Tüte mit nach Hause nehmen", "das Meeresrauschen in einer Dose mit nach Hause nehmen"],
+    ["am Regentag eine Höhle aus Decken bauen", "am Regentag ein Piratenschiff aus Stühlen bauen"],
+    ["mit Sonnencreme weiß wie ein Schneemann aussehen", "eine Sonnenbrille so breit wie ein Fahrrad tragen"],
+    ["im Laden mit Muscheln bezahlen", "im Laden mit Witzen bezahlen"],
+    ["ein Hotel für müde Möwen eröffnen", "eine Schule für freche Krebse eröffnen"],
+    ["mit dem Trecker zum Strand fahren", "auf einem Pony zum Bäcker reiten"],
+    ["in einer Kutsche sitzen, die 100 Krebse ziehen", "in einem Boot sitzen, das 100 Enten ziehen"],
+    ["das Meer nach Limonade schmecken lassen", "den Sand nach Vanille duften lassen"],
+    ["im Frühling mit Hummeln picknicken", "im Herbst mit Igeln in Laubhaufen toben"],
+    ["mit Taucherbrille frühstücken", "mit Schwimmflossen einkaufen gehen"],
+    ["eine Postkarte schreiben, die sich selbst vorliest", "eine Postkarte schreiben, die nach Pommes riecht"],
+    ["eine Nacht im Strandkorb schlafen", "eine Nacht in der Hängematte schlafen"],
+    ["jeden Morgen eine Überraschung am Strand finden", "jeden Morgen ein anderes Tier vor der Tür begrüßen"],
+    ["auf einer Insel leben, auf der Kinder die Regeln machen", "auf einer Insel leben, auf der Hunde die Regeln machen"],
+    ["mit einem Kite aus Pizza surfen", "auf einem Surfbrett aus Knäckebrot surfen"],
+    ["einem Hering das Radfahren beibringen", "einer Möwe das Dankesagen beibringen"],
+    ["einen Chor aus Muscheln dirigieren", "ein Ballett aus Krebsen leiten"],
+    ["Minigolf mit einer Banane als Schläger spielen", "Minigolf mit einer Kartoffel als Ball spielen"],
+    ["eine Stunde lang Seemannslieder singen", "eine Stunde lang wie ein Seebär brummen"],
+    ["in einer Ferienwohnung wohnen, die auf dem Kopf steht", "in einer Ferienwohnung wohnen, die auf Stelzen spaziert"],
+    ["Zeltheringe haben, die ständig plaudern", "eine Luftpumpe haben, die ständig pupst"],
+    ["Algensuppe durch einen Strohhalm schlürfen", "Kekse mit Fischgeschmack knabbern"],
+    ["einen Regenschirm haben, aus dem es Bonbons regnet", "Gummistiefel haben, die über Wasser laufen können"],
+    ["nie wieder Sand zwischen den Zehen haben", "nie wieder Salzwasser in der Nase haben"],
+    ["gegen einen Maulwurf um die Wette buddeln", "gegen einen Pinguin um die Wette Eis essen"],
+    ["den Leuchtturm wie eine Disco blinken lassen", "die Fähre wie ein Einhorn glitzern lassen"],
+    ["mit einem Fernglas in die Zukunft sehen", "mit einer Muschel in die Vergangenheit hören"],
+    ["mit einer Möwe reden, die nur schimpft", "mit einem Seehund reden, der nur angibt"],
+    ["den Nikolaus beim Kitesurfen treffen", "den Osterhasen auf der Fähre treffen"],
+    ["barfuß in kaltem Kartoffelbrei stehen", "mit den Händen in lauwarmem Fischglibber wühlen"],
+    ["ein Handtuch so groß wie ein Fußballfeld haben", "einen Eimer haben, der nie voll wird"],
+    ["vom Wind zum Bäcker gepustet werden", "von 50 Möwen bis vor die Haustür getragen werden"],
+    ["Schwimmunterricht von einer strengen Ente bekommen", "Hüpfunterricht von einem ungeduldigen Frosch bekommen"],
+    ["abends am Meer Sterne zählen", "morgens am Meer Möwen zählen"],
+  ],
+};
+
+/* SONDERWÜRFE tauchen ab und zu auf.
+   art "extra":     kommt zu einer normalen Frage dazu.
+   art "eigen":     statt einer Frage. {wer} wird durch einen Namen ersetzt.
+   art "bewegung":  zum Zappeln, erscheint nie beim Vorlesen und nie auf der Fahrt.
+   Alles bei "extra" und "eigen" muss auch der Fahrer mitmachen können: nur reden, nichts anfassen, nichts anschauen. */
+const SONDER = [
+  { art:"extra", text:"Begründet eure Wahl wie Piraten. Arrr!" },
+  { art:"extra", text:"Begründet flüsternd. Ein Krebs schläft!" },
+  { art:"extra", text:"Begründet wie in den Nachrichten." },
+  { art:"extra", text:"Singt eure Begründung. Schief ist schön!" },
+  { art:"extra", text:"Begründet wie eine hungrige Möwe." },
+  { art:"extra", text:"Begründet mit genau drei Wörtern." },
+  { art:"extra", text:"Begründet wie eine uralte Schildkröte." },
+  { art:"extra", text:"Begründet wie ein Roboter. Piep!" },
+  { art:"extra", text:"Begründet wie eine vornehme Königin." },
+  { art:"extra", text:"Lobt die Seite, die ihr NICHT nehmt." },
+  { art:"extra", text:"Begründet, ohne „weil“ zu sagen." },
+  { art:"extra", text:"In die Begründung muss „Fischbrötchen“." },
+  { art:"extra", text:"Erfindet eine Schlagzeile zu eurer Wahl." },
+  { art:"eigen", text:"{wer} denkt sich selbst eine Frage aus!" },
+  { art:"eigen", text:"{wer} erfindet eine Frage mit einem Tier!" },
+  { art:"eigen", text:"{wer} erfindet eine eklige Essensfrage!" },
+  { art:"eigen", text:"{wer} erfindet eine Frage über heute!" },
+  { art:"bewegung", text:"Begründet auf einem Bein!" },
+  { art:"bewegung", text:"Begründet ohne Worte, nur mit Gesten!" },
+  { art:"bewegung", text:"Begründet mit klappernden Krebsscheren-Händen!" },
+];
+
+// Echte Fakten, nachgelesen bei ostsee.de und Wikivoyage (Dezember 2026)
+const FAKTEN = [
+  "Die Fehmarnsundbrücke hat einen Spitznamen: Kleiderbügel. Schaut mal auf ihre Form!",
+  "Die Fehmarnsundbrücke ist 963 Meter lang und wurde 1963 eingeweiht.",
+  "Auf Fehmarn stehen fünf Leuchttürme. Auf den in Flügge kann man hinaufsteigen.",
+  "Im Vogelreservat Wallnau rasten viele Zugvögel auf ihrer Reise.",
+];
+
+const VORGABE = ["Neffe","Onkel"], BEREICHE = ["fahrt","fehmarn","gemischt"], STRECKEN = [10,20,40];
+const EIGEN = "eigen"; // Kennung einer selbst ausgedachten Frage
+
+// Fragen werden an ihrem Text erkannt. So darf man die Liste umsortieren und ergänzen, ohne den Spielstand zu stören.
+function kennung(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function baueKatalog(fragen){
+  const da=new Set(),liste=[];
+  for(const bereich of ["fahrt","fehmarn"])for(const f of (fragen[bereich]||[])){
+    if(!Array.isArray(f)||typeof f[0]!=="string"||typeof f[1]!=="string"||!f[0].trim()||!f[1].trim())continue; // Tippfehler überspringen
+    const id=kennung(f[0].trim()+"|"+f[1].trim());
+    if(!da.has(id)){da.add(id);liste.push({id,a:f[0].trim(),b:f[1].trim(),bereich})}
+  }
+  return liste;
+}
+const KATALOG = baueKatalog(FRAGEN);
+const WUERFE = SONDER.map(s=>({...s,id:kennung(s.text)}));
+const frageMit = id=>KATALOG.find(f=>f.id===id), wurfMit = id=>WUERFE.find(s=>s.id===id);
+const topf = bereich=>KATALOG.filter(f=>bereich==="gemischt"||f.bereich===bereich);
+const wuerfeFuer = S=>WUERFE.filter(s=>s.art!=="bewegung"||(S.bereich==="fehmarn"&&!S.vorlesen));
+
+// Zieht etwas Ungesehenes. Erst wenn alles aus diesem Topf dran war, geht er von vorn los.
+function zieheAus(liste,gesehen,letzte,zufall){
+  if(!liste.length)return null;
+  let offen=liste.filter(x=>!gesehen.has(x.id));
+  if(!offen.length){
+    for(const x of liste)gesehen.delete(x.id);
+    offen=liste.length>1?liste.filter(x=>x.id!==letzte):liste;
+  }
+  const x=offen[Math.min(offen.length-1,Math.floor(zufall()*offen.length))];
+  gesehen.add(x.id);return x;
+}
+
+/* Wer tippt wann? Eine Runde hat immer zwei Schritte.
+   wer = wessen Zug, art = "antwort" (eigene Wahl) oder "tipp" (raten, was der andere wählt).
+   Im Vorlesemodus bleibt das Handy bei einer Person. Wird die andere erraten, muss der Tipp ZUERST kommen,
+   denn deren Antwort hört man ja laut. */
+function planeSchritte(modus,vorlesen,handy,nr){
+  if(modus==="beide"){const erst=vorlesen?handy:nr%2;return [{wer:erst,art:"antwort"},{wer:1-erst,art:"antwort"}]}
+  const geheim=nr%2,rater=1-geheim,A={wer:geheim,art:"antwort"},T={wer:rater,art:"tipp"};
+  return vorlesen&&geheim!==handy?[T,A]:[A,T];
+}
+function neueReise(S){S.reise={ziel:S.strecke,angekommen:false,verlauf:[],runde:null}}
+function neueRunde(S,zufall){
+  const R=S.reise;let sonder=null,frage=null;
+  if(--S.bisSonder<=0){
+    sonder=zieheAus(wuerfeFuer(S),S.sonderGesehen,S.letzterSonder,zufall);
+    if(sonder)S.letzterSonder=sonder.id;
+    S.bisSonder=4+Math.floor(zufall()*4);
+  }
+  if(!sonder||sonder.art!==EIGEN){frage=zieheAus(topf(S.bereich),S.gesehen,S.letzte,zufall);if(frage)S.letzte=frage.id}
+  R.runde={frage:frage?frage.id:EIGEN,sonder:sonder?sonder.id:null,wer:zufall()<.5?0:1,modus:S.modus,vorlesen:S.vorlesen,handy:S.handy,wahl:[]};
+}
+const planVon = R=>planeSchritte(R.runde.modus,R.runde.vorlesen,R.runde.handy,fertig(R)?R.verlauf.length-1:R.verlauf.length);
+const fertig = R=>!!R.runde&&R.runde.wahl.length===2;
+function waehle(R,seite){
+  if(!R.runde||fertig(R)||(seite!==0&&seite!==1))return false;
+  const plan=planVon(R),w=R.runde.wahl;w.push(seite);
+  if(w.length===2){
+    const s=[0,0];plan.forEach((p,i)=>s[p.wer]=w[i]);
+    R.verlauf.push({f:R.runde.frage,m:R.runde.modus,s,g:R.runde.modus==="rate"?plan.find(p=>p.art==="antwort").wer:0});
+  }
+  return true;
+}
+function nimmZurueck(R){
+  if(!R.runde||!R.runde.wahl.length)return false;
+  if(fertig(R))R.verlauf.pop();
+  R.runde.wahl.pop();return true;
+}
+// Einstellungen im Menü geändert? Dann die offene Runde anpassen. Antwort: passt die Frage noch?
+function passeRundeAn(S){
+  const R=S.reise,r=R.runde;
+  if(!R.angekommen)R.ziel=S.strecke;
+  if(!r||fertig(R))return !!r;
+  const f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder);
+  if((f&&S.bereich!=="gemischt"&&f.bereich!==S.bereich)||(s&&!wuerfeFuer(S).includes(s))){
+    if(f)S.gesehen.delete(f.id);
+    R.runde=null;return false;
+  }
+  if(r.modus!==S.modus||r.vorlesen!==S.vorlesen||r.handy!==S.handy)Object.assign(r,{modus:S.modus,vorlesen:S.vorlesen,handy:S.handy,wahl:[]});
+  return true;
+}
+function zaehle(verlauf){
+  const z={beide:0,gleich:0,serie:0,tipps:[0,0],treffer:[0,0]};let lauf=0;
+  for(const v of verlauf){
+    const gleich=v.s[0]===v.s[1];
+    if(v.m==="rate"){z.tipps[1-v.g]++;if(gleich)z.treffer[1-v.g]++}
+    else{z.beide++;if(gleich){z.gleich++;lauf++;z.serie=Math.max(z.serie,lauf)}else lauf=0}
+  }
+  z.prozent=z.beide?Math.round(z.gleich/z.beide*100):null;
+  const t=z.tipps[0]+z.tipps[1];z.ratProzent=t?Math.round((z.treffer[0]+z.treffer[1])/t*100):null;
+  return z;
+}
+const URTEILE = [
+  [20,"Wie Fischbrötchen und Vanillesoße","Ihr nehmt fast nie dasselbe. Langweilig wird es mit euch bestimmt nicht!"],
+  [40,"Zwei linke Gummistiefel","Ihr passt eigentlich nicht zusammen und stapft trotzdem fröhlich nebeneinander her."],
+  [60,"Halb Möwe, halb Krebs","Mal so, mal so. Perfekt zum Eisteilen: Da bleibt für beide etwas übrig."],
+  [80,"Fast im selben Strandkorb","Ihr tickt ziemlich ähnlich. Nur beim Sitzplatz müsst ihr noch verhandeln."],
+  [100,"Ein Hirn, vier Füße","Ihr denkt fast immer dasselbe. Wer hat hier von wem abgeguckt?"],
+  [101,"Doppelt gemoppelt","Immer einer Meinung! Seid ihr sicher, dass ihr zwei verschiedene Leute seid?"],
+];
+const RATURTEILE = [
+  [40,"Gedanken im Küstennebel","Beim Raten seht ihr noch nicht weit. Das heißt: Ihr könnt euch gut überraschen!"],
+  [70,"Gedankenleser mit Fernglas","Ihr trefft schon oft. Manche Geheimnisse bleiben aber lieber geheim."],
+  [101,"Leuchtturm-Durchblicker","Ihr schaut euch direkt in den Kopf. Vorsicht beim Geheimnishaben!"],
+];
+function urteil(z){
+  const [p,liste]=z.prozent!==null?[z.prozent,URTEILE]:[z.ratProzent,RATURTEILE];
+  if(p===null)return {titel:"Noch alles offen",satz:"Beantwortet erst ein paar Fragen. Dann verrät die Möwe, wie ihr tickt."};
+  const u=liste.find(x=>p<x[0]);return {titel:u[1],satz:u[2]};
+}
+function ansage(R,namen){
+  const r=R.runde,plan=planVon(R),i=r.wahl.length,p=plan[i],ich=namen[p.wer],du=namen[1-p.wer];
+  if(p.art==="tipp"){
+    if(!r.vorlesen)return [`Handy an ${ich}!`,`Was hat ${du} wohl gewählt?`];
+    return i===0?[`${ich}, was nimmt ${du}?`,`Tipp leise. ${du} wählt solange nur im Kopf.`]:[`${ich} rät jetzt laut!`,`Was hat ${du} wohl gewählt? Tipp es an.`];
+  }
+  if(r.vorlesen)return i===0?[`${ich}, was nimmst du?`,"Erst laut vorlesen, dann leise tippen."]:[`${ich} sagt es jetzt laut!`,`Tipp an, was ${ich} nimmt.`];
+  return i===0?[`${ich}, was nimmst du?`,`${du} schaut kurz weg.`]:[`Handy an ${ich}!`,`${ich}, was nimmst du?`];
+}
+const GLEICH=["Gleich getickt!","Zwei Möwen, ein Gedanke!","Ihr seid euch einig!","Volltreffer im Doppelpack!"];
+const ANDERS=["Da trennen sich die Wege!","Zwei Köpfe, zwei Richtungen!","Ganz verschieden getickt!","Einer links, einer rechts!"];
+function ergebnis(R,namen){
+  const v=R.verlauf[R.verlauf.length-1],nr=R.verlauf.length,gleich=v.s[0]===v.s[1];
+  if(v.m==="rate")return {gleich,titel:gleich?`Treffer, ${namen[1-v.g]}!`:"Reingezwickt!",text:gleich?`${namen[v.g]} nimmt wirklich ${"AB"[v.s[v.g]]}.`:`${namen[v.g]} nimmt doch ${"AB"[v.s[v.g]]}.`};
+  return {gleich,titel:(gleich?GLEICH:ANDERS)[nr%4],text:"Und warum? Erzählt mal!"};
+}
+const saubererName=(n,i)=>{const s=typeof n==="string"?Array.from(n.replace(/\s+/g," ").trim()).slice(0,14).join("").trim():"";return s||VORGABE[i]};
+
+function leererStand(){return {namen:[...VORGABE],bereich:"fahrt",modus:"beide",vorlesen:true,handy:0,strecke:20,ton:2,selbst:false,
+  gesehen:new Set(),sonderGesehen:new Set(),letzte:"",letzterSonder:"",bisSonder:3,reise:null}}
+// Nimmt aus einem gespeicherten Text nur, was heil ist. Alles andere bleibt auf Vorgabe.
+function leseStand(text){
+  const S=leererStand();let d;
+  try{d=JSON.parse(text)}catch(e){return S}
+  if(!d||typeof d!=="object"||Array.isArray(d))return S;
+  const eins=(w,liste,sonst)=>liste.includes(w)?w:sonst,feld=x=>Array.isArray(x)?x:[];
+  S.namen=[0,1].map(i=>saubererName(feld(d.namen)[i],i));
+  S.bereich=eins(d.bereich,BEREICHE,S.bereich);S.modus=eins(d.modus,["beide","rate"],S.modus);
+  S.vorlesen=typeof d.vorlesen==="boolean"?d.vorlesen:S.bereich!=="fehmarn";
+  S.handy=eins(d.handy,[0,1],0);S.strecke=eins(d.strecke,STRECKEN,20);S.ton=eins(d.ton,[0,1,2],2);S.selbst=d.selbst===true;
+  S.gesehen=new Set(feld(d.gesehen).filter(frageMit));S.sonderGesehen=new Set(feld(d.sonderGesehen).filter(wurfMit));
+  if(frageMit(d.letzte))S.letzte=d.letzte;if(wurfMit(d.letzterSonder))S.letzterSonder=d.letzterSonder;
+  S.bisSonder=eins(d.bisSonder,[1,2,3,4,5,6,7],3);
+  const r=d.reise;
+  if(r&&typeof r==="object"&&!Array.isArray(r)){
+    const seite=x=>x===0||x===1;
+    S.reise={ziel:eins(r.ziel,STRECKEN,S.strecke),angekommen:r.angekommen===true,runde:null,
+      verlauf:feld(r.verlauf).filter(v=>v&&typeof v.f==="string"&&["beide","rate"].includes(v.m)&&Array.isArray(v.s)&&v.s.length===2&&v.s.every(seite)&&seite(v.g)).map(v=>({f:v.f,m:v.m,s:[...v.s],g:v.g}))};
+    const u=r.runde;
+    if(u&&typeof u==="object"&&(u.frage===EIGEN||frageMit(u.frage))&&(u.sonder===null||wurfMit(u.sonder))&&!(u.frage===EIGEN&&!u.sonder)&&seite(u.wer)&&seite(u.handy)&&["beide","rate"].includes(u.modus)&&typeof u.vorlesen==="boolean"&&Array.isArray(u.wahl)&&u.wahl.length<=2&&u.wahl.every(seite)&&(u.wahl.length<2||S.reise.verlauf.length))
+      S.reise.runde={frage:u.frage,sonder:u.sonder,wer:u.wer,modus:u.modus,vorlesen:u.vorlesen,handy:u.handy,wahl:[...u.wahl]};
+  }
+  return S;
+}
+const schreibStand = S=>JSON.stringify({...S,gesehen:[...S.gesehen],sonderGesehen:[...S.sonderGesehen]});
+/*</LOGIK>*/
+
+/* ============ MALKASTEN ============ */
+const TAU=Math.PI*2;
+const poly=(g,...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
+const ell=(g,x,y,rx,ry=rx,w=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,w,0,TAU);g.fill()};
+const kiste=(g,x,y,w,h,r=0)=>{g.beginPath();if(r&&g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
+const strich=(g,c,b,...p)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.lineJoin="round";g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+
+/* ============ FIGUREN ============ Ursprung = Füße in der Mitte. t = Sekunden */
+function malAuge(g,x,y,r,t,bx=0,by=0){
+  if(t%4.1<.12){strich(g,"#14202b",r*.4,x-r*.8,y,x+r*.8,y);return}
+  g.fillStyle="#fff";ell(g,x,y,r,r*1.1);g.fillStyle="#14202b";ell(g,x+bx*r*.4,y+by*r*.4,r*.55);g.fillStyle="#fff";ell(g,x+bx*r*.4-r*.17,y+by*r*.4-r*.2,r*.17);
+}
+// Die Zwickmöwe, etwa 100 breit und 96 hoch, schaut nach links. auf = Schnabel offen, 0 bis 1
+function malMoewe(g,t,auf=0){
+  const n=Math.sin(t*2)*1.2;
+  strich(g,"#f08a24",4,-4,-16,-6,-1,-14,-1);strich(g,"#f08a24",4,10,-16,9,-1,1,-1);
+  g.fillStyle="#3b4754";poly(g,30,-38,56,-30,52,-22,26,-22);
+  g.fillStyle="#fbfcfa";g.beginPath();g.moveTo(-30,-60);g.bezierCurveTo(-36,-30,-26,-10,4,-11);g.bezierCurveTo(26,-11,40,-24,38,-36);g.bezierCurveTo(26,-46,10,-48,6,-64);g.closePath();g.fill();
+  g.fillStyle="#dfe7ea";g.beginPath();g.moveTo(-22,-20);g.quadraticCurveTo(-4,-7,18,-14);g.quadraticCurveTo(-2,-16,-22,-20);g.fill();
+  g.save();g.translate(12,-42);g.rotate(-auf*.9+Math.sin(t*2)*.03);
+  g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-14,2);g.bezierCurveTo(-8,-12,18,-8,36,14);g.bezierCurveTo(16,22,-10,18,-14,2);g.fill();
+  g.fillStyle="#3b4754";poly(g,24,3,38,15,20,17);g.restore();
+  g.save();g.translate(0,n);
+  g.fillStyle="#fbfcfa";ell(g,-12,-70,23,21);
+  g.fillStyle="#e8503a";g.beginPath();g.moveTo(-33,-56);g.quadraticCurveTo(-12,-42,9,-58);g.lineTo(10,-49);g.quadraticCurveTo(-12,-34,-32,-47);g.closePath();g.fill();
+  g.fillStyle="#c23a28";poly(g,2,-51,14,-32,5,-28,-5,-46);
+  g.save();g.translate(-27,-65);g.rotate(-auf*.55);g.fillStyle="#d9731a";g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(-14,8,-25,4);g.quadraticCurveTo(-14,-2,2,-5);g.fill();g.restore();
+  if(auf>.15){g.fillStyle="#a3263a";poly(g,-24,-68,-40,-66+auf*5,-26,-61+auf*4)}
+  g.save();g.translate(-27,-69);g.rotate(auf*.4);g.fillStyle="#ffab2e";g.beginPath();g.moveTo(3,-8);g.quadraticCurveTo(-22,-12,-33,4);g.quadraticCurveTo(-33,9,-29,7);g.quadraticCurveTo(-18,2,3,5);g.closePath();g.fill();g.fillStyle="#d9731a";ell(g,-15,-3,2.4,1.4,-.3);g.restore();
+  malAuge(g,-21,-79,7.6,t,-.8,.1);malAuge(g,-4,-79,8.6,t,-.8,.1);
+  strich(g,"#14202b",3.2,-29,-88,-18,-90);strich(g,"#14202b",3.2,-11,-95-auf*3,5,-90-auf*3);
+  strich(g,"#fbfcfa",3,-8,-90,-4,-99,2,-94);
+  g.restore();
+}
+// Der Krebs mit dem blauen Eimerhut, etwa 72 breit und 66 hoch
+function malKrebs(g,t){
+  const w=Math.sin(t*3)*2;
+  for(const s of [-1,1]){for(let i=0;i<3;i++)strich(g,"#b93421",3.6,s*(13+i*4),-13,s*(22+i*5),-11-i*2,s*(21+i*7),-1);
+    strich(g,"#d94a30",6,s*18,-22,s*28,-31+w*s);g.save();g.translate(s*30,-38+w*s);g.scale(s,1);g.fillStyle="#ef5f40";ell(g,0,0,9,10);g.fillStyle="#b93421";poly(g,-1,-1,-3,-13,6,-12);g.restore();
+    strich(g,"#d94a30",4,s*8,-30,s*9,-42)}
+  g.fillStyle="#ef5f40";ell(g,0,-20,24,16);g.fillStyle="#ff8a66";ell(g,-7,-28,9,4,-.2);
+  g.fillStyle="#2380c4";poly(g,-13,-50,-9,-65,9,-65,13,-50);g.fillStyle="#1a639a";kiste(g,-17,-52,34,5,2.5);
+  malAuge(g,-9,-43,6.4,t,.2,.2);malAuge(g,9,-43,6.4,t,.2,.2);
+  g.strokeStyle="#7a1d10";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(0,-22,9,.3,Math.PI-.3);g.stroke();
+}
+// Der Seehund mit Schnurrbart und gelber Pudelmütze, etwa 64 breit und 82 hoch
+function malRobbe(g,t){
+  const w=Math.sin(t*2.4)*.08;
+  g.fillStyle="#5c628c";poly(g,14,-8,38,-12,34,-4,40,2,12,0);
+  g.fillStyle="#7b82b0";g.beginPath();g.moveTo(-24,0);g.bezierCurveTo(-32,-30,-26,-70,0,-70);g.bezierCurveTo(26,-70,32,-30,24,0);g.closePath();g.fill();
+  g.fillStyle="#c9cde6";g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-17,-28,0,-29);g.quadraticCurveTo(17,-28,14,0);g.fill();
+  for(const s of [-1,1]){g.save();g.translate(s*23,-24);g.rotate(s*(-.7+w));g.fillStyle="#5c628c";ell(g,0,8,6,13);g.restore()}
+  malAuge(g,-10,-50,6.2,t,.1,.1);malAuge(g,10,-50,6.2,t,.1,.1);
+  g.fillStyle="#e4e6f3";ell(g,-7,-37,9,7);ell(g,7,-37,9,7);
+  g.fillStyle="#6a4526";g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(-12,-41,-19,-30);g.quadraticCurveTo(-8,-29,0,-34);g.quadraticCurveTo(8,-29,19,-30);g.quadraticCurveTo(12,-41,0,-39);g.fill();
+  g.fillStyle="#14202b";ell(g,0,-42,4.4,3.2);
+  g.fillStyle="#ffcb1f";g.beginPath();g.moveTo(-21,-59);g.quadraticCurveTo(-18,-79,0,-79);g.quadraticCurveTo(18,-79,21,-59);g.closePath();g.fill();
+  g.fillStyle="#e0a800";kiste(g,-23,-63,46,7,3.5);g.fillStyle="#fff3c4";ell(g,0,-80,5.5);
+}
+const FIGUREN=[malKrebs,malRobbe];
+// Das Strandkorbmobil, etwa 124 breit und 104 hoch, fährt nach rechts
+function malMobil(g,t,rollt=0){
+  const h=Math.abs(Math.sin(t*7))*1.6*(rollt?1:.3);
+  g.save();g.translate(0,-h);
+  strich(g,"#7a5a36",3,-52,-24,-52,-106);g.fillStyle="#e8503a";g.beginPath();g.moveTo(-52,-106);g.quadraticCurveTo(-66,-108+Math.sin(t*5)*3,-80,-99);g.quadraticCurveTo(-66,-94+Math.sin(t*5)*3,-52,-90);g.fill();
+  g.fillStyle="#e3b873";g.beginPath();g.moveTo(-48,-20);g.lineTo(-48,-66);g.quadraticCurveTo(-46,-98,-14,-98);g.lineTo(34,-98);g.quadraticCurveTo(48,-96,48,-78);g.lineTo(48,-20);g.closePath();g.fill();
+  g.fillStyle="#24506e";kiste(g,-41,-84,82,60,10);
+  g.save();g.translate(-19,-28);g.scale(.62,.62);malKrebs(g,t);g.restore();
+  g.save();g.translate(18,-24);g.scale(.62,.62);malRobbe(g,t+1);g.restore();
+  for(let i=0;i<8;i++){const x=-50+i*13;g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.beginPath();g.moveTo(x,-98);g.lineTo(x+13,-98);g.lineTo(x+13,-84);g.arc(x+6.5,-84,6.5,0,Math.PI);g.closePath();g.fill()}
+  g.fillStyle="#d2a35c";kiste(g,-54,-40,112,28,8);
+  g.strokeStyle="#a97b3c";g.lineWidth=1.6;g.beginPath();for(let i=0;i<9;i++){g.moveTo(-50+i*12,-38);g.lineTo(-44+i*12,-14);g.moveTo(-44+i*12,-38);g.lineTo(-50+i*12,-14)}g.stroke();
+  g.fillStyle="#fff2a8";ell(g,57,-28,5,6);g.restore();
+  for(const x of [-32,34]){g.fillStyle="#14202b";ell(g,x,-12,12.5);g.fillStyle="#fdfdf8";ell(g,x,-12,6.5);const a=t*(rollt?9:0);strich(g,"#14202b",2,x-Math.cos(a)*6,-12-Math.sin(a)*6,x+Math.cos(a)*6,-12+Math.sin(a)*6)}
+}
+function malLeuchtturm(g,t,s=1){
+  g.save();g.scale(s,s);
+  g.fillStyle="#fdfdf8";poly(g,-10,0,-6.5,-48,6.5,-48,10,0);
+  g.fillStyle="#d8412f";poly(g,-9.2,-11,-8,-26,8,-26,9.2,-11);poly(g,-7.2,-38,-6.5,-48,6.5,-48,7.2,-38);
+  g.fillStyle="#14202b";kiste(g,-9,-51,18,3,1);g.fillStyle=Math.sin(t*2)>0?"#fff7a8":"#ffd21f";kiste(g,-5,-59,10,8);g.fillStyle="#d8412f";poly(g,-8,-59,0,-68,8,-59);g.restore();
+}
+const malBaum=(g,x,y,s)=>{g.fillStyle="#6b4a2c";g.fillRect(x-1.5*s,y-10*s,3*s,10*s);g.fillStyle="#3f8a45";ell(g,x,y-17*s,9*s,10*s);g.fillStyle="#57a552";ell(g,x-2*s,y-20*s,5*s,5*s)};
+const malZelt=(g,x,y,f,s=1)=>{g.fillStyle=f;poly(g,x-15*s,y,x,y-20*s,x+15*s,y);g.fillStyle="#14202b99";poly(g,x-4*s,y,x,y-13*s,x+4*s,y)};
+const weich=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+
+/* Der ganze Reiseweg als Streifen, 100 Einheiten hoch. p = 0 (zu Hause) bis 1 (angekommen) */
+function malStrecke(g,W,p,t,insel,rollt){
+  if(insel){
+    g.fillStyle="#2f8fb5";g.fillRect(0,58,W,42);g.fillStyle="#7cc3d8";for(let i=0;i<W/34;i++)g.fillRect((i*47+Math.sin(t+i)*4)%W,62+(i*7)%9,13,1.4);
+    // Kite über dem Wasser
+    const kx=W*.4+Math.sin(t*.6)*W*.05,ky=20+Math.sin(t*1.1)*5;
+    strich(g,"#14202b66",.7,kx,ky,kx-16,59);g.strokeStyle="#e8503a";g.lineWidth=6;g.lineCap="round";g.beginPath();g.arc(kx,ky+9,13,Math.PI*1.1,Math.PI*1.8);g.stroke();
+    strich(g,"#14202b",2.4,kx-17,52,kx-16,59);strich(g,"#ffd21f",2.6,kx-25,61,kx-9,61);
+    g.fillStyle="#efd799";g.beginPath();g.moveTo(0,100);g.lineTo(0,64);g.quadraticCurveTo(W*.2,57,W*.42,68);g.quadraticCurveTo(W*.7,76,W,66);g.lineTo(W,100);g.fill();
+    g.fillStyle="#93b765";for(let i=0;i<7;i++){const x=W*(.02+i*.035);poly(g,x,66,x-3,57,x+2,62,x+5,56,x+5,66)}
+    malZelt(g,W*.13,70,"#e07b39");malZelt(g,W*.21,71,"#4f9bc4",.8);
+    g.save();g.translate(W*.6,74);malLeuchtturm(g,t,1.02);g.restore();
+    // Eisbude am Ziel
+    g.save();g.translate(W-20,78);g.fillStyle="#fdfdf8";kiste(g,-14,-27,30,27,2);g.fillStyle="#24506e";kiste(g,-10,-20,22,11,1);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#e8503a";g.fillRect(-17+i*7.2,-33,7.2,9)}g.fillStyle="#e3a75a";poly(g,-4,-40,4,-40,0,-32);g.fillStyle="#ffb3c4";ell(g,0,-43,5);g.restore();
+    g.fillStyle="#d9bb74";g.fillRect(0,79,W,13);
+  }else{
+    const u=W*.54,i0=W*.85;
+    g.fillStyle="#a9d3a0";ell(g,W*.18,72,W*.24,17);ell(g,W*.46,74,W*.16,11);
+    g.fillStyle="#2f8fb5";g.fillRect(u-20,70,W-u+20,30);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect(u+(i*41+Math.sin(t+i)*4)%(i0-u),80+(i*7)%16,12,1.4);
+    g.fillStyle="#efd799";g.beginPath();g.moveTo(i0-14,100);g.quadraticCurveTo(i0+2,72,i0+22,71);g.lineTo(W,69);g.lineTo(W,100);g.fill();
+    g.fillStyle="#86bd5c";g.beginPath();g.moveTo(i0+10,74);g.quadraticCurveTo(W*.93,64,W,64);g.lineTo(W,80);g.lineTo(i0+4,80);g.fill();
+    g.save();g.translate(W-13,68);malLeuchtturm(g,t,.86);g.restore();
+    // Sundbrücke mit dem Bogen
+    const b0=u+(i0-u)*.24,b1=u+(i0-u)*.78,m=(b0+b1)/2,ho=44;
+    g.strokeStyle="#5f7480";g.lineWidth=1;g.beginPath();for(let i=1;i<10;i++){const q=i/10,x=b0+(b1-b0)*q,y=66-Math.sin(q*Math.PI)*ho;g.moveTo(x,y);g.lineTo(x+(b1-b0)*.06*(q<.5?1:-1),66)}g.stroke();
+    g.strokeStyle="#5f7480";g.lineWidth=4;g.beginPath();for(let i=0;i<=20;i++){const q=i/20;g.lineTo(b0+(b1-b0)*q,66-Math.sin(q*Math.PI)*ho)}g.stroke();
+    g.fillStyle="#8b9aa4";for(let i=0;i<5;i++){const x=u+(i0-u)*(.06+i*.22);if(x<b0+3||x>b1-3)g.fillRect(x-2,68,4,20)}
+    g.fillStyle="#86bd5c";g.beginPath();g.moveTo(0,100);g.lineTo(0,70);g.lineTo(u-10,71);g.quadraticCurveTo(u+6,80,u+8,100);g.fill();
+    // Zuhause
+    g.fillStyle="#f6e3c0";g.fillRect(6,52,24,22);g.fillStyle="#c4523a";poly(g,2,53,18,38,34,53);g.fillStyle="#24506e";g.fillRect(11,58,6,6);g.fillStyle="#7a5a36";g.fillRect(20,61,6,13);
+    malBaum(g,W*.2,73,1);malBaum(g,W*.24,74,.8);malBaum(g,W*.4,74,1.1);malBaum(g,W*.47,74,.75);
+  }
+  // Fahrbahn
+  const hoch=x=>insel?86:86-18*weich((x-W*.46)/(W*.1))+10*weich((x-W*.82)/(W*.08));
+  g.lineJoin="round";g.strokeStyle="#46525e";g.lineWidth=7;g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,hoch(W*i/60));g.stroke();
+  g.strokeStyle="#fdfdf8";g.lineWidth=1.2;g.setLineDash([7,7]);g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,hoch(W*i/60));g.stroke();g.setLineDash([]);
+  const x=38+(W-38-(insel?58:52))*p,y=hoch(x);
+  g.save();g.translate(x,y+1);g.rotate(Math.atan2(hoch(x+4)-hoch(x-4),8));g.scale(.5,.5);malMobil(g,t,rollt);g.restore();
+}
+
+/* ============ TON ============ alles selbst zusammengesetzt, nichts geladen */
+let ac=null,laut=null,musik=null,naechster=0,stelle=0;
+const LIED=[[71,2],[69,1],[67,3],[69,1],[71,1],[72,1],[74,3],[76,2],[74,1],[72,2],[69,1],[71,3],[67,3],[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[69,1],[62,3],[67,1],[69,1],[71,1],[72,2],[69,1],[67,5],[0,1]];
+const BASS=[43,50,48,43,40,50,50,43];
+const ACHTEL=.2,noten=(()=>{let s=0;const n=LIED.map(([h,l])=>{const o={s,h,l,v:.05};s+=l;return o});BASS.forEach((b,i)=>{n.push({s:i*6,h:b,l:2,v:.07},{s:i*6+3,h:b+7,l:1,v:.045},{s:i*6+3,h:b+12,l:1,v:.03})});return n.sort((a,b)=>a.s-b.s)})();
+const hz=m=>440*2**((m-69)/12);
+function weck(){
+  try{
+    if(!ac){
+      const K=window.AudioContext||window.webkitAudioContext;if(!K)return;
+      ac=new K();laut=ac.createGain();laut.connect(ac.destination);musik=ac.createGain();musik.gain.value=.8;musik.connect(laut);
+    }
+    if(ac.state!=="running"&&!document.hidden)ac.resume().catch(()=>{});
+    laut.gain.value=S.ton?.9:0;
+  }catch(e){ac=null}
+}
+function ton(h0,h1,wann,dauer,v,art="triangle",ziel=laut){
+  if(!ac||!S.ton)return;
+  try{
+    const o=ac.createOscillator(),a=ac.createGain(),z=ac.currentTime+wann;
+    o.type=art;o.frequency.setValueAtTime(h0,z);o.frequency.exponentialRampToValueAtTime(Math.max(20,h1),z+dauer);
+    a.gain.setValueAtTime(.0001,z);a.gain.exponentialRampToValueAtTime(v,z+.012);a.gain.exponentialRampToValueAtTime(.0001,z+dauer);
+    o.connect(a);a.connect(ziel);o.start(z);o.stop(z+dauer+.03);
+  }catch(e){}
+}
+const klang={
+  kraeh(){ton(900,1500,0,.09,.05,"sawtooth");ton(1500,760,.09,.22,.05,"sawtooth");ton(1350,700,.34,.18,.035,"sawtooth")},
+  plumps(){ton(190,70,0,.14,.3,"sine");ton(170,60,.2,.16,.3,"sine")},
+  tipp(){ton(420,660,0,.09,.14)},
+  gleich(){[67,71,74,79].forEach((n,i)=>ton(hz(n),hz(n),i*.08,.22,.14))},
+  anders(){ton(330,300,0,.16,.12,"square");ton(262,196,.17,.26,.1,"square")},
+  sonder(){[74,78,81,86,81,86].forEach((n,i)=>ton(hz(n),hz(n),i*.07,.12,.09,"square"))},
+  zurueck(){ton(520,300,0,.12,.1)},
+  tuckern(){for(let i=0;i<5;i++)ton(110+i*6,70,.35+i*.09,.07,.12,"square")},
+  tusch(){[[67,0],[67,.14],[67,.28],[72,.42],[76,.72],[74,.92],[79,1.06]].forEach(([n,w])=>{ton(hz(n),hz(n),w,.3,.14);ton(hz(n-12),hz(n-12),w,.3,.1,"square")})},
+};
+setInterval(()=>{
+  if(!ac||ac.state!=="running"||S.ton<2||document.hidden){naechster=0;return}
+  if(!naechster){naechster=ac.currentTime+.1;stelle=0}
+  while(naechster+noten[stelle].s*ACHTEL<ac.currentTime+.35){
+    const n=noten[stelle];if(n.h)ton(hz(n.h),hz(n.h),Math.max(0,naechster+n.s*ACHTEL-ac.currentTime),n.l*ACHTEL*.95,n.v,"triangle",musik);
+    if(++stelle>=noten.length){stelle=0;naechster+=48*ACHTEL}
+  }
+},120);
+
+/* ============ VORLESEN ============ nur mit deutscher Stimme, die im Gerät steckt und kein Internet braucht */
+let stimme=null;const mund=window.speechSynthesis;
+function sucheStimme(){
+  try{const alle=mund?mund.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)&&v.localService):[];stimme=alle.find(v=>v.default)||alle.find(v=>/^de[-_]DE/i.test(v.lang))||alle[0]||null}catch(e){stimme=null}
+  $("sprich").hidden=!stimme;$("selbstFeld").hidden=!stimme;
+}
+const leiser=an=>{if(musik)try{musik.gain.setTargetAtTime(an?.12:.8,ac.currentTime,.08)}catch(e){}};
+function still(){try{if(mund)mund.cancel()}catch(e){}leiser(false)}
+function sprich(){
+  const r=S.reise&&S.reise.runde;if(!stimme||!r)return;
+  still();
+  const f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder);
+  const satz=(s?"Sonderwurf! "+wurfText(s,r)+" ":"")+(f?`Würdest du eher ${f.a}? Oder ${f.b}?`:"");
+  try{const u=new SpeechSynthesisUtterance(satz);u.voice=stimme;u.lang=stimme.lang;u.rate=.95;u.onend=u.onerror=()=>leiser(false);leiser(true);mund.speak(u)}catch(e){leiser(false)}
+}
+
+/* ============ SPIEL ============ */
+const $=id=>document.getElementById(id);
+const ruheFrage=matchMedia("(prefers-reduced-motion: reduce)"),ruhig=()=>ruheFrage.matches;
+const SPEICHER="zwickmoewe-stand";
+let S=(()=>{let t=null;try{t=localStorage.getItem(SPEICHER)}catch(e){}return leseStand(t)})();
+const sichern=()=>{try{localStorage.setItem(SPEICHER,schreibStand(S))}catch(e){}};
+const wurfText=(s,r)=>s.text.replace("{wer}",S.namen[r.wer]);
+let ansicht="start",wurfUhr=0,sperreBis=0,zeigP=0,schnabel=0;
+const sperre=(ms=350)=>{sperreBis=performance.now()+ms}, gesperrt=()=>performance.now()<sperreBis;
+
+function zeige(name){
+  ansicht=name;for(const id of ["start","spiel","ende"])$(id).hidden=id!==name;
+  const insel=S.bereich==="fehmarn"||(S.reise&&S.reise.angekommen&&name!=="start");
+  document.documentElement.dataset.ort=insel?"insel":"fahrt";
+  $(name).scrollTop=0;malAlles();
+}
+/* ---- Startseite ---- */
+function maleEinstellungen(){
+  for(const n of ["bereich","modus","strecke","handy"])for(const i of document.getElementsByName(n))i.checked=i.value===String(S[n]);
+  $("vorlesen").checked=S.vorlesen;$("selbst").checked=S.selbst;$("handyFeld").hidden=!S.vorlesen;
+  for(const i of [0,1]){if(document.activeElement!==$("name"+i))$("name"+i).value=S.namen[i];$("handy"+i).textContent=S.namen[i]}
+  const imAuto=S.bereich!=="fehmarn",v=$("vorlesenText");
+  v.textContent=S.vorlesen?"Einer liest vor und tippt für beide. Wer fährt, hört nur zu und antwortet laut.":imAuto?"Achtung: Nur ausschalten, wenn keiner von euch beiden fährt!":"Ihr gebt das Handy hin und her.";
+  v.classList.toggle("achtung",!S.vorlesen&&imAuto);
+  const t=topf(S.bereich),o=t.filter(f=>!S.gesehen.has(f.id)).length;
+  $("vorrat").textContent=o?`Noch ${o} von ${t.length} Fragen sind neu für euch.`:`Alle ${t.length} Fragen waren dran. Jetzt wird neu gemischt!`;
+  const laeuft=S.reise&&(S.reise.verlauf.length||S.reise.runde);
+  $("neu").hidden=!laeuft;$("losfahren").textContent=laeuft?"Weiterfahren":"Losfahren";
+  document.documentElement.dataset.ort=S.bereich==="fehmarn"?"insel":"fahrt";
+  maleTon();
+}
+function maleTon(){for(const b of document.querySelectorAll("[data-ton]"))b.textContent=["Ton aus","Ohne Musik","Ton an"][S.ton]}
+$("einst").addEventListener("change",e=>{
+  const i=e.target;
+  if(i.name==="bereich"){S.bereich=i.value;S.vorlesen=S.bereich!=="fehmarn"}
+  else if(i.name==="modus")S.modus=i.value;
+  else if(i.name==="strecke")S.strecke=+i.value;
+  else if(i.name==="handy")S.handy=+i.value;
+  else if(i.id==="vorlesen")S.vorlesen=i.checked;
+  else if(i.id==="selbst")S.selbst=i.checked;
+  else if(i.id==="name0"||i.id==="name1"){const n=+i.id.slice(-1);S.namen[n]=saubererName(i.value,n);i.value=S.namen[n]}
+  klang.tipp();sichern();maleEinstellungen();malAlles();
+});
+$("einst").addEventListener("submit",e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur()});
+function zumMenue(){beendeWurf();still();zeige("start");maleEinstellungen();sichern()}
+function losfahren(){
+  if(!S.reise)neueReise(S);
+  if(passeRundeAn(S)){zeige("spiel");maleSpiel()}else naechsteFrage();
+  sichern();
+}
+function reiseVonVorn(){still();neueReise(S);zeigP=0;naechsteFrage()}
+
+/* ---- Eine Runde ---- */
+function naechsteFrage(){
+  still();neueRunde(S,Math.random);sichern();
+  zeige("spiel");maleSpiel();
+  klang.kraeh();if(S.reise.runde.sonder)setTimeout(klang.sonder,420);
+  if(ruhig()){sperre();nachWurf();return}
+  schnabel=1;$("spiel").classList.add("wurf");clearTimeout(wurfUhr);wurfUhr=setTimeout(beendeWurf,900);
+}
+function beendeWurf(){
+  if(!$("spiel").classList.contains("wurf"))return false;
+  clearTimeout(wurfUhr);$("spiel").classList.remove("wurf");schnabel=0;sperre(250);klang.plumps();
+  if(ansicht==="spiel")nachWurf();
+  return true;
+}
+function nachWurf(){if(S.selbst)sprich()}
+function tippe(seite){
+  if(ansicht!=="spiel"||gesperrt()||!waehle(S.reise,seite))return;
+  sperre();still();
+  if(fertig(S.reise)){ergebnis(S.reise,S.namen).gleich?klang.gleich():klang.anders();klang.tuckern()}else klang.tipp();
+  sichern();maleSpiel();
+}
+function weiter(){
+  if(ansicht!=="spiel"||gesperrt()||!fertig(S.reise))return;
+  const R=S.reise;
+  if(!R.angekommen&&R.verlauf.length>=R.ziel){R.angekommen=true;R.runde=null;sichern();still();zeigeEnde();klang.tusch();sperre(500)}
+  else naechsteFrage();
+}
+function zurueck(){
+  if(ansicht!=="spiel"||gesperrt())return;
+  if(nimmZurueck(S.reise)){still();klang.zurueck();sperre();sichern();maleSpiel()}else naechsteFrage();
+}
+function marke(platz,wer,istTipp){const c=document.createElement("canvas");if(istTipp)c.className="tipp1";platz.append(c);malKopf(c,wer)}
+function malKopf(c,wer){male(c,(g,b)=>{const s=b/88;g.translate(b/2,b*.93);g.scale(s,s);FIGUREN[wer](g,1)})}
+function maleSpiel(){
+  const R=S.reise,r=R.runde,f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder),aus=fertig(R),eigen=!f;
+  $("auftakt").textContent=eigen?"Sonderwurf!":"Würdest du eher …";
+  $("sonder").hidden=!s;if(s)$("sonder").textContent=wurfText(s,r);
+  const plan=planVon(R),texte=f?[f.a,f.b]:["die erste Idee","die zweite Idee"];
+  [$("wahlA"),$("wahlB")].forEach((b,i)=>{
+    b.querySelector(".text span").textContent=texte[i]+(i===1&&f?"?":"");b.disabled=aus;
+    b.classList.toggle("weg",aus&&!r.wahl.includes(i));
+    const m=b.querySelector(".marken");m.textContent="";
+    if(aus)plan.forEach((p,k)=>{if(r.wahl[k]===i)marke(m,p.wer,p.art==="tipp")});
+  });
+  let titel,unter;
+  if(aus){const e=ergebnis(R,S.namen);titel=e.titel;unter=s&&s.art!==EIGEN?"Und jetzt der Sonderwurf!":e.text}else [titel,unter]=ansage(R,S.namen);
+  $("titel").textContent=titel;$("unter").textContent=unter;
+  $("dran").hidden=aus;if(!aus)malKopf($("dran"),plan[r.wahl.length].wer);
+  $("weiter").hidden=!aus;$("weiter").textContent=!R.angekommen&&R.verlauf.length>=R.ziel?"Ankommen!":"Nächste Frage";
+  $("zurueck").textContent=r.wahl.length?"Ups, zurück":"Andere Frage";
+  const nr=R.verlauf.length+(aus?0:1);
+  $("zaehler").textContent=R.angekommen?`Frage ${nr}`:`Frage ${Math.min(nr,R.ziel)} von ${R.ziel}`;$("zaehler").hidden=aus;
+  $("strecke").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(fortschritt()*100)} Prozent`);
+  passeSchrift();malAlles();
+}
+// Schrift so groß wie möglich, beide Schilder gleich
+function passeSchrift(){
+  const felder=[...document.querySelectorAll(".schild .text")];if(!felder[0].clientWidth)return;
+  let p=Math.min(40,Math.max(26,innerWidth*.07));
+  const passt=()=>felder.every(f=>{const s=f.firstElementChild;return s.offsetHeight<=f.clientHeight&&s.scrollWidth<=f.clientWidth});
+  // Erst ohne Worttrennung probieren. Nur wenn die Schrift dabei zu klein würde, darf getrennt werden.
+  const ab=p,suche=bis=>{for(p=ab;p>bis;p--){for(const f of felder)f.style.fontSize=p+"px";if(passt())return true}return false};
+  $("schilder").classList.add("ganz");
+  if(!suche(Math.max(20,ab*.7))){$("schilder").classList.remove("ganz");suche(14)}
+}
+function fortschritt(){const R=S.reise;if(!R)return 0;const n=R.verlauf.length;return R.angekommen?(n?((n-1)%R.ziel+1)/R.ziel:0):Math.min(1,n/R.ziel)}
+
+/* ---- Auswertung ---- */
+function zeigeEnde(){
+  const R=S.reise,z=zaehle(R.verlauf),u=urteil(z),liste=$("zahlen");
+  $("endeOben").textContent=`Angekommen nach ${R.verlauf.length} Fragen! Die Möwe sagt:`;
+  $("endeTitel").textContent=u.titel;$("endeSatz").textContent=u.satz;liste.textContent="";
+  const zeile=(text,p)=>{const l=document.createElement("li"),b=document.createElement("div"),i=document.createElement("i");l.textContent=text;b.className="balken";i.style.width=p+"%";b.append(i);l.append(b);liste.append(l)};
+  if(z.beide)zeile(`${z.gleich} von ${z.beide} Mal gleich gewählt: ${z.prozent} Prozent`+(z.serie>1?`, längste Serie ${z.serie}`:""),z.prozent);
+  for(const i of [0,1])if(z.tipps[i])zeile(`${S.namen[i]} hat ${z.treffer[i]} von ${z.tipps[i]} Mal richtig geraten`,Math.round(z.treffer[i]/z.tipps[i]*100));
+  const passend=R.verlauf.filter(v=>v.m==="beide"&&frageMit(v.f)),wahl=l=>l[Math.floor(Math.random()*l.length)];
+  const satz=(id,anfang,v,mitte)=>{const p=$(id);p.hidden=!v;if(!v)return;const f=frageMit(v.f),b=document.createElement("strong");b.textContent=anfang;p.textContent="";p.append(b," "+mitte(f))};
+  const gross=t=>t[0].toUpperCase()+t.slice(1);
+  const e=wahl(passend.filter(v=>v.s[0]===v.s[1])),a=wahl(passend.filter(v=>v.s[0]!==v.s[1]));
+  satz("einig","Da wart ihr euch einig:",e,f=>gross(e.s[0]?f.b:f.a)+".");
+  satz("uneinig","Da gar nicht:",a,f=>`${S.namen[0]} nahm „${a.s[0]?f.b:f.a}“, ${S.namen[1]} nahm „${a.s[1]?f.b:f.a}“.`);
+  $("fakt").textContent="";const w=document.createElement("strong");w.textContent="Echt wahr:";$("fakt").append(w," "+wahl(FAKTEN));
+  zeige("ende");
+}
+$("losfahren").onclick=losfahren;$("neu").onclick=reiseVonVorn;$("endeNeu").onclick=()=>{if(!gesperrt())reiseVonVorn()};
+$("weiterspielen").onclick=()=>{if(!gesperrt())naechsteFrage()};$("endeMenue").onclick=()=>{if(!gesperrt())zumMenue()};
+$("menue").onclick=zumMenue;$("sprich").onclick=()=>{beendeWurf();sprich()};
+$("wahlA").onclick=()=>tippe(0);$("wahlB").onclick=()=>tippe(1);$("weiter").onclick=weiter;$("zurueck").onclick=zurueck;
+$("moewe").onclick=()=>{klang.kraeh();schnabel=1;setTimeout(()=>schnabel=0,450)};
+function wechsleTon(){S.ton=(S.ton+2)%3;weck();maleTon();sichern();if(S.ton)klang.tipp()}
+for(const b of document.querySelectorAll("[data-ton]"))b.onclick=wechsleTon;
+// Ein Tipp während des Wurfs überspringt ihn nur. Er darf nicht gleich eine Antwort auslösen.
+$("spiel").addEventListener("click",e=>{if(e.target.closest(".kopf"))return;if(beendeWurf()){e.stopPropagation();e.preventDefault()}},true);
+
+/* ---- Tastatur ---- A/B, Pfeile, Leertaste, Z zurück, V vorlesen, M Ton, Esc Menü */
+addEventListener("keydown",e=>{
+  weck();
+  if(e.target.matches("input:not([type=radio]):not([type=checkbox])")||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.key.toLowerCase(),druck=t==="enter"||t===" ",amKnopf=!!e.target.closest("button");
+  if(e.repeat){if(druck)e.preventDefault();return}
+  if(t==="m"){wechsleTon();return}
+  if(ansicht==="start"){if(t==="enter"&&!amKnopf){e.preventDefault();losfahren()}return}
+  if(ansicht==="ende"){if(druck&&!amKnopf){e.preventDefault();$("weiterspielen").click()}else if(t==="escape")zumMenue();return}
+  if(t==="escape"){zumMenue();return}
+  if($("spiel").classList.contains("wurf")){if(!["tab","shift"].includes(t)){e.preventDefault();beendeWurf()}return}
+  if(t==="a"||t==="1"||t==="arrowleft"||t==="arrowup"){e.preventDefault();tippe(0)}
+  else if(t==="b"||t==="2"||t==="arrowright"||t==="arrowdown"){e.preventDefault();tippe(1)}
+  else if(t==="z"||t==="backspace"){e.preventDefault();zurueck()}
+  else if(t==="v")sprich();
+  else if(druck&&!amKnopf){e.preventDefault();weiter()}
+});
+addEventListener("pointerdown",weck,{passive:true});addEventListener("click",weck,true);
+
+/* ---- Bilder ---- */
+function male(c,fn){
+  const b=c.clientWidth,h=c.clientHeight;if(!b||!h)return;
+  const k=Math.min(2.5,devicePixelRatio||1),W=Math.round(b*k),H=Math.round(h*k);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);fn(g,b,h);
+}
+let zeit=1;
+const vogel=(id,auf)=>male($(id),(g,b)=>{const s=b/112;g.translate(b*.53,b);g.scale(s,s);malMoewe(g,zeit,auf)});
+function malBewegtes(){
+  if(ansicht==="start"){
+    vogel("moeweStart",Math.max(0,Math.sin(zeit*1.3)-.8)*4);
+    male($("streckeStart"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,ruhig()?.3:zeit*.03%1,zeit,S.bereich==="fehmarn",true)});
+  }else if(ansicht==="spiel"){
+    vogel("moewe",schnabel);
+    const z=fortschritt(),rollt=Math.abs(z-zeigP)>.002;zeigP=ruhig()||!rollt||z<zeigP?z:zeigP+(z-zeigP)*.06;
+    male($("strecke"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,zeigP,zeit,S.bereich==="fehmarn"||S.reise.angekommen,rollt)});
+  }else male($("bild"),(g,b,h)=>{
+    // Je ähnlicher die beiden ticken, desto näher rücken sie zusammen
+    const z=zaehle(S.reise.verlauf),p=(z.prozent??z.ratProzent??50)/100,k=h/210,W=b/k;g.scale(k,k);
+    g.fillStyle="#fff3b0";ell(g,W*.82,48,24);
+    g.fillStyle="#2f8fb5";g.fillRect(0,118,W,60);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect((i*53+Math.sin(zeit+i)*5)%W,126+(i*9)%28,18,2);
+    g.fillStyle="#efd799";g.beginPath();g.moveTo(0,210);g.lineTo(0,160);g.quadraticCurveTo(W*.5,142,W,164);g.lineTo(W,210);g.fill();
+    g.save();g.translate(W*.1,162);malLeuchtturm(g,zeit,1.5);g.restore();
+    const d=36+(1-p)*Math.min(110,W/2-86);
+    for(const [i,x] of [[0,-d],[1,d]]){g.save();g.translate(W/2+x,196-Math.abs(Math.sin(zeit*3+i))*7*p);g.scale(1.12,1.12);FIGUREN[i](g,zeit+i);g.restore()}
+    g.save();g.translate(W/2+8,88+Math.sin(zeit*2)*3);g.scale(.62,.62);malMoewe(g,zeit,.25+.25*Math.sin(zeit*6));g.restore();
+  });
+}
+function malAlles(){for(const c of document.querySelectorAll("[data-figur]"))malKopf(c,+c.dataset.figur);malBewegtes()}
+let zuletzt=0;
+function bild(ms){requestAnimationFrame(bild);if(document.hidden||ruhig()||ms-zuletzt<30)return;zeit+=Math.min(.1,(ms-zuletzt)/1000);zuletzt=ms;malBewegtes()}
+let messUhr=0;
+addEventListener("resize",()=>{clearTimeout(messUhr);messUhr=setTimeout(()=>{if(ansicht==="spiel")maleSpiel();else malAlles()},60)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){still();if(ac)ac.suspend().catch(()=>{})}else if(ac&&S.ton)ac.resume().catch(()=>{})});
+if(ruheFrage.addEventListener)ruheFrage.addEventListener("change",()=>{beendeWurf();malAlles()});
+
+if(mund)try{sucheStimme();if(mund.addEventListener)mund.addEventListener("voiceschanged",sucheStimme);else mund.onvoiceschanged=sucheStimme}catch(e){}
+maleEinstellungen();zeige("start");requestAnimationFrame(bild);
+</script>
+</body>
+</html>
