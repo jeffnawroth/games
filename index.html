@@ -2,30 +2,492 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spielesammlung</title>
 <style>
-:root{color-scheme:dark}
+/* Idee: ein Basteltisch. Jedes Spiel ist ein Schuhkarton-Guckkasten mit Papierfiguren auf einer Schneidematte. */
+:root{
+  --matte:#1d766d;--linie:#ffffff12;--linie2:#ffffff24;
+  --tinte:#231942;--papier:#fffdf4;--pappe:#cf9f66;--pappe2:#a87843;--koralle:#ff7354;--sonne:#ffc52e;
+  --rund:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --text:"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:light;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:48px 20px;background:#12142f;color:#f4f1ff;font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif}
-main{max-width:820px;margin:auto}
-h1{margin:0 0 28px;font-size:clamp(36px,8vw,64px);line-height:1;font-weight:900;color:#ffb545}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
-a{display:block;height:100%;padding:24px;border-radius:14px;background:var(--farbe);color:#fff;text-decoration:none}
-a:hover{filter:brightness(1.15)}
-a:focus-visible{outline:3px solid #7fe9ff;outline-offset:3px}
-b{display:block;font-size:24px;margin-bottom:6px}
-span{line-height:1.45}
+html{background-color:var(--matte);
+  background-image:linear-gradient(var(--linie2) 2px,transparent 2px),linear-gradient(90deg,var(--linie2) 2px,transparent 2px),linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);
+  background-size:140px 140px,140px 140px,28px 28px,28px 28px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinte);font-family:var(--text);
+  padding:clamp(22px,4vw,44px) max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+main{max-width:1080px;margin:auto}
+main[data-menge=mittel]{max-width:1240px}
+main[data-menge=viel]{max-width:1400px}
+[hidden]{display:none!important}
+
+/* Kopf: Buchstaben aus Papier und der Zufallsknopf */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 32px;margin-bottom:clamp(26px,4vw,42px)}
+h1{margin:0;display:flex;flex-wrap:wrap;gap:8px 0;font:900 clamp(30px,3.6vw,46px)/1 var(--rund)}
+h1 span{display:flex}
+h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32em;margin-right:-.03em;background:var(--f);transform:rotate(var(--w)) translateY(var(--h));box-shadow:0 3px 0 #0003}
+#zufall{font:900 clamp(21px,2.4vw,26px)/1.1 var(--rund);color:var(--tinte);background:var(--koralle);border:0;border-radius:16px;min-height:76px;padding:10px 28px 10px 18px;display:flex;align-items:center;justify-content:center;gap:14px;cursor:pointer;box-shadow:0 7px 0 #b23a22,0 14px 18px #0004;touch-action:manipulation;transition:transform .12s,box-shadow .12s}
+#zufall svg{width:50px;height:50px;flex:none;overflow:visible}
+#zufall:hover{background:#ff8569}
+#zufall:active{transform:translateY(5px);box-shadow:0 2px 0 #b23a22,0 5px 8px #0004}
+
+/* Spiele */
+#spiele{--n:2;--luft:clamp(24px,3.4vw,42px);list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--luft)}
+#spiele li{width:calc((100% - (var(--n) - 1)*var(--luft))/var(--n) - .1px);min-width:0}
+[data-menge=mittel] #spiele{--n:3}
+[data-menge=viel] #spiele{--n:4;--luft:clamp(16px,2.2vw,30px)}
+@media (max-width:1080px){[data-menge=mittel] #spiele{--n:2}[data-menge=viel] #spiele{--n:3}}
+@media (max-width:700px){[data-menge=viel] #spiele{--n:2}}
+@media (max-width:620px){[data-menge=wenig] #spiele,[data-menge=mittel] #spiele{--n:1}h1{font-size:clamp(30px,10.4vw,46px)}#zufall{width:100%}}
+
+.kasten{position:relative;display:flex;flex-direction:column;height:100%;padding:12px;border-radius:8px;background:var(--farbe);color:inherit;text-decoration:none;cursor:pointer;
+  box-shadow:0 10px 0 var(--dunkel),0 20px 22px #0005;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .18s cubic-bezier(.3,1.6,.6,1),box-shadow .18s}
+.fenster{display:block;padding:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--pappe) 0 5px,var(--pappe2) 5px 7px)}
+.fenster canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--dunkel)}
+.zettel{flex:1;display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;background:var(--papier);clip-path:polygon(0 3px,38% 0,100% 2px,calc(100% - 3px) 60%,100% 100%,55% calc(100% - 3px),2px 100%,3px 45%)}
+.worte{flex:1;min-width:0}
+.worte b{display:block;font:900 clamp(23px,2.3vw,30px)/1.1 var(--rund);hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:14 5 5;overflow-wrap:anywhere}
+.worte span{display:block;margin-top:5px;font-size:17px;line-height:1.35;text-wrap:pretty}
+.los{flex:none;width:54px;height:54px;border-radius:50%;background:var(--sonne);display:grid;place-items:center;transition:transform .18s}
+.los svg{width:24px;height:24px;margin-left:4px}
+.zuletzt{position:absolute;left:-7px;top:20px;padding:7px 13px;background:var(--sonne);font:900 15px/1.1 var(--rund);transform:rotate(-4deg);box-shadow:0 3px 5px #0005}
+[data-menge=viel] .worte b{font-size:22px}
+[data-menge=viel] .worte span{font-size:16px}
+[data-menge=viel] .los{width:44px;height:44px}
+@media (max-width:700px){
+  [data-menge=viel] .kasten{padding:8px}[data-menge=viel] .fenster{padding:4px}
+  [data-menge=viel] .zettel{margin-top:8px;padding:11px 10px;align-items:flex-start}
+  [data-menge=viel] .worte b{font-size:clamp(14px,4vw,20px)}[data-menge=viel] .worte span{font-size:15px}
+  [data-menge=viel] .los{display:none}[data-menge=viel] .zuletzt{font-size:13px;padding:6px 9px}
+}
+.kasten:hover,.kasten:focus-visible,.kasten.dran{transform:translateY(-7px) rotate(-.7deg);box-shadow:0 17px 0 var(--dunkel),0 32px 26px #0005}
+.kasten:hover .los,.kasten:focus-visible .los,.kasten.dran .los{transform:scale(1.14)}
+.kasten:active{transform:translateY(5px);box-shadow:0 5px 0 var(--dunkel),0 9px 10px #0005}
+.kasten.dran,:focus-visible{outline:6px solid #fff;outline-offset:4px}
+.hinweis{background:var(--papier);padding:20px 24px;font-size:20px;margin:0}
+.leise{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .kasten:hover,.kasten:focus-visible,.kasten.dran,.kasten:active{transform:none}
+  .kasten:hover .los,.kasten:focus-visible .los,.kasten.dran .los,#zufall:active{transform:none}
+}
 </style>
 </head>
 <body>
 <main>
-<h1>Spielesammlung</h1>
-<ul>
-  <li><a href="kometenhuepfer/index.html" style="--farbe:#3f459c"><b>Kometenhüpfer</b><span>Hüpf mit vier Helden über drei Planeten nach Hause.</span></a></li>
-  <li><a href="gurkenblitz/index.html" style="--farbe:#2f6b3a"><b>Gurkenblitz</b><span>Rase mit Farn und Gurke zu Oma E, bevor der Eintopf kalt wird.</span></a></li>
-  <!-- Neue Spiele hier eintragen -->
-</ul>
+  <header>
+    <h1 id="titel" aria-label="Spielesammlung"></h1>
+    <button id="zufall" type="button">
+      <svg viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-10 25 25)"><rect x="5" y="5" width="40" height="40" rx="9" fill="#fffdf4"/><g fill="#231942"><circle cx="15" cy="15" r="4.2"/><circle cx="35" cy="15" r="4.2"/><circle cx="25" cy="25" r="4.2"/><circle cx="15" cy="35" r="4.2"/><circle cx="35" cy="35" r="4.2"/></g></g></svg>
+      Überrasch mich
+    </button>
+  </header>
+  <!-- Diese Liste füllt sich von selbst. Neue Spiele bitte unten im Skript bei SPIELE eintragen. -->
+  <ul id="spiele"></ul>
+  <p id="ansage" class="leise" role="status"></p>
+  <noscript><p class="hinweis">Zum Anzeigen der Spiele muss JavaScript eingeschaltet sein.</p></noscript>
 </main>
+
+<script>
+"use strict";
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  SPIELELISTE – neue Spiele nur hier eintragen, der Rest geht von allein ║
+   ╚══════════════════════════════════════════════════════════════════════╝
+   ordner  Name des Ordners, in dem die index.html des Spiels liegt
+   name    So heißt das Spiel auf der Karte
+   satz    Ein kurzer Satz, höchstens etwa 60 Zeichen
+   farbe   Farbe des Kartons, am besten kräftig, zum Beispiel "#e8442e"
+   bild    Name des Vorschaubilds aus BILDER (weiter unten).
+           Weglassen ist erlaubt: Dann erscheint ein Theatervorhang mit dem Namen.
+
+   Zum Kopieren:
+   { ordner:"mein-spiel", name:"Mein Spiel", satz:"Worum geht es?", farbe:"#e8442e" },
+*/
+const SPIELE = [
+  { ordner:"kometenhuepfer", name:"Kometenhüpfer", satz:"Hüpf mit vier Helden über drei Planeten nach Hause.",
+    farbe:"#6a5be0", bild:"kometenhuepfer" },
+  { ordner:"gurkenblitz", name:"Gurkenblitz", satz:"Rase mit Farn und Gurke zu Oma E, bevor der Eintopf kalt wird.",
+    farbe:"#ffc52e", bild:"gurkenblitz" },
+  // Neue Spiele hier eintragen
+];
+
+/* ============ MALKASTEN ============ */
+const TAU=Math.PI*2;
+const poly=(g,...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
+const ell=(g,x,y,rx,ry=rx,w=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,w,0,TAU);g.fill()};
+const kiste=(g,x,y,w,h,r=0)=>{g.beginPath();if(r)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
+const strich=(g,c,b,...p)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.lineJoin="round";g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+const verlauf=(g,x0,y0,x1,y1,...c)=>{const v=g.createLinearGradient(x0,y0,x1,y1);c.forEach((f,i)=>v.addColorStop(i/(c.length-1),f));return v};
+const blitzForm=(g,x,y,s)=>poly(g,x+s*.18,y-s,x-s*.55,y+s*.12,x-s*.05,y+s*.12,x-s*.18,y+s,x+s*.55,y-s*.18,x+s*.05,y-s*.18);
+const streu=n=>{const s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s)}; // immer gleicher "Zufall" für Sterne und Fenster
+
+/* Papierfigur: malt etwas und schneidet es mit weißem Rand und Schatten aus.
+   (x,y) = Fußpunkt, b/h = Platz für die Figur nach links+rechts und nach oben. In malen(c) ist der Fußpunkt (0,0). */
+const bogen=[document.createElement("canvas"),document.createElement("canvas")];
+function papier(g,x,y,b,h,malen,rand=3.5){
+  const k=g.getTransform().a,r=rand*2,w=Math.ceil((b+2*r)*k),hh=Math.ceil((h+20+2*r)*k),[A,B]=bogen;
+  for(const c of bogen){c.width=w;c.height=hh}
+  const a=A.getContext("2d"),s=B.getContext("2d");
+  a.setTransform(k,0,0,k,(b/2+r)*k,(h+r)*k);malen(a);
+  s.drawImage(A,0,0);s.globalCompositeOperation="source-in";s.fillStyle="#fffdf4";s.fillRect(0,0,w,hh);
+  const stempel=(c,dx,dy)=>g.drawImage(c,x-b/2-r+dx,y-h-r+dy,w/k,hh/k);
+  g.save();g.shadowColor="#0006";g.shadowBlur=4*k;g.shadowOffsetX=4*k;g.shadowOffsetY=5*k;stempel(B,0,0);g.restore();
+  for(let i=0;i<12;i++)stempel(B,Math.cos(i/12*TAU)*rand,Math.sin(i/12*TAU)*rand);
+  stempel(A,0,0);
+}
+const faden=(g,x,y)=>strich(g,"#ffffffa6",1.3,x,0,x,y); // Bindfaden von der Kartondecke
+
+/* ============ FIGUREN AUS KOMETENHÜPFER ============ Ursprung = Füße, ca. 36 breit und 44 hoch */
+function malHeld(c,id,t,run,air,act){
+  const sw=run?Math.sin(t*18):0,bob=run?Math.abs(sw)*2:Math.sin(t*3);
+  if(id==="funka"){
+    c.fillStyle="#5a3a78";kiste(c,-19,-30+bob,9,20,4);
+    if(act){c.fillStyle="#ffe27a";poly(c,-19,-9,-10,-9,-14.5,8+Math.sin(t*60)*4)}
+    c.fillStyle="#7a4a2c";kiste(c,-9+sw*4,-8,7,8,2);kiste(c,3-sw*4,-8,7,8,2);
+    c.fillStyle="#ff8a3c";kiste(c,-13,-38-bob,26,32,12);
+    c.fillStyle="#fff1dc";kiste(c,-13,-15-bob,26,4);
+    c.fillStyle="#2a1a40";kiste(c,-5,-33-bob,18,13,6);
+    c.fillStyle="#8df3ff";kiste(c,1,-30-bob,4,7,2);kiste(c,7,-30-bob,4,7,2);
+    strich(c,"#7a4a2c",2,-2,-38-bob,-5,-46-bob);
+    c.fillStyle="#ffe27a";ell(c,-5,-47-bob,3);
+  }else if(id==="zisch"){
+    const w=Math.sin(t*8)*4;
+    c.fillStyle="#ff9ad1";poly(c,-6,-10,-32,-26+w,-22,-14+w,-34,-8+w,-8,-3);
+    c.fillStyle="#ffe6f6";poly(c,-20,-15+w,-32,-26+w,-24,-15+w);
+    c.fillStyle="#6b2f9c";kiste(c,-8+sw*5,-8,5,8,2);kiste(c,4-sw*5,-8,5,8,2);
+    c.fillStyle="#a24be0";kiste(c,-11,-22+bob,22,17,8);
+    c.fillStyle="#d77bff";poly(c,-9,-28,-7,-46,2,-32);poly(c,2,-32,10,-46,12,-28);
+    kiste(c,-11,-35+bob,24,18,8);
+    c.fillStyle="#ffe6f6";poly(c,4,-25+bob,19,-21+bob,5,-17+bob);
+    c.fillStyle="#2a1040";ell(c,18,-21+bob,2);c.fillRect(4,-31+bob,3,6);
+  }else if(id==="brocken"){
+    c.fillStyle="#47557a";kiste(c,-12+sw*3,-8,10,8,2);kiste(c,2-sw*3,-8,10,8,2);
+    c.fillStyle="#7185b0";poly(c,-17,-12,-19,-28,-10,-41-bob,8,-42-bob,18,-29,16,-9,-10,-6);
+    c.fillStyle="#92a6d0";poly(c,-19,-28,-10,-41-bob,8,-42-bob,4,-33);
+    strich(c,"#ffd84a",2.5,-12,-24,-6,-18,-9,-11);strich(c,"#ffd84a",2.5,3,-15,9,-11);
+    c.fillStyle="#ffd84a";c.fillRect(1,-29,5,5);c.fillRect(10,-29,5,5);
+    const f=air?-10:0;c.fillStyle="#5b6d97";kiste(c,-26,-20+f+sw*4,13,13,4);kiste(c,13,-20+f-sw*4,13,13,4);
+  }else{
+    const q=air?4:bob*1.5,w=17-q*.5,h=26+q;
+    c.fillStyle="#45e0b8";c.beginPath();c.moveTo(-w,0);c.bezierCurveTo(-w-3,-h*1.25,w+3,-h*1.25,w,0);
+    for(let i=0;i<4;i++)c.quadraticCurveTo(w-(i+.5)*w/2,(i%2?-4:3)+sw,w-(i+1)*w/2,0);
+    c.fill();
+    c.fillStyle="#b8ffe9";ell(c,-8,-12,3);ell(c,-3,-6,2);
+    strich(c,"#45e0b8",4,-2,-h+6,-4,-h-10);strich(c,"#45e0b8",4,6,-h+6,10,-h-8);
+    c.fillStyle="#fff";ell(c,-4,-h-12,6);ell(c,10,-h-10,6);
+    c.fillStyle="#123a3a";ell(c,-2,-h-12,3);ell(c,12,-h-10,3);
+    c.strokeStyle="#123a3a";c.lineWidth=2;c.beginPath();c.arc(5,-13,5,.2,2.6);c.stroke();
+  }
+}
+
+/* ============ FIGUREN AUS GURKENBLITZ ============ Ursprung = unten in der Mitte, ca. 100 hoch */
+function augen(g,x,y,d,r,t,blick=0){
+  for(const s of [-1,1]){
+    const ax=x+s*d;
+    if(t%3.7<.13){g.strokeStyle="#1c2a18";g.lineWidth=r*.45;g.lineCap="round";g.beginPath();g.arc(ax,y+r*.4,r*.75,Math.PI*1.1,Math.PI*1.9);g.stroke();continue}
+    g.fillStyle="#fff";ell(g,ax,y,r,r*1.12);
+    g.fillStyle="#1c2a18";ell(g,ax+blick*r*.4,y+r*.1,r*.56);
+    g.fillStyle="#fff";ell(g,ax+blick*r*.4-r*.18,y-r*.14,r*.17);
+  }
+}
+function mund(g,x,y,b,t,redet){
+  if(redet){g.fillStyle="#5b1522";ell(g,x,y,b*.7,b*(.25+.35*Math.abs(Math.sin(t*13))));return}
+  g.strokeStyle="#5b1522";g.lineWidth=b*.32;g.lineCap="round";g.beginPath();g.arc(x,y-b*.45,b*.9,Math.PI*.15,Math.PI*.85);g.stroke();
+}
+function malFarn(g,x,y,s,t,blick=0){
+  g.save();g.translate(x,y);g.scale(s,s);
+  const wedel=(w,l,hell)=>{
+    g.save();g.translate(0,-46);g.rotate(w+Math.sin(t*3.2+w*4)*.05);
+    for(let i=1;i<=7;i++){
+      const u=i/7,py=-l*u,k=Math.sin(u*Math.PI*.82+.35)*l*.3,bieg=w*u*u*9;
+      g.fillStyle=hell?"#7bd63f":"#3f9f3a";
+      ell(g,bieg-k*.52,py-2,k*.62,3.9,.42);ell(g,bieg+k*.52,py-2,k*.62,3.9,-.42);
+    }
+    strich(g,hell?"#4fa630":"#2b7a30",2.4,0,0,w*2.4,-l*.5,w*9,-l);g.restore();
+  };
+  for(const w of [-1.45,1.45,-.95,.95,-.45,.45])wedel(w,46+8*Math.cos(w),false);
+  for(const w of [-1.2,1.2,-.68,.68,0])wedel(w,46+10*Math.cos(w),true);
+  g.fillStyle=verlauf(g,-28,0,28,0,"#e9875a","#d96b3f","#b24d2b");poly(g,-26,-44,26,-44,19,0,-19,0);
+  g.fillStyle="#f09a6c";kiste(g,-31,-53,62,13,5);g.fillStyle="#b24d2b55";kiste(g,-27,-41,54,4);
+  augen(g,0,-27,10,6.4,t,blick);mund(g,0,-11,7,t);
+  g.fillStyle="#ff9d8a88";ell(g,-18,-17,3.6,2.4);ell(g,18,-17,3.6,2.4);
+  g.restore();
+}
+function malGurke(g,x,y,s,t,blick=0,redet=false){
+  g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(t*2.3)*.025);
+  const form=()=>{g.beginPath();g.moveTo(-22,0);g.bezierCurveTo(-27,-34,-27,-72,-19,-92);g.bezierCurveTo(-13,-108,13,-109,19,-93);g.bezierCurveTo(27,-70,26,-32,22,0);g.closePath()};
+  form();g.fillStyle=verlauf(g,-24,0,24,0,"#5cae3b","#4a9a35","#2a6b2b");g.fill();
+  g.save();form();g.clip();
+  g.strokeStyle="#a9dd6c99";g.lineWidth=3;g.lineCap="round";
+  for(const k of [-17,-7,5,15]){g.beginPath();g.moveTo(k,2);g.bezierCurveTo(k*1.25,-34,k*1.2,-70,k*.55,-99);g.stroke()}
+  g.fillStyle="#2a6b2b";for(const [a,b] of [[-19,-36],[18,-58],[-14,-87],[13,-24],[-3,-12],[19,-80],[-20,-62]])ell(g,a,b,2,2.6);
+  g.restore();
+  strich(g,"#20313c",7,-23,-46,21,-6);strich(g,"#48606e",1.6,-23,-48,21,-8);
+  g.save();g.translate(7,-103);g.rotate(.25+Math.sin(t*4)*.08);g.fillStyle="#ffd23f";for(let i=0;i<5;i++){const w=i/5*TAU;ell(g,Math.cos(w)*6.5,Math.sin(w)*6.5,5.2,3.7,w)}g.fillStyle="#f08a24";ell(g,0,0,3.8);g.restore();
+  augen(g,0,-73,9.5,7,t,blick);mund(g,0,-54,8,t,redet);
+  g.fillStyle="#ff9d8a99";ell(g,-17,-60,4,2.7);ell(g,17,-60,4,2.7);
+  g.restore();
+}
+function malOma(g,x,y,s,t){
+  g.save();g.translate(x,y);g.scale(s,s);
+  g.fillStyle="#5b4a7a";kiste(g,-13,-12,10,12,3);kiste(g,3,-12,10,12,3);
+  g.fillStyle="#c2477a";g.beginPath();g.moveTo(-26,-8);g.quadraticCurveTo(-24,-58,0,-60);g.quadraticCurveTo(24,-58,26,-8);g.closePath();g.fill();
+  g.fillStyle="#fff6df";g.beginPath();g.moveTo(-15,-10);g.quadraticCurveTo(-16,-46,0,-47);g.quadraticCurveTo(16,-46,15,-10);g.closePath();g.fill();
+  g.fillStyle="#c2477a";g.font="900 17px 'Arial Rounded MT Bold','Trebuchet MS',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("E",0,-27);
+  strich(g,"#c2477a",9,-19,-46,-32,-32);g.fillStyle="#f6c9a6";ell(g,-33,-31,5);
+  g.save();g.translate(19,-47);g.rotate(-.5+Math.sin(t*7)*.35);strich(g,"#c2477a",9,0,0,15,-13);g.fillStyle="#f6c9a6";ell(g,17,-15,5);
+  strich(g,"#cfd8dc",3,17,-13,27,-42);g.fillStyle="#cfd8dc";ell(g,29,-45,7,5);g.restore();
+  g.fillStyle="#e4e4ee";ell(g,0,-97,11);ell(g,0,-79,21,19);
+  g.fillStyle="#f6c9a6";ell(g,0,-74,17,16);
+  g.fillStyle="#e4e4ee";g.beginPath();g.arc(0,-80,18,Math.PI,TAU);g.quadraticCurveTo(0,-79,-18,-80);g.fill();
+  g.strokeStyle="#4a3b63";g.lineWidth=1.8;for(const k of [-7,7]){g.fillStyle="#ffffffaa";g.beginPath();g.arc(k,-74,5.6,0,TAU);g.fill();g.stroke()}
+  g.fillStyle="#2b2140";ell(g,-7,-74,2);ell(g,7,-74,2);mund(g,0,-63,5,t);
+  g.restore();
+}
+function malTopf(g,t){
+  g.fillStyle="#8a4a22";ell(g,0,-43,35,9);g.fillStyle="#c98a4b";for(const [a,b] of [[-20,-44],[-6,-47],[9,-42],[21,-45],[-11,-39]])ell(g,a,b,4.5,3,.5);
+  g.fillStyle=verlauf(g,-38,0,38,0,"#5f8fe0","#3f6fc4","#2b4f96");g.beginPath();g.moveTo(-38,-43);g.quadraticCurveTo(0,-26,38,-43);g.lineTo(34,-6);g.quadraticCurveTo(0,6,-34,-6);g.closePath();g.fill();
+  strich(g,"#2b4f96",7,-39,-32,-48,-32);strich(g,"#2b4f96",7,39,-32,48,-32);
+  g.fillStyle="#fff";for(const k of [-20,0,20])ell(g,k,-17+Math.abs(k)*-.1,4);
+}
+function malCappy(g,x,y){
+  g.save();g.translate(x,y);g.scale(1.35,1.35);
+  g.fillStyle="#26c4b0";g.beginPath();g.moveTo(16,-2);g.quadraticCurveTo(48,-13,66,3);g.quadraticCurveTo(44,10,14,6);g.closePath();g.fill();
+  g.fillStyle="#7a45c9";g.beginPath();g.moveTo(-29,4);g.bezierCurveTo(-31,-36,29,-36,29,4);g.closePath();g.fill();
+  g.fillStyle="#9563e0";g.beginPath();g.moveTo(-10,4);g.bezierCurveTo(-12,-34,10,-34,10,4);g.closePath();g.fill();
+  g.fillStyle="#5b2f9e";kiste(g,-29,0,58,6,3);g.fillStyle="#ffd23f";ell(g,0,-27,4.5,3.5);
+  for(const [a,b] of [[-19,-8],[0,-13],[19,-8]])ell(g,a,b,3);
+  g.restore();
+}
+// Das gelbe Cabrio aus Gurkenblitz, hier von vorn, damit man die Gesichter sieht
+function malAutoVorn(g,t,blick){
+  g.fillStyle="#1c2229";kiste(g,-94,-36,34,36,9);kiste(g,60,-36,34,36,9);
+  g.save();g.translate(0,Math.sin(t*31)*.8);
+  strich(g,"#e89a12",11,-84,-94,-68,-206);strich(g,"#e89a12",11,84,-94,68,-206);
+  g.fillStyle="#7c3b2a";kiste(g,-70,-150,62,70,14);kiste(g,8,-150,62,70,14);
+  malGurke(g,-38,-86,1.02,t,blick,t%5>2.5);
+  malFarn(g,38,-98,.98,t,blick);
+  g.fillStyle=verlauf(g,0,-216,0,-196,"#ffe36e","#efa51c");kiste(g,-78,-217,156,15,7);
+  malCappy(g,-8,-220-Math.max(0,Math.sin(t*2.6))*9);
+  g.fillStyle=verlauf(g,0,-104,0,-12,"#ffe36e","#ffc52e","#e89a12");
+  g.beginPath();g.moveTo(-86,-94);g.quadraticCurveTo(0,-108,86,-94);g.quadraticCurveTo(104,-84,103,-52);g.quadraticCurveTo(102,-20,90,-16);g.lineTo(-90,-16);g.quadraticCurveTo(-102,-20,-103,-52);g.quadraticCurveTo(-104,-84,-86,-94);g.fill();
+  g.fillStyle="#4fae4b";poly(g,-13,-101,13,-101,17,-16,-17,-16);
+  g.fillStyle="#2b3a46";kiste(g,-94,-28,188,14,7);
+  for(const k of [-1,1]){g.fillStyle="#2b3a46";ell(g,k*72,-60,21);g.fillStyle="#fff7c9";ell(g,k*72,-60,16.5);g.fillStyle="#fff";ell(g,k*72-5,-66,5)}
+  g.fillStyle="#fff";kiste(g,-34,-56,68,21,4);g.strokeStyle="#22313c";g.lineWidth=2;g.stroke();
+  g.font="900 15px 'Trebuchet MS',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#22313c";g.fillText("OM·A 1E",0,-45);
+  g.fillStyle="#fff3d6";blitzForm(g,0,-78,12);
+  g.restore();
+}
+
+/* ============ VORSCHAUBILDER ============
+   Ein Bild ist eine Funktion (g, t, blick) und malt auf eine Fläche von 400 × 300.
+   g      Zeichenstift (Canvas 2D)
+   t      Sekunden. Läuft nur, solange jemand auf die Karte zeigt. Im Ruhebild ist t = 1.
+   blick  -1 bis 1: schaut man von links oder rechts in den Kasten? Mal Tiefe nehmen und zu x addieren.
+   Tipp: Zeichenfunktionen der Figuren aus dem Spiel kopieren und mit papier(...) ausschneiden. */
+const BILDER = {
+  kometenhuepfer(g,t,blick){
+    g.fillStyle=verlauf(g,0,0,0,300,"#141640","#3b3f8c","#6a63c4");g.fillRect(0,0,400,300);
+    g.fillStyle="#fff";for(let i=0;i<46;i++){g.globalAlpha=.4+.5*Math.abs(Math.sin(t*1.4+i));ell(g,streu(i)*400+blick*2,streu(i+400)*190,.8+streu(i+77)*1.7)}g.globalAlpha=1;
+    const px=312+blick*4+Math.sin(t*1.3)*3;faden(g,312+blick*3,30);
+    papier(g,px,122,160,96,c=>{
+      c.translate(0,-48);c.fillStyle="#ffb98a";ell(c,0,0,40);
+      c.save();c.beginPath();c.arc(0,0,40,0,TAU);c.clip();c.fillStyle="#d98a6a";ell(c,18,14,42,30,-.4);c.fillStyle="#ffb98a";ell(c,-6,-6,38,32,-.4);c.fillStyle="#f09a70";ell(c,-14,-12,7,5);ell(c,4,-24,5,3);c.restore();
+      c.strokeStyle="#ffe9f4";c.lineWidth=6;c.beginPath();c.ellipse(0,0,66,14,-.3,-.25,Math.PI+.25);c.stroke();
+    },2.5);
+    g.fillStyle="#4b4f98";for(let k=0;k<5;k++)poly(g,k*100-70+blick*5,300,k*100+blick*5,175+streu(k+3)*45,k*100+36+blick*5,185+streu(k+8)*45,k*100+120+blick*5,300);
+    // Kristalle am Faden
+    [[62,72],[112,48],[166,66]].forEach(([x,y],i)=>{
+      const a=x+blick*8+Math.sin(t*2+i)*2;faden(g,a,y-14);
+      papier(g,a,y+16,24,34,c=>{const w=11;c.fillStyle="#8df3ff";poly(c,0,-32,w,-16,0,0,-w,-16);c.fillStyle="#fff";poly(c,0,-32,w*.4,-16,-w*.6,-16)},2);
+    });
+    // Mondboden
+    const bx=blick*9;
+    g.fillStyle="#d9defc";g.beginPath();g.moveTo(-20,300);g.lineTo(-20,246);g.quadraticCurveTo(90+bx,228,190+bx,244);g.quadraticCurveTo(300+bx,258,420,238);g.lineTo(420,300);g.fill();
+    g.fillStyle="#7d84c9";g.beginPath();g.moveTo(-20,300);g.lineTo(-20,254);g.quadraticCurveTo(90+bx,236,190+bx,252);g.quadraticCurveTo(300+bx,266,420,246);g.lineTo(420,300);g.fill();
+    g.fillStyle="#5f66ab";for(const [x,y,r] of [[40,276,17],[128,286,12],[232,280,20],[362,284,16]])ell(g,x+bx,y,r,r*.36);
+    const held=(id,x,y,s,...rest)=>papier(g,x+blick*13,y,76*s,54*s,c=>{c.scale(s,s);malHeld(c,id,t,...rest)});
+    const hopp=Math.abs(Math.sin(t*2.6));
+    held("brocken",66,254,2.05,0,0,0);
+    held("blubb",156,258,2.05,0,0,0);
+    held("funka",226,212-hopp*22,2.05,0,1,1);
+    held("zisch",326,262,2.05,1,0,0);
+  },
+  gurkenblitz(g,t,blick){
+    g.fillStyle=verlauf(g,0,0,0,220,"#5fb8f2","#ffe2b8");g.fillRect(0,0,400,300);
+    [[300,48,1],[378,82,.7],[22,40,.75]].forEach(([x,y,s],i)=>{
+      const a=x+blick*4+Math.sin(t+i)*3;faden(g,a,y-12);
+      papier(g,a,y+10,90*s,40*s,c=>{c.scale(s,s);c.fillStyle="#dff3ff";ell(c,-20,-12,17,11);ell(c,20,-11,18,10);ell(c,0,-18,20,16)},2);
+    });
+    // Hochhäuser von Groß-Apfelhausen
+    [["#e2bd7c",-6,120],["#94b8a4",44,82],["#b79acb",206,130],["#d98e73",252,92],["#7fa3c7",300,118],["#dfd5c3",352,84]].forEach(([f,x,h],i)=>{
+      const a=x+blick*6;g.fillStyle="#0002";g.fillRect(a+4,216-h,50,h);g.fillStyle=f;g.fillRect(a,212-h,48,h+8);
+      for(let y=0;y<h-14;y+=16)for(let k=0;k<3;k++){g.fillStyle=streu(i*50+y+k)>.6?"#fff6cf":"#2f4a6655";g.fillRect(a+7+k*13,220-h+y,8,9)}
+    });
+    g.fillStyle="#7ccf5a";g.fillRect(0,204,400,96);g.fillStyle="#6bbb4b";ell(g,340,214,120,16);
+    // Straße
+    const s=blick*7;
+    g.fillStyle="#fffbe9";poly(g,104+s,204,154+s,204,282+s,300,-32+s,300);
+    g.fillStyle="#e2463c";for(let i=0;i<6;i++){const u=((i/6+t*.5)%1)**1.6,v=Math.min(1,u+.05+u*.12),l=q=>104-136*q+s,r=q=>154+128*q+s,y=q=>204+96*q;poly(g,l(u),y(u),r(u),y(u),r(v),y(v),l(v),y(v))}
+    g.fillStyle="#626a76";poly(g,107+s,204,151+s,204,266+s,300,-16+s,300);
+    // Oma E wartet mit dem Eintopf
+    const o=blick*9;
+    papier(g,300+o,262,120,140,c=>malOma(c,-6,0,1.18,t));
+    g.lineCap="round";for(let i=-1;i<=1;i++){g.strokeStyle="#ffffffc0";g.lineWidth=4;g.beginPath();for(let k=0;k<=8;k++)g.lineTo(354+o*1.2+i*12+Math.sin(k*.7+t*4+i)*4,232-k*5);g.stroke()}
+    papier(g,354+o*1.2,284,84,44,c=>{c.scale(.8,.8);malTopf(c,t)});
+    papier(g,126+blick*14,288,232,252,c=>{c.scale(.9,.9);malAutoVorn(c,t,blick||.35)});
+  },
+};
+
+/* Ersatzbild: ein Theatervorhang in der Kartonfarbe mit Namensschild. Jemand linst schon durch den Spalt. */
+function malErsatz(g,t,blick,spiel){
+  const f=alsHex(spiel.farbe),dunkel=misch(f,"#1a1030",.55),hell=misch(f,"#ffffff",.28);
+  g.fillStyle=misch(f,"#1a1030",.82);g.fillRect(0,0,400,300);
+  g.fillStyle="#cf9f66";poly(g,0,262,400,262,400,300,0,300);g.fillStyle="#a87843";for(let i=0;i<6;i++)g.fillRect(i*76+22+blick*4,262,3,38);
+  const spalt=44+Math.sin(t*1.7-1.7)*16;
+  g.fillStyle="#fff";for(const k of [-1,1])ell(g,200+k*15,208,11,13);
+  g.fillStyle="#1a1030";for(const k of [-1,1])ell(g,200+k*15+blick*5+Math.sin(t*1.3)*2,210,5.5,7);
+  for(const k of [-1,1]){
+    const falten=6,b=(200-spalt)/falten;
+    for(let i=0;i<falten;i++){
+      const x=200+k*(200-i*b),x2=200+k*(200-(i+1)*b),w=Math.sin(t*2.2+i)*3;
+      g.fillStyle=i%2?f:dunkel;poly(g,x,0,x2,0,x2-k*w,278,x-k*w,278);
+      g.fillStyle=hell;g.globalAlpha=i%2?.35:0;poly(g,x,0,x-k*b*.3,0,x-k*b*.3-k*w,278,x-k*w,278);g.globalAlpha=1;
+    }
+  }
+  for(let i=0;i<8;i++){g.fillStyle=i%2?hell:f;ell(g,i*57,0,30,34)}
+  // Namensschild: Schrift so groß wie möglich, höchstens drei Zeilen
+  const name=String(spiel.name||"Neues Spiel"),worte=name.split(/\s+/),schrift=p=>g.font="900 "+p+"px 'Arial Rounded MT Bold','Avenir Next','Trebuchet MS',sans-serif";
+  let p=54,zeilen;
+  for(;p>=12;p-=2){
+    schrift(p);zeilen=[""];
+    for(const w of worte){const z=(zeilen.at(-1)+" "+w).trim();if(zeilen.at(-1)&&g.measureText(z).width>292)zeilen.push(w);else zeilen[zeilen.length-1]=z}
+    if(zeilen.length*p*1.1<=104&&zeilen.every(z=>g.measureText(z).width<=292))break;
+  }
+  p=Math.max(p,12);const h=Math.max(66,zeilen.length*p*1.1+30),sx=200+blick*10;
+  strich(g,"#ffffffb0",2,sx-120,0,sx-120,54);strich(g,"#ffffffb0",2,sx+120,0,sx+120,54);
+  g.save();g.shadowColor="#0007";g.shadowBlur=12;g.shadowOffsetY=6;g.fillStyle="#fffdf4";poly(g,sx-164,50,sx+162,46,sx+165,46+h,sx-161,50+h);g.restore();
+  g.fillStyle="#231942";g.textAlign="center";g.textBaseline="middle";schrift(p);
+  zeilen.forEach((z,i)=>g.fillText(z,sx,49+h/2+(i-(zeilen.length-1)/2)*p*1.1,300));
+}
+
+/* ============ FARBEN ============ */
+const farbstift=document.createElement("canvas").getContext("2d");
+function alsHex(f){farbstift.fillStyle="#3d8fd1";farbstift.fillStyle=f||"";const h=farbstift.fillStyle;return /^#[0-9a-f]{6}$/i.test(h)?h:"#3d8fd1"}
+function misch(a,b,u){const z=(h,i)=>parseInt(h.slice(i,i+2),16);return "#"+[1,3,5].map(i=>Math.round(z(a,i)*(1-u)+z(b,i)*u).toString(16).padStart(2,"0")).join("")}
+
+/* ============ KARTEN BAUEN ============ */
+const $=id=>document.getElementById(id);
+const neu=(art,klasse,text)=>{const e=document.createElement(art);if(klasse)e.className=klasse;if(text)e.textContent=text;return e};
+const ruhig=matchMedia("(prefers-reduced-motion: reduce)");
+const adresse=s=>encodeURIComponent(s.ordner)+"/index.html";
+const menge=n=>n<=2||n===4?"wenig":n<=6?"mittel":"viel";
+
+function baueKarte(spiel){
+  const li=neu("li"),a=neu("a","kasten"),fenster=neu("span","fenster"),c=neu("canvas"),zettel=neu("span","zettel"),worte=neu("span","worte"),los=neu("span","los"),f=alsHex(spiel.farbe);
+  a.href=adresse(spiel);a.draggable=false;a.style.setProperty("--farbe",f);a.style.setProperty("--dunkel",misch(f,"#1a1030",.42));
+  c.setAttribute("aria-hidden","true");fenster.append(c);
+  worte.append(neu("b","",spiel.name),neu("span","",spiel.satz));
+  los.setAttribute("aria-hidden","true");los.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2.5 22 12 4 21.5Z" fill="#231942" stroke="#231942" stroke-width="3" stroke-linejoin="round"/></svg>';
+  zettel.append(worte,los);a.append(fenster,zettel);li.append(a);
+  const karte={spiel,a,c,t:1,blick:0,ziel:0,an:false,maus:false};
+  const an=()=>{karte.an=true;bewege()},aus=()=>{karte.an=karte.maus=false;karte.ziel=0};
+  a.addEventListener("pointerenter",an);
+  a.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=a.getBoundingClientRect();karte.maus=true;karte.ziel=(e.clientX-r.left)/r.width*2-1});
+  for(const n of ["pointerleave","pointercancel","blur"])a.addEventListener(n,aus);
+  a.addEventListener("focus",an);
+  a.addEventListener("click",()=>{stoppeWahl();merke(spiel)});
+  return karte;
+}
+function male(k){
+  const b=Math.min(1100,Math.round(k.c.clientWidth*Math.min(2,devicePixelRatio||1)));if(!b)return;
+  const h=Math.round(b*.75);if(k.c.width!==b||k.c.height!==h){k.c.width=b;k.c.height=h}
+  const g=k.c.getContext("2d"),s=b/400,eigenes=Object.hasOwn(BILDER,k.spiel.bild||"")&&!k.kaputt;
+  g.reset?g.reset():g.clearRect(0,0,b,h);g.setTransform(s,0,0,s,0,0);
+  try{if(eigenes)BILDER[k.spiel.bild](g,k.t,k.blick);else malErsatz(g,k.t,k.blick,k.spiel)}
+  catch(e){if(!eigenes)return;console.warn("Vorschaubild von "+k.spiel.name+" klappt nicht:",e);k.kaputt=true;k.c.width=0;return male(k)}
+  // Schatten der Kartonwände
+  g.setTransform(s,0,0,s,0,0);g.globalAlpha=1;
+  g.fillStyle=verlauf(g,0,0,0,30,"#0008","#0000");g.fillRect(0,0,400,30);
+  g.fillStyle=verlauf(g,0,0,20,0,"#0006","#0000");g.fillRect(0,0,20,300);
+  g.fillStyle=verlauf(g,400,0,380,0,"#0004","#0000");g.fillRect(380,0,20,300);
+}
+
+/* Bewegung: Es läuft nur, was gerade angeschaut wird. */
+let karten=[],laeuft=false,letzte=0;
+function bewege(){if(!laeuft&&!ruhig.matches){laeuft=true;letzte=0;requestAnimationFrame(bild)}}
+function bild(jetzt){
+  const dt=letzte?Math.min(.05,(jetzt-letzte)/1000):.016;letzte=jetzt;let weiter=false;
+  for(const k of karten){
+    const ausklingen=!k.an&&(Math.abs(k.blick)>.01||(k.t>1&&k.t%3.7<.2)); // nicht mit geschlossenen Augen stehen bleiben
+    if(!k.an&&!ausklingen)continue;
+    k.t+=dt;if(k.an&&!k.maus)k.ziel=Math.sin(k.t*1.6)*.7;
+    k.blick+=(k.ziel-k.blick)*(1-Math.pow(.002,dt));male(k);weiter=true;
+  }
+  laeuft=weiter&&!ruhig.matches;if(laeuft)requestAnimationFrame(bild);
+}
+
+/* ============ ZULETZT GESPIELT ============ klappt auch ohne Speicher, dann eben ohne Schildchen */
+const MERKER="spielesammlung.zuletzt";
+function merke(s){try{localStorage.setItem(MERKER,s.ordner)}catch(e){}}
+function zeigeZuletzt(){
+  let o=null;try{o=localStorage.getItem(MERKER)}catch(e){}
+  for(const k of karten){k.a.querySelector(".zuletzt")?.remove();if(k.spiel.ordner===o)k.a.append(neu("span","zuletzt","Zuletzt gespielt"))}
+}
+
+/* ============ ÜBERRASCH MICH ============ */
+const waehle=liste=>liste[Math.floor(Math.random()*liste.length)];
+let uhr=0;
+const starte=k=>{merke(k.spiel);location.href=k.a.href};
+function stoppeWahl(){clearTimeout(uhr);uhr=0;for(const k of karten)k.a.classList.remove("dran");$("ansage").textContent=""}
+function ueberrasche(){
+  if(uhr||!karten.length)return;
+  const ziel=waehle(karten),zeige=k=>{for(const x of karten)x.a.classList.toggle("dran",x===k)};
+  $("ansage").textContent="Los geht's: "+ziel.spiel.name;
+  if(ruhig.matches||karten.length<2)return starte(ziel);
+  let rest=6,vorher=null;
+  const huepf=()=>{
+    if(rest--){vorher=waehle(karten.filter(k=>k!==vorher&&(rest||k!==ziel)));zeige(vorher);uhr=setTimeout(huepf,170-rest*14)}
+    else{zeige(ziel);ziel.a.scrollIntoView({block:"nearest",behavior:"smooth"});uhr=setTimeout(()=>starte(ziel),750)}
+  };
+  huepf();
+}
+
+/* ============ LOS ============ */
+["Spiele","sammlung"].forEach((wort,n)=>{
+  const s=neu("span");s.setAttribute("aria-hidden","true");
+  [...wort].forEach((b,i)=>{const e=neu("i","",b),j=i+n*6;e.style.setProperty("--f",["#ffc52e","#ff9a7f","#a9ead9","#fffdf4","#ffb3d1","#c9b8ff"][j%6]);e.style.setProperty("--w",[-4,3,-2,5,-3,2,4][j%7]+"deg");e.style.setProperty("--h",[0,4,-3,2,-2][j%5]+"px");s.append(e)});
+  $("titel").append(s);
+});
+document.querySelector("main").dataset.menge=menge(SPIELE.length);
+karten=SPIELE.map(baueKarte);
+$("spiele").append(...karten.map(k=>k.a.parentNode));
+if(!karten.length){$("zufall").hidden=true;$("spiele").before(neu("p","hinweis","Noch keine Spiele da. Bald geht es los!"))}
+karten.forEach(male);
+zeigeZuletzt();
+$("zufall").onclick=ueberrasche;
+let breite=innerWidth;
+addEventListener("resize",()=>{if(innerWidth!==breite){breite=innerWidth;karten.forEach(male)}});
+// Nach dem Zurück-Knopf: Auswahl aufräumen und Schildchen auffrischen
+addEventListener("pageshow",()=>{stoppeWahl();zeigeZuletzt()});
+// Pfeiltasten springen von Karton zu Karton
+addEventListener("keydown",e=>{
+  const [dx,dy]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]||[0,0];
+  const i=karten.findIndex(k=>k.a===document.activeElement);
+  if(!(dx||dy)||i<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  let zu=karten[i+dx];
+  if(dy){
+    const mitte=k=>{const r=k.a.getBoundingClientRect();return[r.left+r.width/2,r.top]},[x,y]=mitte(karten[i]);
+    const weit=k=>{const [a,b]=mitte(k);return Math.abs(b-y)*3+Math.abs(a-x)};
+    zu=karten.filter(k=>(mitte(k)[1]-y)*dy>5).sort((a,b)=>weit(a)-weit(b))[0];
+    if(!zu&&dy<0)zu={a:$("zufall")};
+  }
+  if(zu){e.preventDefault();zu.a.focus()}
+});
+</script>
 </body>
 </html>

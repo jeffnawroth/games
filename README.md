@@ -11,4 +11,29 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. `index.html` doppelkl
 
 1. Eigener Ordner mit einer einzigen `index.html`, die per Doppelklick läuft: ohne Installation, ohne Internet, ohne Build.
 2. Texte auf Deutsch. Figuren, Grafik, Musik und Namen denken wir uns selbst aus.
-3. Hier in die Tabelle und auf der Startseite `index.html` eintragen.
+3. Hier oben in die Tabelle eintragen.
+4. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
+
+   ```js
+   { ordner:"meinspiel", name:"Mein Spiel", satz:"Ein kurzer Satz, was man tut.", farbe:"#2f9e6b", bild:"meinspiel" },
+   ```
+
+   | Feld | Bedeutung |
+   |---|---|
+   | `ordner` | Name des Ordners, in dem die `index.html` des Spiels liegt |
+   | `name` | Name auf der Karte |
+   | `satz` | Ein kurzer Satz, höchstens etwa 60 Zeichen |
+   | `farbe` | Farbe des Kartons als Hex-Wert, am besten eine, die noch kein Spiel hat |
+   | `bild` | Name des Vorschaubilds in `BILDER`. Weglassen, wenn es noch keins gibt |
+
+### Vorschaubild
+
+Ohne eigenes Bild zeigt die Startseite automatisch ein Ersatzbild: eine kleine Bühne mit dem Namen des Spiels.
+
+Ein eigenes Bild ist eine Zeichenfunktion in `BILDER`, ebenfalls in `index.html`:
+
+- `meinspiel(g,t,blick){ … }` malt mit Canvas auf eine Fläche von 400 × 300.
+- `t` ist die Zeit in Sekunden. Sie läuft nur, solange die Karte angeschaut wird, bei `t = 1` entsteht das Standbild.
+- `blick` geht von -1 bis 1. Vorderes damit stärker verschieben als Hinteres, dann wirkt der Karton tief.
+- `papier(…)` schneidet eine Figur mit weißem Rand und Schatten aus.
+- Am schönsten sind die echten Figuren aus dem Spiel. Kometenhüpfer und Gurkenblitz sind gute Vorlagen.
