@@ -58,4 +58,4 @@ Ohne Namen malt der Befehl alle Link-Bilder neu, mit `start` nur das der Übersi
 
 ## Veröffentlichen
 
-Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht und jeder Ordner mit einer `index.html`.
+Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht und jeder Ordner mit einer `index.html`. Bei unbekannten Adressen erscheint `404.html`.
