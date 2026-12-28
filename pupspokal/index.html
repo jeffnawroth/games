@@ -141,6 +141,10 @@ const FIGUREN = [ // tempo, schuss, kampf: 1 ist normal, größer ist besser
   { id:"ju8lis7n",   name:"Ju8lis7n",              satz:"Kam direkt im Schlafsack ins Stadion.",               tempo:1,    schuss:1.04, kampf:.97 },
 ];
 const TEMPO_MENSCH = 7.5, TEMPO_CPU = 6.2;   // Meter pro Sekunde in der Mini-WM
+const SCHUTZ_MENSCH = 1, SCHUTZ_CPU = .65; // so viele Sekunden nach dem Ballgewinn kann einem niemand den Ball klauen
+const KLAU_AB = .3;           // Menschen dürfen Computer-Figuren den Ball schon nach so vielen Sekunden abnehmen
+const CPU_ZOEGERT = .9;        // so lange hat eine Computer-Figur den Ball mindestens, bevor sie schießt
+const GRAETSCH_PAUSE = .7;    // Pause zwischen zwei Grätschen eines Menschen
 const LUIGI_HUNGER = 22;      // so viele Sekunden ohne Tor, dann geht Luigi ans Buffet und das Tor ist leer
 const ABPFIFF = 40;           // so viele Sekunden ohne Tor, dann wird abgepfiffen
 const DURCHFALL_STILL = 4;    // so lange muss man stillhalten
@@ -308,7 +312,7 @@ function elfmeterFertig(S){
 function starteMini(S){
   const r=S.r,n=S.rest.length,dreh=r()*6.28;S.phase="mini";S.runde++;S.schuss=null;
   const akt=mischen(r,[...S.rest]).map((wer,i)=>({wer,mensch:mensch(S,wer),x:MITTE+Math.cos(dreh+i/n*6.2832)*7,y:16+Math.sin(dreh+i/n*6.2832)*6.5,
-    vx:0,vy:0,bx:0,by:-1,greift:0,schutz:0,sperre:0,sprung:0,pause:0,wind:0,schuesse:0,hose:0,lauf:0,plan:null}));
+    vx:0,vy:0,bx:0,by:-1,greift:0,hatSeit:0,schutz:0,sperre:0,sprung:0,pause:0,wind:0,schuesse:0,hose:0,lauf:0,plan:null}));
   S.mini={akt,weiter:[],stand:"anpfiff",uhr:1.3,ball:{x:MITTE,y:16,z:9,vx:0,vy:0,vz:0,frei:0},besitzer:null,letzter:null,leer:0,ohneTor:0,
     L:{x:MITTE,y:.9,hat:0,weg:false,wartet:0,sprung:0,ziel:MITTE,liegt:0},krank:null,krankIn:5+r()*9,jubel:null};
 }
@@ -338,7 +342,7 @@ function miniSchritt(S,inp){
   for(const p of M.akt){
     const e=p.mensch>=0?(inp&&inp[p.mensch]||{x:0,y:0}):cpu(S,M,p,jagd.indexOf(p));
     let x=+e.x||0,y=+e.y||0;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
-    for(const k of ["schutz","sperre","sprung","pause","wind"])p[k]=Math.max(0,p[k]-DT);
+    p.hatSeit+=DT;for(const k of ["schutz","sperre","sprung","pause","wind"])p[k]=Math.max(0,p[k]-DT);
     if(M.krank&&M.krank.p===p&&M.krank.stufe==="halt"){
       p.vx*=.8;p.vy*=.8;const zappelt=l>.25&&M.krank.t<DURCHFALL_STILL-.45; // kurze Schonfrist zum Loslassen
       if(zappelt){p.hose+=DT/HOSE_VOLL_NACH;p.x+=x*DT*1.5;p.y+=y*DT*1.5;p.lauf+=DT*6}
@@ -348,8 +352,8 @@ function miniSchritt(S,inp){
     const v=(p.mensch>=0?TEMPO_MENSCH:TEMPO_CPU)*FIGUREN[p.wer].tempo*(M.besitzer===p?.9:1)*(p.wind>0?1.25:1);
     if(p.sprung>0)laufe(M,p,p.bx,p.by,v*1.9);else laufe(M,p,x,y,v);
     if(e.schuss){
-      if(M.besitzer===p)miniSchuss(S,M,p,e.ecke!==undefined?e.ecke:Math.abs(x)>.35?Math.sign(x):0);
-      else if(p.pause<=0){p.sprung=.2;p.pause=1.1;if(l<.2){const d=abst(p,b)||1;p.bx=(b.x-p.x)/d;p.by=(b.y-p.y)/d}S.ev.push(["sprung",p.wer])}
+      if(M.besitzer===p){if(p.mensch<0||p.hatSeit>.25)miniSchuss(S,M,p,e.ecke!==undefined?e.ecke:Math.abs(x)>.35?Math.sign(x):0)}
+      else if(p.pause<=0){p.sprung=.2;p.pause=p.mensch<0?1.1:GRAETSCH_PAUSE;const d=abst(p,b)||1;if(l<.2||p.mensch>=0&&d<4.5){p.bx=(b.x-p.x)/d;p.by=(b.y-p.y)/d}S.ev.push(["sprung",p.wer])}
     }
   }
   schieben(M);
@@ -409,9 +413,9 @@ function ballSchritt(S,M){
     b.x+=(klemm(p.x+p.bx*.95,.3,FELD_B-.3)-b.x)*u;b.y+=(klemm(p.y+p.by*.95,.35,FELD_H-.3)-b.y)*u;b.z=Math.abs(Math.sin(p.lauf*1.6))*.18;b.vx=p.vx;b.vy=p.vy;b.vz=0;M.leer=0;
     for(const q of M.akt){
       if(q===p||q.sperre>0||krankStill(M,q))continue;
-      const d=Math.min(abst(q,b),abst(q,p)-.35);
-      if(q.sprung>0&&d<1.5&&p.schutz<=0){nimmBall(S,M,q,p);break}
-      if(d<1.25&&p.schutz<=0){q.greift+=DT*FIGUREN[q.wer].kampf/FIGUREN[p.wer].kampf;if(q.greift>.42){nimmBall(S,M,q,p);break}}else q.greift=Math.max(0,q.greift-DT*2);
+      const d=Math.min(abst(q,b),abst(q,p)-.35),offen=q.mensch>=0&&p.mensch<0?p.hatSeit>=KLAU_AB:p.schutz<=0;
+      if(q.sprung>0&&d<1.5&&offen){nimmBall(S,M,q,p);break}
+      if(d<1.25&&offen){q.greift+=DT*FIGUREN[q.wer].kampf/FIGUREN[p.wer].kampf;if(q.greift>.42){nimmBall(S,M,q,p);break}}else q.greift=Math.max(0,q.greift-DT*2);
     }
     return;
   }
@@ -442,7 +446,7 @@ function ballSchritt(S,M){
 }
 const krankStill=(M,p)=>!!M.krank&&M.krank.p===p&&M.krank.stufe==="halt";
 function nimmBall(S,M,p,von){
-  M.besitzer=p;M.letzter=p;p.schutz=.65;p.greift=0;p.plan=null;p.sprung=0;
+  M.besitzer=p;M.letzter=p;p.schutz=p.mensch<0?SCHUTZ_CPU:SCHUTZ_MENSCH;p.hatSeit=0;p.greift=0;p.plan=null;p.sprung=0;
   if(von){von.sperre=.7;von.greift=0;S.ev.push(["abnahme",p.wer])}else S.ev.push(["annahme",p.wer]);
 }
 function durchfallSchritt(S,M){
@@ -473,7 +477,7 @@ function cpu(S,M,p,rang){
     P.halt+=DT;let e=zu(MITTE+P.seite,P.weit*.9),nah=9;
     for(const q of M.akt)if(q!==p){const d=abst(p,q);nah=Math.min(nah,d);if(d<2.6&&d>.01){e.x+=(p.x-q.x)/d*.55;e.y+=(p.y-q.y)/d*.35}}
     const d=Math.hypot(p.x-MITTE,p.y);
-    if(P.halt>.35&&(d<P.weit||(P.halt>2.6&&d<16)||(nah<1.7&&d<13&&r()<.03))){
+    if(P.halt>CPU_ZOEGERT&&(d<P.weit||(P.halt>2.6&&d<16)||(nah<1.7&&d<13&&r()<.03))){
       e.schuss=true;e.ecke=(r()<.7?(M.L.x>MITTE?-1:1):(r()<.5?-1:1));if(M.L.weg)e.ecke=0;
     }
     return e;
