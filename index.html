@@ -48,19 +48,19 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .fenster{display:block;padding:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--pappe) 0 5px,var(--pappe2) 5px 7px)}
 .fenster canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--dunkel)}
 .zettel{flex:1;display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;background:var(--papier);clip-path:polygon(0 3px,38% 0,100% 2px,calc(100% - 3px) 60%,100% 100%,55% calc(100% - 3px),2px 100%,3px 45%)}
-.worte{flex:1;min-width:0}
-.worte b{display:block;font:900 clamp(23px,2.3vw,30px)/1.1 var(--rund);hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:14 5 5;overflow-wrap:anywhere}
+.worte{flex:1;min-width:0;container-type:inline-size}
+.worte b{display:block;font:900 clamp(16px,12.4cqi,28px)/1.1 var(--rund);hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:14 5 5;overflow-wrap:anywhere}
 .worte span{display:block;margin-top:5px;font-size:17px;line-height:1.35;text-wrap:pretty}
 .los{flex:none;width:54px;height:54px;border-radius:50%;background:var(--sonne);display:grid;place-items:center;transition:transform .18s}
 .los svg{width:24px;height:24px;margin-left:4px}
 .zuletzt{position:absolute;left:-7px;top:20px;padding:7px 13px;background:var(--sonne);font:900 15px/1.1 var(--rund);transform:rotate(-4deg);box-shadow:0 3px 5px #0005}
-[data-menge=viel] .worte b{font-size:22px}
+[data-menge=viel] .worte b{font-size:clamp(13px,12.4cqi,22px)}
 [data-menge=viel] .worte span{font-size:16px}
 [data-menge=viel] .los{width:44px;height:44px}
 @media (max-width:700px){
   [data-menge=viel] .kasten{padding:8px}[data-menge=viel] .fenster{padding:4px}
   [data-menge=viel] .zettel{margin-top:8px;padding:11px 10px;align-items:flex-start}
-  [data-menge=viel] .worte b{font-size:clamp(14px,4vw,20px)}[data-menge=viel] .worte span{font-size:15px}
+  [data-menge=viel] .worte b{font-size:clamp(13px,12.4cqi,22px)}[data-menge=viel] .worte span{font-size:15px}
   [data-menge=viel] .los{display:none}[data-menge=viel] .zuletzt{font-size:13px;padding:6px 9px}
 }
 .kasten:hover,.kasten:focus-visible,.kasten.dran{transform:translateY(-7px) rotate(-.7deg);box-shadow:0 17px 0 var(--dunkel),0 32px 26px #0005}
@@ -533,7 +533,7 @@ const PUPSBANDE=(()=>{
 
   const MAL={
     // Mähnenschal und Mütze mit runden Ohren
-    lionel(g,p){
+    loewino(g,p){
       beine(g,p,"#6d4a2c","#6d4a2c");arme(g,p,"#1f9a8e","#f2dcae",18,-42);
       const s=Math.sin((p.t||0)*4)*5;tL(g,"#e3a13c",4,16,-20,29,-16+s,32,-28+s);bommel(g,"#a65a23",32,-32+s,5.5);
       tR(g,"#1f9a8e",-20,-52,40,40,13);steppen(g,"#157368",0,18,-36,-25);
@@ -546,7 +546,7 @@ const PUPSBANDE=(()=>{
       return [0,-67,27];
     },
     // Klein, riesiger Mantel, noch riesigere Trillerpfeife
-    kilian(g,p){
+    kalle(g,p){
       beine(g,p,"#3a3a4c","#54c79b",10,6);
       const w=p.lauf===undefined?0:Math.sin(p.lauf)*3;
       for(const k of [-1,1]){const h=p.jubel?-64-Math.sin((p.t||0)*13+k)*6:p.krank?-28:-14+w*k,x=p.jubel?34:p.krank?12:35;tL(g,"#ee5b93",13,k*15,-40,k*x,h)}
@@ -568,7 +568,7 @@ const PUPSBANDE=(()=>{
     const [x,y,r]=MAL[id](g,p);if(!p.rueck)schweiss(g,x,y,r,p);g.restore();
   }
   // Torwart: rund, Kochmütze, Topfhandschuhe. p.hecht: -1 bis 1, p.iss: kaut Nudeln
-  function malLuigi(g,p={}){
+  function malMampfredo(g,p={}){
     const t=p.t||0,h=p.hecht||0;g.save();if(h){g.translate(0,-18*Math.abs(h));g.rotate(h*1.05)}
     beine(g,p,"#4b5263","#f7f3e8",12,12);
     for(const k of [-1,1]){
@@ -598,7 +598,7 @@ const PUPSBANDE=(()=>{
     else if(art%3===1)tR(g,m,-14,-26,28,7,3.5);
     else{tE(g,m,-13,-39,4,5.5);tE(g,m,13,-39,4,5.5);bogen(g,m,3,0,-42,13,1.1,1.9)}
   }
-  return {figur:malFigur,luigi:malLuigi,gurke:malGurke,tE,tL,ell};
+  return {figur:malFigur,mampfredo:malMampfredo,gurke:malGurke,tE,tL,ell};
 })();
 
 /* ============ HAPPSBANDE ============ Figuren, Boot und Haie aus happsahoi/index.html, unverändert übernommen. */
@@ -947,7 +947,7 @@ const BILDER = {
     papier(g,200+blick*17,291,168,122,c=>{c.translate(8,0);MOEWENBANDE.mobil(c,t,1)});
   },
   pupspokal(g,t,blick){
-    const {figur,luigi,gurke,tE,tL,ell:rund}=PUPSBANDE;
+    const {figur,mampfredo,gurke,tE,tL,ell:rund}=PUPSBANDE;
     // Himmel und Tribüne voller Gurken
     g.fillStyle=verlauf(g,0,0,0,90,"#ff9a3d","#ffd08a");g.fillRect(0,0,400,300);g.fillStyle="#7a3d74";g.fillRect(0,40,400,170);
     for(let r=0;r<4;r++)for(let i=-1;i<13;i++){
@@ -957,18 +957,18 @@ const BILDER = {
     // Bande und Rasen
     for(let i=-1;i<9;i++){g.fillStyle=i%2?"#fff3dc":"#ee5b93";g.fillRect(i*50+blick*6,184,50,14)}
     g.fillStyle="#8fce5c";g.fillRect(0,198,400,102);g.fillStyle="#7fc24f";g.fillRect(0,214,400,22);g.fillRect(0,262,400,38);
-    // Tor mit Luigi Buffet
+    // Tor mit Mampfredo Buffet
     const m=200+blick*8;
     g.strokeStyle="#ffe9a8";g.lineWidth=1.6;g.beginPath();for(let i=0;i<=12;i++){g.moveTo(m-92+i*15.3,100);g.lineTo(m-92+i*15.3,212)}for(let i=0;i<=7;i++){g.moveTo(m-92,100+i*16);g.lineTo(m+92,100+i*16)}g.stroke();
     tL(g,"#b5622f",7,m-94,214,m-94,96,m+94,96,m+94,214);
-    papier(g,176+Math.sin(t*2.2-2.2)*14+blick*10,222,124,146,c=>{c.scale(.86,.86);luigi(c,{t})},3);
+    papier(g,176+Math.sin(t*2.2-2.2)*14+blick*10,222,124,146,c=>{c.scale(.86,.86);mampfredo(c,{t})},3);
     // Ball mit Pupswolken
     const u=(t*.55+.35)%1,bx=q=>112+q*158+blick*12,by=q=>238-Math.sin(q*Math.PI*.62)*108;
     for(let i=5;i;i--){const q=u-i*.085;if(q<0)continue;g.globalAlpha=.85-i*.13;rund(g,"#d9f2a8",bx(q),by(q),6+i*2.4);g.globalAlpha=1}
     papier(g,bx(u),by(u)+15,34,32,c=>{c.translate(0,-15);c.rotate(t*5);tE(c,"#fff",0,0,13);for(let i=0;i<3;i++)rund(c,"#4aa84a",Math.cos(i*2.1)*7,Math.sin(i*2.1)*7,4,2.6,i*2.1)},2.5);
     // Schütze und Schiedsrichter in eigener Sache
-    papier(g,68+blick*19,292,116,146,c=>{c.scale(1.12,1.12);figur(c,"lionel",{t,lauf:t*6,blick:.7})});
-    papier(g,332+blick*19,292,124,140,c=>{c.scale(1.12,1.12);figur(c,"kilian",{t,blick:-.7})});
+    papier(g,68+blick*19,292,116,146,c=>{c.scale(1.12,1.12);figur(c,"loewino",{t,lauf:t*6,blick:.7})});
+    papier(g,332+blick*19,292,124,140,c=>{c.scale(1.12,1.12);figur(c,"kalle",{t,blick:-.7})});
   },
   happsahoi(g,t,blick){
     const {hai,bootSeite,flosseOben}=HAPPSBANDE;
