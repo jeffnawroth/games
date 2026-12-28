@@ -49,7 +49,7 @@ a.knopf{color:inherit;text-decoration:none}
 .stapel>*+*{margin-top:10px}
 h2{font-size:26px;line-height:1.15;font-weight:800;margin-bottom:10px;text-wrap:balance}
 h3{font-size:15px;font-weight:700;color:var(--matt);margin:14px 0 6px}
-p{max-width:58ch}#kartentext{margin-bottom:16px}
+p{max-width:58ch}#kartentext{margin-bottom:16px}#karte .rangliste{margin-top:14px}
 /* ---------- Hauptmenü ---------- */
 #menue{display:flex;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));touch-action:pan-y}
 #menue .spalte{width:min(480px,100%);margin:auto 0}
@@ -1613,7 +1613,9 @@ function fortsetzen(){KLANG.wecken();fangen();lief=min(lief,8);zeige("spiel");mu
 function insMenue(){KLANG.wecken();zeige("lade");$("ladetext").textContent="Klötze werden gestapelt …";spaeter(()=>{z=null;menueWelt();menueZeigen();zeige("menue");KLANG.musik("menue")})}
 function menueWelt(){const q=K.KAPITEL[stand.kap],nr=q.art==="planet"?q.welt:max(0,K.KAPITEL[max(0,stand.kap-1)].welt||0);titelWelt=nr;S.weltLaden(K.baueWelt(nr),nr);S.leeren()}
 const zeitText=t=>`${floor(t/60)}:${String(floor(t%60)).padStart(2,"0")}`;
-function karte(titel,text,zahlen,ja,tun,art="karte"){$("kartentitel").textContent=titel;$("kartentext").textContent=text;$("kartenzahlen").innerHTML="";$("kartenzahlen").hidden=!zahlen;for(const [n,w] of zahlen||[]){const d=document.createElement("div"),b=document.createElement("b");b.textContent=w;d.append(b,n);$("kartenzahlen").append(d)}$("karteja").textContent=ja;$("karteja").onclick=tun;zeige(art);$("karteja").focus({preventScroll:true})}
+/* Für die Rangliste mit Freunden: 100 Punkte je geschafftes Kapitel, 10 je Sternschnipsel */
+const fortschritt=()=>100*(stand.fertig?5:stand.frei)+10*stand.schnipsel.reduce((a,l)=>a+l.length,0);
+function karte(titel,text,zahlen,ja,tun,art="karte"){window.Rangliste?.weg();$("kartentitel").textContent=titel;$("kartentext").textContent=text;$("kartenzahlen").innerHTML="";$("kartenzahlen").hidden=!zahlen;for(const [n,w] of zahlen||[]){const d=document.createElement("div"),b=document.createElement("b");b.textContent=w;d.append(b,n);$("kartenzahlen").append(d)}$("karteja").textContent=ja;$("karteja").onclick=tun;zeige(art);$("karteja").focus({preventScroll:true})}
 
 const NACH=[
   ["Dein Schiff gehört wieder dir!","Die Löschlinge sind abgehauen, Richtung Glutnest. Dort wohnt Brodelbert, der gemütlichste Lavadrache der Gegend. Seit gestern brüllt er nur noch."],
@@ -1625,7 +1627,7 @@ function gewonnen(){const q=K.KAPITEL[z.kap],zahlen=[["Zeit",zeitText(z.t)],["Be
   if(z.kap<4){const n=z.kap+1;stand.kap=n;stand.ziel=0;stand.frei=max(stand.frei,n);sichern();karte(NACH[z.kap][0],NACH[z.kap][1],zahlen,`Weiter: ${K.KAPITEL[n].name}`,()=>starte(n,0))}
   else{stand.fertig=true;stand.laeuft=false;stand.kap=0;stand.ziel=0;sichern();const n=stand.schnipsel.reduce((a,l)=>a+l.length,0);S.leeren();KLANG.musik("ende");
     karte("Die Sterne leuchten wieder!",`Qualma war einfach nur kalt. Jetzt brennt ihre Flamme wieder, und sie zündet die Sterne eigenhändig an. ${n>=18?"Du hast alle 18 Sternschnipsel gefunden. Wahnsinn!":`Du hast ${n} von 18 Sternschnipseln. Unter „Reise“ kannst du die restlichen suchen.`}`,zahlen,"Zum Hauptmenü",insMenue,"ende")}
-  $("kartenein").hidden=z.kap>=4}
+  $("kartenein").hidden=z.kap>=4;window.Rangliste?.runde("klotzmos",fortschritt(),$("kartentitel").parentNode)}
 function verloren(){$("kartenein").hidden=false;karte(z.modus==="flug"?VERLOREN[3]:VERLOREN[z.verloren%3],"Kein Problem, der letzte Speicherpunkt ist nicht weit. Alles Geschaffte bleibt geschafft."+(stand.stufe==="knackig"&&z.verloren>2?" Tipp: Im Hauptmenü gibt es auch die Stufe Locker.":""),null,"Noch mal!",()=>{KLANG.wecken();fangen();K.zumSpeicher(z,true);z.ev=[];S.leeren();blickHolen();S.merken(z);rest=0;zeige("spiel");musikWahl();zielText(true)})}
 
 /* ---------- Anzeige ---------- */
@@ -1669,7 +1671,7 @@ function folgen(){const s=z.sp;for(const e of z.ev){S.ereignis(z,e);
     if(e.a==="aua"||e.a==="huelle"){rotT=.6;if(Number.isFinite(e.w)){woherT=.9;woherW=e.w}}
     if(e.a==="platsch"&&e.ich)rotT=.4;
     if(e.a==="zuschwer")melde("Uff, der ist zu schwer zum Heben. Schwäche ihn erst!");
-    if(e.a==="schnipsel"){const q=K.KAPITEL[z.kap].welt;if(!stand.schnipsel[q].includes(e.id))stand.schnipsel[q].push(e.id);sichern();if(z.gesammelt.size===6)melde("Alle 6 Sternschnipsel auf diesem Planeten gefunden!")}
+    if(e.a==="schnipsel"){const q=K.KAPITEL[z.kap].welt;if(!stand.schnipsel[q].includes(e.id))stand.schnipsel[q].push(e.id);sichern();window.Rangliste?.merke("klotzmos",fortschritt());if(z.gesammelt.size===6)melde("Alle 6 Sternschnipsel auf diesem Planeten gefunden!")}
     if(e.a==="zielfertig"){stand.kap=z.kap;stand.ziel=z.ziel;sichern()}}
   z.ev.length=0}
 function spielen(dt){rest+=dt;let n=0;while(rest>=K.DT&&n<6){if(an("guckl")||an("guckr")||an("guckh")||an("guckt"))drehen(((halt.has("guckr")?1:0)-(halt.has("guckl")?1:0))*K.DT*2.1,((halt.has("guckt")?1:0)-(halt.has("guckh")?1:0))*K.DT*1.6,1);
@@ -1727,8 +1729,10 @@ function los(){koerper.classList.toggle("tipp",tipp);titelZug();KLANG.stellen(st
   if(!ok){$("lade").hidden=true;fehler("Hier fehlt WebGL 2","Klotzmos zeichnet seine 3D-Welt mit WebGL 2, und das ist in diesem Browser aus oder nicht vorhanden. Probier einen aktuellen Browser oder schalte in den Einstellungen die Hardwarebeschleunigung ein.");return}
   spaeter(()=>{bilderMachen();wahlen("figuren",K.FIGUREN,"figur",[200,200],menueZeigen);wahlen("waffen",K.WAFFEN,"waffe",[240,130],menueZeigen);wahlen("stufen",K.STUFEN,"stufe",null,menueZeigen);menueWelt();menueZeigen();zeige("menue");KLANG.musik("menue");letzteZeit=performance.now();requestAnimationFrame(bildlauf)})}
 los();
-return{get z(){return z},get stand(){return stand},get seite(){return seite},ui,starte,get skala(){return skala},get bildzeit(){return bildzeit}}
+return{fortschritt,get z(){return z},get stand(){return stand},get seite(){return seite},ui,starte,get skala(){return skala},get bildzeit(){return bildzeit}}
 })();
 </script>
+<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>Rangliste.merke("klotzmos",SPIEL.fortschritt());document.head.append(s)}</script>
 </body>
 </html>

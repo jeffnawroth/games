@@ -1318,6 +1318,7 @@ let zwei=false,wahl=[0,1],wahlDran=0,tipp=matchMedia("(pointer:coarse)").matches
 let S=null,demo=null,szene=null,pause=false,schnell=false,spulen=false,offen="menu";   // offen: menu, tafel, pause oder ""
 let tafelIn=-1,grossSchon=false,altK=null,altHud="",tafelBild=null,ansageBis=0,zeit=0,rest=0,letzt=0,knopfAb=0;
 const druck=[false,false],tasten=new Set(),stick={id:null,x:0,y:0};
+let solo=0;try{solo=Math.max(0,Math.floor(+localStorage.getItem("pupspokal-solo")))||0}catch(e){} // allein gewonnene Pokale, für die Rangliste mit Freunden
 let pokale={};try{pokale=JSON.parse(localStorage.getItem("pupspokal"))||{}}catch(e){}
 const NAME=w=>FIGUREN[w].name,ICH=w=>S.spieler.indexOf(w);
 const liste=a=>a.map(NAME).join(", ").replace(/, ([^,]*)$/," und $1");
@@ -1336,7 +1337,7 @@ function start(){
 function zumMenu(){S=null;pause=false;szene=null;stille();loslassen();$("hud").hidden=$("vor").hidden=$("touch").hidden=true;$("msg").hidden=true;$("menu").hidden=false;offen="menu";neueDemo();messen()}
 function zu(){$("menu").hidden=$("msg").hidden=true;offen="";tafelBild=null;loslassen();if(document.activeElement)document.activeElement.blur()}
 function tafel(art,titel,satz,bild,go,a,b){
-  offen=art;loslassen();stille();$("mT").textContent=titel;$("mP").textContent=satz;tafelBild=bild;$("bild").hidden=!bild;
+  window.Rangliste?.weg();offen=art;loslassen();stille();$("mT").textContent=titel;$("mP").textContent=satz;tafelBild=bild;$("bild").hidden=!bild;
   [["mGo",go],["mA",a],["mB",b]].forEach(([id,k])=>{const e=$(id);e.hidden=!k;if(k){e.textContent=k[0];e.onclick=()=>{if(performance.now()>knopfAb)k[1]()}}});
   $("msg").hidden=false;$("msg").scrollTop=0;knopfAb=performance.now()+350; // kurze Sperre gegen versehentliches Weiterdrücken
   if(bild)malTafel($("bild"),...bild,{t:1});$("mGo").focus({preventScroll:true});
@@ -1375,6 +1376,7 @@ function zeigeSieg(){
   tafel("tafel",ich<0?`${NAME(w)} gewinnt!`:zwei?`Spieler ${ich+1} holt den Pupspokal!`:"Du holst den Pupspokal!",
     (S.siegGrund==="applaus"?`Nach ${MAX_PAARE} Gleichständen entscheidet der Applaus der Gurken. `:"")+`Der Pupspokal geht an ${NAME(w)}. 50.000 Gurken halten sich die Nase zu und jubeln.`,[[w],[],{pokal:true}],["Nochmal!",start],["Andere Figur wählen",zumMenu]);
   tafelBild=[[w],[],{pokal:true}];
+  if(ich>=0&&!zwei){solo++;try{localStorage.setItem("pupspokal-solo",solo)}catch(e){}window.Rangliste?.runde("pupspokal",solo,$("mGo").parentNode)}
 }
 
 /* Was die Logik meldet, wird hier zu Ton und Ansage */
@@ -1548,5 +1550,7 @@ function bild(z){
 if(tipp&&!matchMedia("(any-pointer:fine)").matches)$("m1").parentElement.hidden=true;
 sichtKnoepfe();karten();neueDemo();anpassen();requestAnimationFrame(bild);
 </script>
+<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>Rangliste.merke("pupspokal",solo);document.head.append(s)}</script>
 </body>
 </html>

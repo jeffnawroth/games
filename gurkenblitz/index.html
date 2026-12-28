@@ -1063,6 +1063,7 @@ function musikAn(an){if(!ac)return;musikBus.gain.cancelScheduledValues(ac.curren
 function zeige(m){
   // Tasten, die beim Umschalten noch gedrückt sind (zum Beispiel der Turbo), dürfen keinen Knopf auslösen
   if(m!=="fahrt")sperre=new Set(gehalten);
+  window.Rangliste?.weg();
   modus=m;loslassen();rest=0;
   $("menu").hidden=m!=="menu";$("msg").hidden=m==="menu"||m==="fahrt";
   $("hud").hidden=$("funk").hidden=$("touch").hidden=m!=="fahrt";$("ort").hidden=m!=="fahrt";
@@ -1087,6 +1088,7 @@ function auswerten(){
     try{best=parseFloat(localStorage.getItem("gurkenblitz-grad"));if(!(best>=S.grad))localStorage.setItem("gurkenblitz-grad",S.grad)}catch(e){}
     const rekord=best>0?(S.grad>best?" Neuer Rekord!":" Rekord: "+Math.round(best)+"°."):"";
     meldung("ziel",n.titel,"Der Eintopf hat noch "+Math.round(S.grad)+"°. "+n.text,werte+"."+rekord,"Nochmal fahren");
+    window.Rangliste?.runde("gurkenblitz",S.grad*10,$("mMenu").parentNode);
   }else if(S.stand==="leer")meldung("leer","Akku leer!","Gurkhild will nicht schieben. Fahrt über die blauen Streifen und spart euch etwas Turbo auf.","Noch "+Math.max(1,Math.round((S.T.ziel-S.z)/10)/100).toLocaleString("de")+" km bis zu Oma E. "+werte+".","Neuer Versuch");
   else meldung("kalt","Eintopf kalt!","Oma E hat den Topf in den Kühlschrank gestellt. Mit etwas mehr Pupsturbo klappt es.",werte+".","Neuer Versuch");
 }
@@ -1225,5 +1227,7 @@ let pupsAb=0;
 maleKulissen();for(const k of [...K.turm])k.spiegel=true;maleHorizonte();zeigeSicht();groesse();insMenue();wegPunkte();
 requestAnimationFrame(bildlauf);
 </script>
+<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{try{Rangliste.merke("gurkenblitz",localStorage.getItem("gurkenblitz-grad")*10)}catch(e){}};document.head.append(s)}</script>
 </body>
 </html>

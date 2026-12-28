@@ -117,7 +117,7 @@ h2{margin:0 0 8px;font:800 21px/1.15 var(--fett)}
 .box p{margin:0 24px 12px;font-size:17px;line-height:1.5;white-space:pre-line}
 a.alt{color:inherit;text-decoration:none}
 #heim{display:block;width:fit-content;margin:12px auto 0;padding:13px 16px;font-size:16px}
-.box .zeile{margin:16px 24px 0}
+.box .zeile{margin:16px 24px 0}.box .rangliste{margin:18px 24px 0;max-width:none}
 @media (max-width:1000px){#sagt{top:calc(176px + env(safe-area-inset-top));max-width:min(430px,calc(100% - 24px));width:max-content;font-size:15px;padding:9px 60px 10px 14px}body.ich #sagt{top:calc(286px + env(safe-area-inset-top))}}
 @media (max-width:820px){
   .brett{grid-template-columns:1fr;gap:10px}#logo{max-width:215px}
@@ -1676,7 +1676,7 @@ function starte(L){ // L: {m:"kampagne",n}, {m:"frei"} oder {m:"hai"}
 }
 let tafelZu=null,tafelBild=null,tafelT=0;
 function tafel({bild,titel,text,hilfe="",knoepfe,zu:zuF=null}){
-  zeige("tafel");tafelBild=bild;tafelT=0;tafelZu=zuF;$("tT").textContent=titel;$("tP").textContent=text;$("tH").textContent=hilfe;$("tH").hidden=!hilfe;$("tafel").scrollTop=0;
+  window.Rangliste?.weg();zeige("tafel");tafelBild=bild;tafelT=0;tafelZu=zuF;$("tT").textContent=titel;$("tP").textContent=text;$("tH").textContent=hilfe;$("tH").hidden=!hilfe;$("tafel").scrollTop=0;
   [1,2,3].forEach(i=>{const b=$("t"+i),k=knoepfe[i-1];b.hidden=!k;if(k){b.textContent=k[0];b.onclick=()=>{if(tafelT<.35)return;tafelZu=null;k[1]()}}});
   const nr=++tafelNr;setTimeout(()=>{if(nr===tafelNr&&lage==="tafel")$("t1").focus({preventScroll:true})},650);
 }
@@ -1698,7 +1698,9 @@ function pause(){
   tafel({bild:"pause",titel:"Pause",text:finger?"Links lenken, rechts die Knöpfe. Der gelbe Knopf in der Mitte erscheint, wenn es etwas zu tun gibt.":hai?"Pfeile oder WASD: schwimmen\nLeertaste: happsen\nE: ab- und auftauchen\nF: Bäuerchen (ab drei Leuten im Bauch)":S.art==="tauch"?"Pfeile oder WASD: tauchen\nLeertaste: Turbo\nF: Lampe an und aus\nE: Muschel nehmen, auftauchen":"Pfeile oder WASD: fahren\nLeertaste: Turbo\nF: werfen, Q oder 1 bis 5: Ausrüstung wechseln\nE: anlegen, ablegen, Muschel tuten",
     hilfe:finger?(sicht==="ich"&&S.art!=="tauch"?(hai?"„Hinten“ gedrückt halten: nach hinten sehen.":"Den Spiegel gedrückt halten: nach hinten sehen."):""):"P: Pause, M: Ton, V: Sicht wechseln"+(sicht==="ich"&&S.art!=="tauch"?", C: nach hinten sehen":""),zu:weiter,knoepfe:[["Weiter",weiter],frei?["Seite wechseln",()=>{merke();starte({m:hai?"frei":"hai"})}]:["Von vorn",()=>starte(lauf)],["Zum Menü",()=>{merke();zumMenue()}]]});
 }
-function merke(){const M=Meer||S;if(!M)return 0;let neu=0;if(M.art==="hai"){if(M.punkte>Stand.haiPunkte){Stand.haiPunkte=M.punkte;neu=1}}else if(M.modus==="frei"&&M.punkte>Stand.frei){Stand.frei=M.punkte;neu=1}sichern();return neu}
+function merke(){const M=Meer||S;if(!M)return 0;let neu=0;if(M.art==="hai"){if(M.punkte>Stand.haiPunkte){Stand.haiPunkte=M.punkte;neu=1}}else if(M.modus==="frei"&&M.punkte>Stand.frei){Stand.frei=M.punkte;neu=1}sichern();if(neu)melde();return neu}
+function melde(){window.Rangliste?.merke("happsahoi-frei",Stand.frei);window.Rangliste?.merke("happsahoi-hai",Stand.haiPunkte)}
+const rang=id=>window.Rangliste?.runde(id,(Meer||S).punkte,$("t1").parentNode.parentNode);
 function vorbei(){
   const E=S.ende,nochmal=["Noch mal",()=>starte(lauf)],raus=["Zum Menü",zumMenue],rek=()=>merke()?"Neuer Rekord: "+(Meer||S).punkte+" Punkte!":(Meer||S).punkte+" Punkte. Rekord: "+(S.art==="hai"?Stand.haiPunkte:Stand.frei)+".";
   if(S.art==="tauch"){
@@ -1710,13 +1712,14 @@ function vorbei(){
     if(E.sieg){Stand.haiSatt=true;sichern()}
     tafel({bild:E.sieg?"satt":E.grund==="muede"?"haiSchlaeft":"haiHunger",titel:E.sieg?"Pappsatt!":E.grund==="muede"?"Schnarch!":"Magen leer!",
       text:E.sieg?"Du machst das größte Bäuerchen aller Zeiten, und alle Badegäste purzeln heil wieder heraus. Sie stellen sich sofort noch mal an.":E.grund==="muede"?"Zu viele Schlafpfeile. Du träumst jetzt drei Tage lang von Badegästen mit Senf.":"Du schwimmst nach Hause zu Oma Megalodon. Es gibt Algenauflauf. Schon wieder.",
-      hilfe:rek()+(E.sieg?"":E.grund==="muede"?" Tipp: Abtauchen, wenn die Rettungsboote zielen.":" Tipp: Auch Fischschwärme machen satt."),knoepfe:[nochmal,["Boot fahren",()=>starte({m:"frei"})],raus]});return}
+      hilfe:rek()+(E.sieg?"":E.grund==="muede"?" Tipp: Abtauchen, wenn die Rettungsboote zielen.":" Tipp: Auch Fischschwärme machen satt."),knoepfe:[nochmal,["Boot fahren",()=>starte({m:"frei"})],raus]});rang("happsahoi-hai");return}
   if(E.sieg){const n=lauf.n;Stand.kapitel=Math.max(Stand.kapitel,Math.min(3,n+1));if(n===3)Stand.fertig=true;sichern();
     if(n<3){const T=[["Die Birne schwimmt!","Propeller dran, Bullauge rein, Sehrohr drauf. Die Blubberbirne macht zum ersten Mal wieder blubb."],["Die Muschel ist oben!","Der Schwamm hat hinter dir geniest, und Glimmzahn schmollt im Schnarchgrund. Ein kleiner Probetuter, und drei Möwen fallen schlafend vom Dach."],["Alle drei schnarchen!","Krawallo pfeift dabei, Tante Trudel summt, Schleichbert schläft ganz leise. Dann wackelt das Wasser."]][n];
       tafel({bild:"s"+(n+1),titel:T[0],text:T[1],knoepfe:[["Weiter",()=>kapitel(n+1)],raus]})}
     else tafel({bild:"sieg",titel:"Gute Nacht, Donnerbauch!",text:"Sie dreht sich auf den Rücken, grummelt noch einmal und schnarcht los. Das ganze Meer wackelt im Takt. Auf der Pustekanne gibt es Himbeerbrause für alle.\nAb jetzt kannst du Donnerbauch im Hai-Modus selbst spielen!",knoepfe:[["Hai sein",()=>{Stand.hai="donner";modus="hai";sichern();zumMenue()}],["Noch mal",()=>kapitel(3)],raus]});return}
   tafel({bild:"happs",titel:"Happs, Boot weg!",text:HAINAME(E.wer||"krawallo")+" hat die Flitzflunder probiert und gleich wieder ausgespuckt. Zu viel Lack. Alle sind heil, nur ein bisschen nass.",
     hilfe:lauf.m==="frei"?rek():"Tipp: Der rote Streifen zeigt, wohin der Hai springt. Fahr quer dazu und zünde den Turbo.",knoepfe:lauf.m==="frei"?[nochmal,["Hai sein",()=>starte({m:"hai"})],raus]:[nochmal,raus]});
+  if(lauf.m==="frei")rang("happsahoi-frei");
 }
 
 /* ============ BILDER FÜR DIE TAFELN ============ 620 x 250 */
@@ -1798,5 +1801,7 @@ function bild(jetzt){
 }
 sichtZeigen();menue();requestAnimationFrame(t=>{vorhin=t;bild(t)});
 </script>
+<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=melde;document.head.append(s)}</script>
 </body>
 </html>

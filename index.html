@@ -87,6 +87,51 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .kasten:hover .los,.kasten:focus-visible .los,.kasten.dran .los{transform:scale(1.14)}
 .kasten:active{transform:translateY(5px);box-shadow:0 5px 0 var(--dunkel),0 9px 10px #0005}
 .kasten.dran,:focus-visible{outline:6px solid #fff;outline-offset:4px}
+
+/* Mit Freunden: der Zettel mit der Rangliste und die Fenster dazu. Nur online zu sehen, siehe rangliste.js */
+#freunde{max-width:760px;margin:clamp(40px,6vw,64px) auto 0;padding:clamp(18px,4vw,34px);background:var(--papier);box-shadow:0 14px 20px #0004;scroll-margin-top:16px}
+#freunde h2,.fenst h2{margin:0;font:900 clamp(25px,4.4vw,36px)/1.1 var(--rund);overflow-wrap:anywhere;text-wrap:balance}
+#freunde h3{margin:24px 0 0;font:900 20px/1.2 var(--rund)}
+#freunde p,.fenst p{margin:10px 0 0;font-size:17px;line-height:1.45;text-wrap:pretty}
+#freunde .klein,.fenst .klein{font-size:15px;color:#5b5270}
+.reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.knopf{font:900 18px/1.15 var(--rund);color:var(--tinte);background:#23194214;border:0;border-radius:12px;min-height:50px;padding:10px 18px;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.knopf:hover{background:#23194224}
+.knopf.haupt{background:var(--sonne)}.knopf.haupt:hover{background:#ffd566}
+.knopf.weg{color:#a3210c}
+.knopf:disabled{opacity:.55;cursor:default}
+#freunde :focus-visible,.fenst :focus-visible{outline:4px solid var(--matte);outline-offset:2px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.wahl button{font:700 16px/1.1 var(--text);color:var(--tinte);background:none;border:2px solid #23194240;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.wahl button[aria-pressed=true]{background:var(--tinte);border-color:var(--tinte);color:var(--papier)}
+.plaetze{list-style:none;margin:10px 0 0;padding:0}
+.plaetze li{display:grid;grid-template-columns:2.2em 54px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:7px 10px;border-bottom:2px dashed #23194226;font-size:18px}
+.plaetze li:last-child{border:0}
+.plaetze li.ich{background:#ffc52e59}
+.plaetze canvas,.leute canvas{width:54px;height:54px;display:block}
+.plaetze .platz{font:900 24px/1 var(--rund);text-align:center}
+.plaetze .name{font-weight:700;overflow-wrap:anywhere}
+.plaetze .wert{font:900 18px/1.1 var(--rund);text-align:right}
+.fenst{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:10px;padding:clamp(18px,4vw,30px);background:var(--papier);color:var(--tinte);box-shadow:0 20px 50px #0007}
+.fenst::backdrop{background:#0b2f2bbf}
+.fenst label{display:block;margin-top:18px;font:900 18px/1.2 var(--rund)}
+.fenst .eingabe{display:flex;gap:8px;margin-top:8px}
+.fenst input:not([type=radio]),.reihe input.link{flex:1;min-width:0;width:100%;font:18px/1.2 var(--text);color:var(--tinte);background:#fff;border:2px solid var(--tinte);border-radius:10px;padding:12px;min-height:50px}
+.fenst fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
+.fenst legend{padding:0;font:900 18px/1.2 var(--rund)}
+.figuren{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px}
+.figuren label{margin:0;position:relative;display:grid;place-items:center;border:3px solid transparent;border-radius:12px;background:#23194210;cursor:pointer;padding:4px}
+.figuren canvas{width:66px;height:66px;display:block}
+.figuren input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.figuren label:has(:checked){border-color:var(--tinte);background:var(--sonne)}
+.figuren label:has(:focus-visible){outline:4px solid var(--matte);outline-offset:2px}
+.fehler{color:#a3210c;font-weight:700}.fenst .fehler:empty{margin:0}
+.leute{list-style:none;margin:8px 0 0;padding:0}
+.leute li{display:flex;align-items:center;gap:12px;padding:6px 0}
+.leute .name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+#zuFreunden{font:900 18px/1.2 var(--rund);color:var(--papier);background:none;border:3px solid var(--papier);border-radius:16px;min-height:60px;padding:10px 20px;cursor:pointer;touch-action:manipulation;margin-left:auto}
+#zuFreunden:hover{background:#ffffff1f}
+@media (max-width:620px){#zuFreunden{width:100%;margin:-8px 0 0;order:3}.reihe .knopf{flex:1 1 auto}.plaetze li{padding:7px 4px;gap:4px 8px;grid-template-columns:1.6em 46px minmax(0,1fr) auto}.plaetze canvas{width:46px;height:46px}}
 .hinweis{background:var(--papier);padding:20px 24px;font-size:20px;margin:0}
 .leise{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){
@@ -100,6 +145,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 <main>
   <header>
     <h1 id="titel" aria-label="Spielesammlung"></h1>
+    <button id="zuFreunden" type="button" hidden>Mit Freunden</button>
     <button id="zufall" type="button">
       <svg viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-10 25 25)"><rect x="5" y="5" width="40" height="40" rx="9" fill="#fffdf4"/><g fill="#231942"><circle cx="15" cy="15" r="4.2"/><circle cx="35" cy="15" r="4.2"/><circle cx="25" cy="25" r="4.2"/><circle cx="15" cy="35" r="4.2"/><circle cx="35" cy="35" r="4.2"/></g></g></svg>
       Überrasch mich
@@ -107,9 +153,12 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
   </header>
   <!-- Diese Liste füllt sich von selbst. Neue Spiele bitte unten im Skript bei SPIELE eintragen. -->
   <ul id="spiele"></ul>
+  <section id="freunde" aria-labelledby="freundeTitel" hidden></section>
   <p id="ansage" class="leise" role="status"></p>
   <noscript><p class="hinweis">Zum Anzeigen der Spiele muss JavaScript eingeschaltet sein.</p></noscript>
 </main>
+
+<dialog id="fenst" class="fenst" aria-labelledby="fenstTitel"></dialog>
 
 <script>
 "use strict";
@@ -1193,6 +1242,160 @@ addEventListener("keydown",e=>{
   }
   if(zu){e.preventDefault();zu.a.focus()}
 });
+
+/* ============ MIT FREUNDEN ============ Gruppe, Einladung und Rangliste. Rechnen und Senden steckt in rangliste.js */
+const FREUNDE=[ // Name, Malfunktion, Breite, Höhe. Die Kürzel kennt auch server/regeln.js
+  ["funka","Funka",c=>malHeld(c,"funka",1),46,54],["zisch","Zisch",c=>malHeld(c,"zisch",1),46,54],["brocken","Brocken",c=>malHeld(c,"brocken",1),46,54],["blubb","Blubb",c=>malHeld(c,"blubb",1),46,54],
+  ["farn","Farn",c=>malFarn(c,0,-6,1,1),110,130],["gurke","Gurke",c=>malGurke(c,0,-6,1,1),90,130],["oma","Oma E",c=>malOma(c,0,0,1,1),90,110],["luigi","Luigi Buffet",c=>PUPSBANDE.luigi(c),130,150],
+];
+function malFreund(id,px=54){
+  const c=neu("canvas"),[,name,malen,b,h]=FREUNDE.find(f=>f[0]===id)||FREUNDE[0],d=Math.min(devicePixelRatio||1,2),g=c.getContext("2d"),s=px*d/Math.max(b+14,h+18);
+  c.width=c.height=Math.round(px*d);c.setAttribute("aria-hidden","true");g.setTransform(s,0,0,s,0,0);
+  papier(g,c.width/s/2-1,h+7,b,h,malen,2.2);return c;
+}
+const knopf=(text,tun,art="")=>{const k=neu("button","knopf "+art,text);k.type="button";k.onclick=tun;return k};
+const reihe=(...k)=>{const r=neu("div","reihe");r.append(...k.filter(Boolean));return r};
+/* Erst beim zweiten Tippen passiert es wirklich */
+function sicherKnopf(text,frage,tun){
+  let dran=0;const k=knopf(text,()=>{if(dran){clearTimeout(dran);dran=0;k.textContent=text;tun(k)}else{k.textContent=frage;dran=setTimeout(()=>{dran=0;k.textContent=text},5000)}},"weg");
+  return k;
+}
+let tabelle="gesamt",blattAlt="";
+const fenst=$("fenst");
+function oeffne(titel,...inhalt){
+  const h=neu("h2","",titel);h.id="fenstTitel";fenst.replaceChildren(h,...inhalt.filter(Boolean));
+  if(!fenst.open)fenst.showModal();fenst.scrollTop=0;
+}
+const schliesse=()=>fenst.close();
+fenst.addEventListener("close",()=>{if(/^#gruppe=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)});
+fenst.addEventListener("click",e=>{if(e.target===fenst&&!fenst.querySelector("input"))schliesse()});
+
+/* Spitzname und Figur, fürs Gründen, Beitreten und Ändern */
+function ausweis(los,senden,ich){
+  const f=neu("form"),l=neu("label","","Dein Spitzname"),zeile=neu("div","eingabe"),ein=neu("input"),fehler=neu("p","fehler"),feld=neu("fieldset"),figuren=neu("div","figuren"),ok=neu("button","knopf haupt",los);
+  ein.id="spitzname";l.htmlFor=ein.id;ein.maxLength=16;ein.autocomplete="off";ein.spellcheck=false;ein.required=true;ein.enterKeyHint="done";ein.value=ich?ich.name:"";ein.setAttribute("aria-describedby","spitzhinweis");
+  const hinweis=neu("p","klein","Bitte nicht deinen vollen Namen. Alle in der Gruppe sehen ihn.");hinweis.id="spitzhinweis";
+  zeile.append(ein,knopf("Würfeln",()=>{ein.value=waehle(["Turbo","Blubber","Pups","Glitzer","Donner","Wackel","Knatter","Zitter"])+waehle(["gurke","möwe","farn","hai","krebs","robbe","keks","rakete"])+" "+(2+Math.floor(Math.random()*98));fehler.textContent=""}));
+  feld.append(neu("legend","","Deine Figur"),figuren);
+  const dran=ich?ich.figur:waehle(FREUNDE)[0];
+  for(const [id,name] of FREUNDE){const w=neu("label"),r=neu("input");r.type="radio";r.name="figur";r.value=id;r.checked=id===dran;r.setAttribute("aria-label",name);w.append(malFreund(id,66),r);figuren.append(w)}
+  fehler.setAttribute("role","alert");ok.type="submit";
+  f.append(l,zeile,hinweis,feld,fehler,reihe(ok,knopf("Abbrechen",schliesse)));
+  f.noValidate=true;
+  f.onsubmit=async e=>{
+    e.preventDefault();if(ok.disabled)return;
+    if([...ein.value.trim()].length<2){fehler.textContent="Der Spitzname braucht mindestens 2 Zeichen.";ein.focus();return}
+    ok.disabled=true;fehler.textContent="";
+    try{await senden({name:ein.value,figur:new FormData(f).get("figur")})}catch(e){fehler.textContent=meldung(e);if(e.art==="name")ein.focus()}
+    ok.disabled=false;
+  };
+  return f;
+}
+const meldung=e=>e.status?e.message:"Gerade keine Verbindung. Probier es gleich noch mal.";
+const eigen=g=>g.mitglieder.find(m=>m.id===g.ich);
+
+function gruenden(){
+  oeffne("Neue Gruppe",neu("p","","Danach bekommst du einen Link für deine Freunde."),ausweis("Gruppe gründen",async a=>{
+    const s=await Rangliste.ruf("gruppe/neu",a);Rangliste.waehle(s.gruppe);einladen(true);
+  }));
+}
+function einladen(frisch){
+  const g=Rangliste.aktive(),k=knopf("Link verschicken",null,"haupt"),l=neu("label","","Oder selbst kopieren"),f=neu("input");
+  Rangliste.teileKnopf(k,()=>["Mach mit bei „"+g.name+"“! Wer holt mehr Punkte?",Rangliste.link(g)]);
+  f.id="einlink";f.readOnly=true;f.value=Rangliste.link(g);f.onfocus=()=>f.select();l.htmlFor=f.id;
+  oeffne(frisch?"Fertig! Ihr seid „"+g.name+"“":"Freunde einladen",neu("p","","Schick den Link an deine Freunde. Wer ihn antippt, sucht sich Spitznamen und Figur aus und ist dabei."),
+    neu("p","klein","Wer den Link hat, kommt rein. Schick ihn also nur Leuten, die du kennst. Höchstens 20 passen in eine Gruppe."),reihe(k,knopf("Fertig",schliesse)),l,f);
+}
+async function eingeladen(){
+  const p=new URLSearchParams(location.hash.slice(1)),code=p.get("gruppe");if(!code)return;
+  let v;try{v=await Rangliste.ruf("gruppe/ansehen",{code,wertung:p.get("spiel"),von:p.get("von")})}
+  catch(e){oeffne("Das hat nicht geklappt",neu("p","",meldung(e)),reihe(e.status===404?null:knopf("Noch mal",eingeladen,"haupt"),knopf("Schließen",schliesse)));return}
+  const g=v.gruppe,d=v.duell,name="„"+g.name+"“";
+  const weiter=()=>{
+    Rangliste.waehle(g.id);const ich=eigen(Rangliste.aktive());
+    if(!d||d.von.id===ich.id){schliesse();zeigeFreunde();return zurTafel()}
+    Rangliste.duell({wertung:d.wertung.id,name:d.von.name,wert:d.von.wert});
+    const los=neu("a","knopf haupt","Los, spielen!");los.href=d.wertung.spiel+"/index.html";los.onclick=()=>merke({ordner:d.wertung.spiel});
+    oeffne("Schlag "+d.von.name+"!",neu("p","",d.von.name+" hat "+Rangliste.text(d.wertung,d.von.wert)+" in "+(d.wertung.wo||d.wertung.titel)+". "+d.wertung.erklaerung),reihe(los,knopf("Später",schliesse)));
+  };
+  if(g.dabei){await Rangliste.laden();return weiter()}
+  if(g.voll)return oeffne("Diese Gruppe ist voll",neu("p","","In "+name+" sind schon "+g.anzahl+" Leute. Mehr passen nicht hinein."),reihe(knopf("Schließen",schliesse)));
+  oeffne(d?d.von.name+" fordert dich heraus!":"Du bist eingeladen!",
+    neu("p","",(d?"Schlag "+Rangliste.text(d.wertung,d.von.wert)+" in "+(d.wertung.wo||d.wertung.titel)+". ":"")+"Die Gruppe heißt "+name+", "+(g.anzahl===1?"eine Person ist":g.anzahl+" Leute sind")+" schon dabei."),
+    ausweis("Mitmachen",async a=>{await Rangliste.ruf("gruppe/beitreten",{code,...a});weiter()}));
+}
+const zurTafel=()=>$("freunde").scrollIntoView({behavior:ruhig.matches?"auto":"smooth"});
+
+/* Eigener Eintrag und, für die Leitung, die ganze Gruppe */
+function verwalten(){
+  const g=Rangliste.aktive(),ich=eigen(g),fehler=neu("p","fehler");fehler.setAttribute("role","alert");
+  const tue=(weg,inhalt,danach)=>async k=>{k.disabled=true;fehler.textContent="";try{await Rangliste.ruf(weg,{gruppe:g.id,...inhalt});danach()}catch(e){fehler.textContent=meldung(e)}k.disabled=false};
+  const teile=[neu("p","","Du bist hier "+ich.name+"."),reihe(knopf("Name oder Figur ändern",()=>oeffne("Mein Eintrag",ausweis("Speichern",async a=>{await Rangliste.ruf("ich/aendern",{gruppe:g.id,...a});schliesse()},ich))),
+    sicherKnopf("Meinen Eintrag löschen","Wirklich löschen?",tue("ich/loeschen",{},schliesse))),
+    neu("p","klein","Löschen entfernt dich und deine Punkte aus dieser Gruppe. Deine Spielstände auf diesem Gerät bleiben."+(g.mitglieder.length===1?" Weil du allein bist, verschwindet auch die Gruppe.":ich.chef?" Die Leitung geht an die Person, die am längsten dabei ist.":""))];
+  if(ich.chef){
+    const andere=g.mitglieder.filter(m=>m!==ich),h=neu("h2","","Du leitest die Gruppe");h.style.cssText="font-size:22px;margin-top:28px";teile.push(h);
+    if(andere.length){
+      const l=neu("ul","leute");
+      for(const m of andere){const z=neu("li"),k=sicherKnopf("Entfernen","Wirklich?",tue("mitglied/entfernen",{id:m.id},verwalten));k.setAttribute("aria-description",m.name);z.append(malFreund(m.figur),neu("span","name",m.name),k);l.append(z)}
+      teile.push(l,neu("p","klein","Nach dem Entfernen gilt der alte Einladungslink nicht mehr. Lade neue Freunde dann mit dem neuen Link ein."));
+    }
+    teile.push(reihe(sicherKnopf("Ganze Gruppe löschen","Wirklich für alle löschen?",tue("gruppe/loeschen",{},schliesse))));
+  }
+  oeffne(g.name,...teile,fehler,reihe(knopf("Fertig",schliesse)));
+}
+
+function platzliste(g,zeilen,wert){
+  const l=neu("ol","plaetze");
+  for(const z of zeilen){const e=neu("li",z.m.id===g.ich?"ich":""),p=neu("span","platz",z.platz+".");e.append(p,malFreund(z.m.figur),neu("span","name",z.m.name+(z.m.id===g.ich?" (du)":"")),neu("span","wert",wert(z)));l.append(e)}
+  return l;
+}
+function zeigeFreunde(){
+  const R=window.Rangliste,s=R.stand(),g=R.aktive(),blatt=$("freunde"),abdruck=JSON.stringify([s,g&&g.id,tabelle]);
+  blatt.hidden=$("zuFreunden").hidden=false;
+  if(abdruck===blattAlt)return;blattAlt=abdruck; // nichts Neues: Knöpfe und Fokus in Ruhe lassen
+  const titel=neu("h2","",g?g.name:"Mit Freunden battlen");titel.id="freundeTitel";
+  const daten=neu("p","klein","Gespeichert werden nur Spitzname, Figur und Punkte. Keine Anmeldung, keine Werbung.");
+  $("zuFreunden").textContent=g?"Rangliste":"Mit Freunden";
+  if(!g){
+    blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Alle spielen auf dem eigenen Gerät, und hier seht ihr, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),daten);
+    return;
+  }
+  const teile=[titel],fokus=document.activeElement?.dataset?.tab;
+  if(s.gruppen.length>1){const w=neu("div","wahl");w.setAttribute("aria-label","Gruppe");w.setAttribute("role","group");for(const x of s.gruppen){const k=neu("button","",x.name);k.type="button";k.dataset.tab="g"+x.id;k.setAttribute("aria-pressed",x===g);k.onclick=()=>R.waehle(x.id);w.append(k)}teile.push(w)}
+  const spiele=[...new Set(s.wertungen.map(w=>w.spiel))].map(o=>s.wertungen.filter(w=>w.spiel===o)),tabs=neu("div","wahl");
+  tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Rangliste auswählen");
+  if(!spiele.some(w=>w[0].spiel===tabelle))tabelle="gesamt";
+  for(const [id,name] of [["gesamt","Gesamt"],...spiele.map(w=>[w[0].spiel,w[0].titel])]){const k=neu("button","",name);k.type="button";k.dataset.tab=id;k.setAttribute("aria-pressed",id===tabelle);k.onclick=()=>{tabelle=id;zeigeFreunde()};tabs.append(k)}
+  teile.push(reihe(knopf("Freunde einladen",()=>einladen(),"haupt"),knopf("Verwalten",verwalten)),tabs);
+  if(tabelle==="gesamt"){
+    const z=R.gesamt(g);
+    teile.push(z.length?platzliste(g,z,x=>x.wert+(x.wert===1?" Punkt":" Punkte")):neu("p","","Noch hat niemand gespielt. Such dir ein Spiel aus und leg vor!"),
+      neu("p","klein","Platz 1 bringt in jedem Spiel "+R.punkte[0]+" Punkte. Danach gibt es "+R.punkte.slice(1).join(", ")+" und für alle weiteren "+R.trost+". So zählt jedes Spiel gleich viel."));
+  }else for(const w of spiele.find(w=>w[0].spiel===tabelle)){
+    const z=R.plaetze(g,w.id);
+    teile.push(neu("h3","",w.name),neu("p","klein",w.erklaerung),z.length?platzliste(g,z,x=>R.text(w,x.wert)):neu("p","","Hier ist Platz 1 noch frei."));
+  }
+  if(tabelle!=="gesamt"){const los=neu("a","knopf haupt","Jetzt spielen");los.href=tabelle+"/index.html";los.onclick=()=>merke({ordner:tabelle});teile.push(reihe(los))}
+  teile.push(reihe(knopf("Noch eine Gruppe gründen",gruenden)),daten);
+  blatt.replaceChildren(...teile);
+  if(fokus)blatt.querySelector('[data-tab="'+fokus+'"]')?.focus({preventScroll:true});
+}
+$("zuFreunden").onclick=zurTafel;
+if(location.protocol.startsWith("http")){ // per Doppelklick gibt es keinen Server, dann bleibt alles wie immer
+  const s=neu("script");s.src="rangliste.js";
+  s.onload=async()=>{
+    document.addEventListener("rangliste",zeigeFreunde);
+    if(Rangliste.aktive())zeigeFreunde();
+    if(await Rangliste.laden())zeigeFreunde(); // ohne Server erscheint der Zettel gar nicht erst
+    if(location.hash==="#rangliste"&&!$("freunde").hidden)$("freunde").scrollIntoView();
+    eingeladen();
+  };
+  document.head.append(s);
+  addEventListener("hashchange",eingeladen);
+  addEventListener("pageshow",e=>{if(e.persisted)window.Rangliste?.laden()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.Rangliste?.laden()});
+}
 </script>
 </body>
 </html>

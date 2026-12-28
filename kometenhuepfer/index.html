@@ -332,7 +332,7 @@ function step(S,inp){
 /* ============ ANZEIGE ============ */
 const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let mode="menu",hero=0,S=newGame(0,0),cam=0,parts=[],shake=0,clock=0,scale=1,gemSum=0,timeSum=0;
+let mode="menu",hero=0,S=newGame(0,0),cam=0,parts=[],shake=0,clock=0,scale=1,gemSum=0,timeSum=0,punkte=0;
 const inp={l:0,r:0,j:0,a:0,jp:0,ap:0};
 
 function resize(){
@@ -761,7 +761,7 @@ function hud(){
   $("lname").textContent=(S.i+1)+". "+LEVELS[S.i].name;$("time").textContent=fmt(S.t);
 }
 function show(m){
-  mode=m;clearInp();
+  mode=m;clearInp();window.Rangliste?.weg();
   $("menu").hidden=m!=="menu";$("msg").hidden=m==="menu"||m==="play";
   $("hud").hidden=$("touch").hidden=m!=="play";document.body.classList.toggle("spielt",m==="play");
   if(document.activeElement)document.activeElement.blur();
@@ -773,11 +773,12 @@ function message(m,t,p,btn){$("mT").textContent=t;$("mP").textContent=p;$("mGo")
 function finish(){
   const all=S.got===S.total?" Alle Kristalle gefunden, Wahnsinn!":"";
   if(S.dead)return message("over","Autsch!","Kein Herz mehr übrig. "+LEVELS[S.i].name+" wartet auf den nächsten Versuch.","Nochmal springen");
-  gemSum+=S.got;timeSum+=S.t;
+  gemSum+=S.got;timeSum+=S.t;punkte+=1000+20*S.got+Math.max(0,300-2*Math.floor(S.t)); // Punkte zählen nur für die Rangliste mit Freunden
   if(S.i<LEVELS.length-1)message("clear","Geschafft!",S.got+" von "+S.total+" Kristallen in "+fmt(S.t)+"."+all+" Nächster Halt: "+LEVELS[S.i+1].name+".","Weiterfliegen");
   else message("win","Zu Hause!",HEROES[hero].name+" hat alle drei Planeten geschafft: "+gemSum+" Kristalle in "+fmt(timeSum)+"."+all,"Neue Reise");
+  window.Rangliste?.runde("kometenhuepfer",punkte,$("mMenu").parentNode);
 }
-const reset=()=>{gemSum=0;timeSum=0};
+const reset=()=>{gemSum=0;timeSum=0;punkte=0};
 $("bStart").onclick=()=>{wake();reset();startLevel(0)};
 $("mGo").onclick=()=>{wake();if(mode==="pause")show("play");else if(mode==="over")startLevel(S.i);else if(mode==="clear")startLevel(S.i+1);else{reset();startLevel(0)}};
 $("mMenu").onclick=()=>show("menu");
@@ -843,5 +844,7 @@ function frame(now){
 }
 zeigeSicht();resize();requestAnimationFrame(frame);
 </script>
+<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";document.head.append(s)}</script>
 </body>
 </html>
