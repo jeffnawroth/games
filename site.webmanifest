@@ -1,0 +1,29 @@
+{
+  "name": "Spielesammlung",
+  "short_name": "Spiele",
+  "description": "Kleine Browserspiele, zusammen mit meinem Neffen erfunden",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#1d766d",
+  "theme_color": "#1d766d",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

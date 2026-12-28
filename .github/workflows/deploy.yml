@@ -17,11 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Nur die Übersicht und Ordner mit einer index.html kommen ins Netz.
+      # Nur die Übersicht, ihre Symbole und Ordner mit einer index.html kommen ins Netz.
       - name: Seiten einsammeln
         run: |
           mkdir dist
-          cp index.html dist/
+          cp index.html favicon.ico apple-touch-icon.png site.webmanifest dist/
+          cp -R icons dist/
           for seite in */index.html; do
             ordner=$(dirname "$seite")
             if [ "$ordner" != dist ]; then cp -R "$ordner" dist/; fi
