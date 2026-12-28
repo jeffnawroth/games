@@ -172,6 +172,29 @@ const FAELLE = {
     von(1).sende({ a:"weg" }); pruefe("Verlassen beendet das Schießen, ohne volle Runde kein Sieg", await B.bis(phase("ergebnis")) && B.raum().ergebnis.sieger===null, B.raum().ergebnis);
     B.sende({ a:"weg" });
   },
+  async jagd(){ // Happs ahoi: reihum ein Hai, die Boote gewinnen gemeinsam
+    const G = await gruppe("Hella","Hanno","Hedi"), { code } = await G.g[0].ruf("runde/neu", { spiel:"happsahoi", gruppe:G.id });
+    const L = []; for(const x of G.g) L.push(await x.leitung(code));
+    const [A,B,C] = L, ende = (l, grund) => l.sende({ a:"ende", lauf:l.raum().lauf, grund }), lage = n => [n, ...Array(141).fill(1234)];
+    await losgehts(A, B, C);
+    pruefe("Eine Person ist Hai, die anderen Boote", A.raum().sp.hai===1 && A.raum().sp.boote.join()==="2,3", A.raum().sp);
+    ende(B, "muede"); ende(A, "satt"); ende(A, "quatsch"); A.sende({ a:"z", t:300, d:lage(7) }); B.sende({ a:"z", t:300, d:[3,1,2,0] });
+    pruefe("Die große Lage des Hais kommt an", await C.bis(() => C.alles.some(m => m.a==="z" && m.n===1 && m.d.length===142)));
+    await warte(300); pruefe("Boot, zu früher Sieg und Unsinn beenden nichts", A.raum().phase==="lauf");
+    ende(A, "muede"); await C.bis(phase("ergebnis")); const e = C.raum().ergebnis;
+    pruefe("Alle Boote gewinnen zusammen", e?.sieger?.join()==="2,3" && e.zeilen[2].nr===1 && e.zeilen[2].punkte===7 && e.zeilen[2].hai && e.grund==="muede", e);
+    pruefe("Beide Boote haben einen Sieg", A.raum().plaetze.map(p => p.siege).join()==="0,1,1");
+    await losgehts(A, B, C); pruefe("Beim nächsten Mal ist jemand anders der Hai", A.raum().sp.hai===2 && A.raum().sp.boote.join()==="1,3", A.raum().sp);
+    pruefe("Ein stummer Hai beendet die Jagd, zu kurz für einen Sieg", await A.bis(phase("ergebnis"), 32e3) && A.raum().ergebnis.sieger===null && A.raum().ergebnis.grund==="haiweg", A.raum().ergebnis);
+    await losgehts(A, B, C); const D = L.find((l,i) => i+1===A.raum().sp.hai); pruefe("Reihum kommen alle dran", D===C);
+    for(let i=0; i<41; i++){ C.sende({ a:"z", t:i*1000, d:lage(i) }); await warte(1000); }
+    ende(C, "satt"); await A.bis(phase("ergebnis")); pruefe("Der satte Hai gewinnt allein", A.raum().ergebnis.sieger?.join()==="3" && A.raum().ergebnis.zeilen[0].punkte===40, A.raum().ergebnis);
+    await A.bis(() => A.alles.filter(m => m.a==="gebucht").length>2); await warte(300);
+    const z = (await G.stand()).mitglieder?.map(m => [m.name, m.zusammen?.happsahoi]); pruefe("Drei Runden, Siege genau einmal", z && ["Hella","Hanno","Hedi"].every((n,i) => { const x = z.find(y => y[0]===n)?.[1]; return x?.runden===3 && x.siege===[0,1,2][i]; }), z);
+    const E = await new Geraet("Egon").leitung(code); E.sende("x".repeat(1900)); pruefe("Auch hier gibt es eine Grenze", await E.bis(() => E.zu===4003));
+    for(const l of L) l.sende({ a:"weg" });
+    await G.weg();
+  },
   async rechnung(){ // Ausgang eines Elfmeters: Spiel und Server müssen immer dasselbe ausrechnen
     const { elfmeter } = await import("../server/runden.js"), t = await (await import("node:fs/promises")).readFile(new URL("../pupspokal/index.html", import.meta.url), "utf8");
     const imSpiel = new Function(t.slice(t.indexOf("/* ===== LOGIK-ANFANG"), t.indexOf("/* ===== LOGIK-ENDE"))+`;return (w,k,l) => {

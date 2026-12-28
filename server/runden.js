@@ -2,12 +2,13 @@
    art: wie der Server den Durchgang leitet (ARTEN weiter unten).
    wahl: was die Leitung vor dem Start einstellen darf, je Einstellung die Zahl der Möglichkeiten und der Vorschlag.
    zahlen: wie viele Zahlen eine Lage höchstens hat. dauer: Sekunden, nach denen der Durchgang spätestens endet.
-   nachlauf: Sekunden für die anderen, wenn jemand im Ziel ist (sonst RAUM.nachlauf). */
+   nachlauf: Sekunden für die anderen, wenn jemand im Ziel ist (sonst RAUM.nachlauf). zeichen: Nachrichtengröße (sonst RAUM.zeichen). */
 export const SPIELE = {
   gurkenblitz: { name:"Gurkenblitz", art:"rennen", max:6, zahlen:8, dauer:420, mindest:40, wahl:{} },
   kometenhuepfer: { name:"Kometenhüpfer", art:"rennen", max:6, zahlen:8, dauer:420, mindest:15, wahl:{ planet:[3,0] } },
   klotzmos: { name:"Klotzmos", art:"rennen", max:6, zahlen:8, dauer:1500, mindest:20, nachlauf:120, wahl:{ kapitel:[5,0], stufe:[2,0] } },
   pupspokal: { name:"Pupspokal", art:"elfer", max:4, zahlen:1, dauer:1500, bedenken:15, zeigen:3.8, anzahl:[3,5], stechen:5, wahl:{ laenge:[2,1] } },
+  happsahoi: { name:"Happs ahoi", art:"jagd", max:5, zahlen:160, zeichen:1800, dauer:300, spielzeit:240, mindest:40, still:20, wahl:{ hai:[4,0] } },
   zwickmoewe: { name:"Zwickmöwe", art:"fragen", max:6, zahlen:1, dauer:1200, bedenken:30, zeigen:4.5, anzahl:[10,20], wahl:{ ort:[3,2], laenge:[2,0] } },
 };
 export const RAUM = {
@@ -56,7 +57,8 @@ export function elfmeter(w, k, l){
 }
 
 /* Eine Art hat: start(r,t), melde(r,p,m,t) → hat sich etwas geändert?, frist(r) → Zeitpunkt oder null,
-   weiter(r,t) nach Ablauf der Frist, fertig(r) → vorbei?, ergebnis(r) → { zeilen, sieger }. */
+   weiter(r,t) nach Ablauf der Frist, fertig(r) → vorbei?, ergebnis(r) → { zeilen, sieger }.
+   sieger ist eine Nummer, eine Liste von Nummern (gewinnen gemeinsam) oder null. */
 export const ARTEN = {
   /* Alle fahren für sich dieselbe Strecke. Es zählt die Zeit seit dem gemeinsamen Start, gemessen am Server. */
   rennen: {
@@ -138,6 +140,34 @@ export const ARTEN = {
       const s = r.sp, summe = p => s.tore[p.nr].filter(Boolean).length;
       for(const p of dabei(r)) p.erg = { tore:summe(p), von:s.tore[p.nr].length, ...(p.aus ? { aus:true } : {}) };
       return platziere(dabei(r), p => summe(p)-(p.aus?1000:0), p => !p.aus && s.runde>0);
+    },
+  },
+  /* Hai gegen Boote: Reihum ist jemand der Hai, die anderen fahren gemeinsam gegen ihn. Was der Hai erwischt und was ihn trifft, rechnet
+     das Gerät des Hais und meldet das Ende. Der Server vergibt die Rollen, achtet auf die Zeit und darauf, dass sich der Hai noch rührt. */
+  jagd: {
+    start(r){
+      const alle = dabei(r), hai = [...alle].sort((a,b) => (a.warHai||0)-(b.warHai||0))[0];
+      hai.warHai = r.lauf;
+      r.sp = { hai:hai.nr, boote:alle.filter(p => p!==hai).map(p => p.nr), bis:r.um+SPIELE[r.spiel].spielzeit*1000 };
+    },
+    melde(r, p, m, t){
+      if(p.aus || r.sp.ende) return false;
+      if(m.a==="fertig" && m.ziel===false){ p.aus = true; return true; }
+      if(m.a!=="ende" || p.nr!==r.sp.hai || !["satt","muede","hunger"].includes(m.grund)) return false;
+      if(m.grund==="satt" && t-r.um<SPIELE[r.spiel].mindest*1000) return false; // so schnell wird kein Hai satt
+      Object.assign(r.sp, { ende:true, grund:m.grund });
+      return true;
+    },
+    hai: r => r.plaetze.find(p => p.nr===r.sp.hai),
+    frist(r){ return r.sp.ende ? null : Math.min(r.sp.bis, Math.max(r.um, this.hai(r)?.zuletzt||0)+SPIELE[r.spiel].still*1000); },
+    weiter(r, t){ if(t>=r.sp.bis) Object.assign(r.sp, { ende:true, grund:"zeit" }); else this.hai(r).aus = true; },
+    fertig(r){ const o = offen(r).map(p => p.nr); return !!r.sp.ende || !o.includes(r.sp.hai) || o.length<2; },
+    ergebnis(r){
+      const s = r.sp, lang = Date.now()-r.um>=30e3, hai = this.hai(r), boote = dabei(r).filter(p => p!==hai), noch = boote.filter(p => !p.aus);
+      const grund = s.grund || (hai.aus ? "haiweg" : "booteweg"), satt = s.ende ? grund==="satt" : !hai.aus;
+      const sieger = !s.ende && !lang ? [] : satt ? [hai.nr] : noch.map(p => p.nr);
+      const zeile = p => ({ nr:p.nr, platz:sieger.includes(p.nr)||!sieger.length ? 1 : 2, hai:p===hai, punkte:Math.round(p.strecke||0), ...(p.aus ? { aus:true } : {}) });
+      return { zeilen:[hai, ...boote].map(zeile).sort((a,b) => a.platz-b.platz || b.punkte-a.punkte), sieger:sieger.length ? sieger : null, grund };
     },
   },
   /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben

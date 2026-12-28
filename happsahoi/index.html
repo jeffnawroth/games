@@ -157,7 +157,7 @@ a.alt{color:inherit;text-decoration:none}
     <h2 id="werTitel">Wer fährt das Boot?</h2><div id="wahl"></div>
     <p id="wer" aria-live="polite"></p>
     <div id="kapitel"></div>
-    <div class="zeile"><button class="go" id="bStart">Leinen los!</button><button id="bSicht2">Sicht: Ich</button><p class="klein" id="rekord"></p></div>
+    <div class="zeile"><button class="go" id="bStart">Leinen los!</button><button class="alt" id="bZusammen" hidden>Mit Freunden: Hai gegen Boote</button><button id="bSicht2">Sicht: Ich</button><p class="klein" id="rekord"></p></div>
   </div></div></div>
 
 <div class="panel" id="tafel" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="tT">
@@ -301,7 +301,7 @@ function fahreBoot(S,B,E,F){
 }
 /* Was macht die Taste E gerade? */
 function angebot(S){
-  if(S.ende)return null;
+  if(S.ende||S.mit&&S.art==="meer")return null;
   if(S.art==="tauch")return tauchAngebot(S);
   if(S.art==="hai")return{art:"tauchen",text:S.P.unten?"Auftauchen":"Abtauchen"};
   const B=S.B;
@@ -530,10 +530,10 @@ function neueHaijagd({hai="krawallo",figur="diangelo",seed=1}={}){
   const S=neuesMeer({modus:"hai",figur,seed}),d=HAIE.find(h=>h.id===hai&&h.spiel)||HAIE[0];
   const P={...neuerHai(S,d.id,2700,3350),spieler:true,z:"spieler",zt:0,tief:.15,a:Math.PI/2,v:0,k:{tempo:290,wende:3,maul:1,puste:1,leise:1,zaeh:1,sprung:.45,...d.spiel},
     hunger:75,schlafPunkte:0,unten:false,puste:1,happs:0,pause:0,bauch:[],gefressen:0,bootHappse:0,ruelps:0,wirr:0,zufrieden:0};
-  S.art="hai";S.haie=[P];S.P=P;S.muschel=false;S.uhr=20;S.B.fremd=true;S.B.hp=100;S.B.x=2700;S.B.y=2500;S.tasche.pfeil=5;S.retter=[8,9,10,8].map((n,i)=>({n,x:INSELN[n].x+260,y:INSELN[n].y+(i===3?-280:60),a:0,v:0,feuer:3+i,k:0,w:i*1.6}));
+  S.art="hai";S.ziel=HAIZIEL;S.haie=[P];S.P=P;S.muschel=false;S.uhr=20;S.B.fremd=true;S.B.hp=100;S.B.x=2700;S.B.y=2500;S.tasche.pfeil=5;S.retter=[8,9,10,8].map((n,i)=>({n,x:INSELN[n].x+260,y:INSELN[n].y+(i===3?-280:60),a:0,v:0,feuer:3+i,k:0,w:i*1.6}));
   return S;
 }
-function pikse(S,P,s){if(P.unten)return;P.schlafPunkte=Math.min(100,P.schlafPunkte+(s.von==="boot"?13:15)*P.k.zaeh);knall(S,"pieks",P.x,P.y);if(P.schlafPunkte>=100)S.ende={sieg:false,grund:"muede"};else if(!S.tipps.pieks){S.tipps.pieks=1;sag(S,"Ein Schlafpfeil! Tauch ab, dann treffen sie dich nicht.")}}
+function pikse(S,P,s){if(P.unten)return;if(s.slot>=0)S.treffer[s.slot]++;P.schlafPunkte=Math.min(100,P.schlafPunkte+(s.st||(s.von==="boot"?13:15))*P.k.zaeh);knall(S,"pieks",P.x,P.y);if(P.schlafPunkte>=100)S.ende={sieg:false,grund:"muede"};else if(!S.tipps.pieks){S.tipps.pieks=1;sag(S,"Ein Schlafpfeil! Tauch ab, dann treffen sie dich nicht.")}}
 function schrittHai(S,e){
   const E=eingabe(S,e),P=S.P,K=P.k,B=S.B;S.t+=DT;S.uhr+=DT;S.feuer=Math.max(0,S.feuer-DT);
   if(E.e){P.unten=!P.unten&&P.puste>.15;knall(S,P.unten?"abtauchen":"auftauchen",P.x,P.y)}
@@ -544,13 +544,13 @@ function schrittHai(S,e){
   if(P.happs>0){P.happs-=DT;P.v=620;if(E.l>.2)P.a=dreh(P.a,Math.atan2(E.y,E.x),1.6*DT);P.x+=Math.cos(P.a)*P.v*DT;P.y+=Math.sin(P.a)*P.v*DT;schnapp(S,P)}
   else schwimm(P,E.l>.12?Math.atan2(E.y,E.x):P.a,P.wirr?30:E.l*K.tempo*(P.unten?.85:1),K.wende);
   const q=schieb(P,P.r*.5,P.unten);if(q&&P.happs>0&&RIFFE.includes(q)){P.happs=0;P.wirr=1;knall(S,"rums",P.x,P.y,{gross:1})}else if(q)P.v*=.97;
-  P.hunger=klemm(P.hunger-1.9*DT,0,100);P.schlafPunkte=Math.max(0,P.schlafPunkte-(P.unten?5:1.6)*DT);
+  P.hunger=klemm(P.hunger-1.9*DT,0,100);{const w=S.mit?JAGD.wach:[5,1.6];P.schlafPunkte=Math.max(0,P.schlafPunkte-w[P.unten?0:1]*DT)}
   if(P.hunger<=0){S.ende={sieg:false,grund:"hunger"};return}
   if(P.hunger<25&&!S.tipps.hunger){S.tipps.hunger=1;sag(S,"Dein Magen knurrt! Schnapp dir einen Fischschwarm.")}
   if(E.werfen){
     if(P.bauch.length>=3){ // Bäuerchen: alle kommen unversehrt wieder heraus, und die Rettungsboote kentern vor Schreck
-      const n=P.bauch.length;P.bauch.forEach((l,i)=>{const w=P.a+(i-(n-1)/2)*.35;l.x=P.x+Math.cos(w)*(P.r+60);l.y=P.y+Math.sin(w)*(P.r+60);l.z="heim";l.zt=0});P.bauch=[];
-      P.schlafPunkte=Math.max(0,P.schlafPunkte-30);S.punkte+=n*20;S.wellen.push({x:P.x,y:P.y,r:40});knall(S,"ruelps",P.x,P.y,{n});for(const R of S.retter)if(abst(R,P)<430)R.k=9;if(abst(B,P)<430){B.v=0;B.schutz=.1}
+      const n=P.bauch.length;P.bauch.forEach((l,i)=>{const w=P.a+(i-(n-1)/2)*.35;l.x=P.x+Math.cos(w)*(P.r+60);l.y=P.y+Math.sin(w)*(P.r+60);l.z="heim";l.zt=0;if(S.mit)l.nass=JAGD.trocken});P.bauch=[];
+      P.schlafPunkte=Math.max(0,P.schlafPunkte-30);S.punkte+=n*20;S.wellen.push({x:P.x,y:P.y,r:40});P.ruelps++;knall(S,"ruelps",P.x,P.y,{n});for(const R of S.retter)if(abst(R,P)<430)R.k=9;if(abst(B,P)<430){B.v=0;B.schutz=.1}
     }else{sag(S,"Für ein Bäuerchen brauchst du drei Leute im Bauch.");knall(S,"nix",P.x,P.y)}
   }
   for(const w of S.wellen)w.r+=430*DT;S.wellen=S.wellen.filter(w=>w.r<460);
@@ -564,11 +564,12 @@ function schrittHai(S,e){
     const i=INSELN[R.n],d=abst(R,P),sieht=!P.unten&&d<520*K.leise&&abst(P,i)<900;R.w+=.2*DT;
     const z=sieht?(d>270?P:{x:R.x*2-P.x,y:R.y*2-P.y}):{x:i.x+Math.cos(R.w)*(i.r+240),y:i.y+Math.sin(R.w)*(i.r+240)};
     R.a=dreh(R.a,umKurven({x:R.x,y:R.y,r:20},z),2.6*DT);R.v+=klemm((sieht?165:abst(R,z)>40?110:20)-R.v,-200*DT,200*DT);R.x+=Math.cos(R.a)*R.v*DT;R.y+=Math.sin(R.a)*R.v*DT;schieb(R,24);
-    if(sieht&&R.feuer<=0){R.feuer=3+S.r()*1.4;const t=d/430*.6;S.schuesse.push({art:"pfeil",x:R.x,y:R.y,a:zu(R,{x:P.x+Math.cos(P.a)*P.v*t,y:P.y+Math.sin(P.a)*P.v*t}),v:430,rest:1.5,von:"boot",rett:1});knall(S,"wurf",R.x,R.y)}
+    if(sieht&&R.feuer<=0){R.feuer=3+S.r()*1.4;const t=d/430*.6;S.schuesse.push({art:"pfeil",x:R.x,y:R.y,a:zu(R,{x:P.x+Math.cos(P.a)*P.v*t,y:P.y+Math.sin(P.a)*P.v*t}),v:430,rest:1.5,von:"boot",rett:1});R.s=(R.s||0)+1;knall(S,"wurf",R.x,R.y)}
   }
+  if(S.mit)S.schutz=S.schutz.map(q=>Math.max(0,q-DT));
   schritteSchuesse(S);if(S.ende)return;
   for(const l of S.leute){
-    const i=INSELN[l.n];l.zt-=DT;
+    const i=INSELN[l.n];l.zt-=DT;if(l.nass>0)l.nass-=DT; // frisch gerülpst schmeckt niemand, das zählt nur in Runden mit Freunden
     if(l.z==="bauch")continue;
     if(l.z==="weg"){if(l.zt<=0){Object.assign(l,neuerGast(S,l.n,S.r()*6))}continue}
     if(l.z==="sand"){if(l.zt<=0)l.z="raus";continue}
@@ -579,20 +580,22 @@ function schrittHai(S,e){
   schritteFische(S,P,P.unten?20:90);
   for(const f of S.fische)if(f.n<=0){f.leer=(f.leer||0)+DT;if(f.leer>12){Object.assign(f,freierPlatz(S,60));f.n=8;f.leer=0}}
   let g=P.schlafPunkte/130;for(const R of S.retter)if(!R.k)g=Math.max(g,klemm(1-abst(R,P)/700,0,.8));if(P.hunger<25)g=Math.max(g,.6);S.gefahr+=(Math.min(1,g)-S.gefahr)*DT*2;
-  if(P.gefressen>=HAIZIEL.leute&&P.bootHappse>=HAIZIEL.boot)S.ende={sieg:true,grund:"satt"};
+  if(P.gefressen>=S.ziel.leute&&P.bootHappse>=S.ziel.boot)S.ende={sieg:true,grund:"satt"};
 }
 function schnapp(S,P){
   const m={x:P.x+Math.cos(P.a)*P.r*.7,y:P.y+Math.sin(P.a)*P.r*.7},R=(P.r*.6+16)*P.k.maul,B=S.B;
-  for(const l of S.leute)if(["plansch","heim","raus"].includes(l.z)&&abst(l,m)<R+12&&abst(l,INSELN[l.n])>INSELN[l.n].r-4){
+  for(const l of S.leute)if(["plansch","heim","raus"].includes(l.z)&&!(l.nass>0)&&abst(l,m)<R+12&&abst(l,INSELN[l.n])>INSELN[l.n].r-4){
     knall(S,"happs",l.x,l.y);S.punkte+=100;P.gefressen++;P.hunger=Math.min(100,P.hunger+16);P.zufrieden=1;
     if(P.bauch.length<8){P.bauch.push(l);l.z="bauch"}else{l.z="weg";l.zt=12}
     if(P.bauch.length===3&&!S.tipps.ruelps){S.tipps.ruelps=1;sag(S,"Drei im Bauch! Mit F kommt ein Bäuerchen, und alle sind wieder da.")}
-    const n=INSELN[l.n];if(S.leute.filter(q=>q.n===l.n&&["plansch","heim","raus","sand"].includes(q.z)).length<2)S.leute.push(neuerGast(S,l.n,S.r()*6));
+    if(!S.mit&&S.leute.filter(q=>q.n===l.n&&["plansch","heim","raus","sand"].includes(q.z)).length<2)S.leute.push(neuerGast(S,l.n,S.r()*6));
   }
   if(S.leute.length>40)S.leute=S.leute.filter(l=>l.z!=="weg");
   for(const f of S.fische)if(f.n>0&&abst(f,m)<R+42){const n=Math.min(f.n,3);f.n-=n;f.scheu=1;P.hunger=Math.min(100,P.hunger+n*3.2);S.punkte+=n*5;knall(S,"mampf",f.x,f.y);P.happs=Math.min(P.happs,.05);break}
   if(!(S.bootWeg>0)&&B.schutz<=0&&abst(B,m)<R+22){B.schutz=4;B.sx=Math.cos(P.a)*460;B.sy=Math.sin(P.a)*460;P.bootHappse++;P.hunger=Math.min(100,P.hunger+20);S.punkte+=250;knall(S,"biss",B.x,B.y);B.hp-=34;
     sag(S,P.bootHappse<HAIZIEL.boot?"Knusprig! Noch "+(HAIZIEL.boot-P.bootHappse)+"-mal ins Boot beißen.":"Drei Happse ins Boot, geschafft!");if(B.hp<=0){S.bootWeg=10}}
+  const b=S.mit?.find(q=>!q.weg&&q.da&&q.schutz<=0&&S.schutz[q.slot]<=0&&abst(q,m)<R+22); // Boote der Freunde
+  if(b){S.schutz[b.slot]=b.schutz=4;S.bisse[b.slot]++;P.bootHappse++;P.hunger=Math.min(100,P.hunger+20);S.punkte+=250;knall(S,"biss",b.x,b.y);sag(S,P.bootHappse<S.ziel.boot?"Knusprig! Noch "+(S.ziel.boot-P.bootHappse)+"-mal in ein Boot beißen.":"Genug Boot geknabbert!")}
   for(const R2 of S.retter)if(!R2.k&&abst(R2,m)<R+18){R2.k=10;R2.v=200;S.punkte+=50;knall(S,"kentern",R2.x,R2.y)}
 }
 
@@ -681,7 +684,67 @@ function denkGlimm(T){
 function schwimmT(h,ziel,tempo){h.a=winkel(dreh(h.a,ziel,h.d.wende*DT));h.v+=klemm(tempo-h.v,-300*DT,200*DT);h.x+=Math.cos(h.a)*h.v*DT;h.y+=Math.sin(h.a)*h.v*DT}
 
 /* Ein Zeitschritt, egal welcher Spielteil */
-function schritt(S,e={}){if(S.ende)return;if(S.art==="tauch")schrittTauch(S,e);else if(S.art==="hai")schrittHai(S,e);else schrittMeer(S,e);if(S.ev.length>200)S.ev.splice(0,S.ev.length-200)}
+/* ============ HAI GEGEN BOOTE MIT FREUNDEN ============ Reihum ist jemand der Hai, die anderen fahren Boote gegen ihn (S.mit: die Boote der anderen).
+   Was der Hai erwischt und was ihn trifft, rechnet allein das Gerät des Hais. Die Geräte schicken sich Lagen, also Listen aus Zahlen:
+   Boot: 0 Treffer, 1 x, 2 y, 3 Winkel, 4 Tempo, 5 Turbo, 6 Schüsse, 7 Schusswinkel, 8 heil (0 bis 100), 9 Figur, 10 gezählte Bisse, 11 Schutz
+   Hai: 0 Happse, 1 x, 2 y, 3 Winkel, 4 Tempo, 5 unten, 6 springt, 7 Bäuerchen, 8 satt, 9 Schlafpfeile, 10 Puste, 11 Leute, 12 Bisse in Boote,
+     13 bis 16 Bisse und 17 bis 20 Treffer je Boot, 21 leer, dann Badegäste (x, y, Zustand), Fische (x, y, Zahl), Retter (x, y, Winkel, Schüsse oder -1) */
+const JAGD={wach:[2,.5],leute:22,bisse:2,trocken:10,laden:2,staerke:[30,22,17,14],gast:22,fisch:22+17*3,retter:22+17*3+16*3},GASTZ=["plansch","heim","raus","sand","bauch","weg"];
+const jagdStufen=[0,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,...Array.from({length:33},(_,k)=>JAGD.gast+k*3+2),...[0,1,2].map(k=>JAGD.retter+k*4+3)],jagdWinkel=[3,...[0,1,2].map(k=>JAGD.retter+k*4+2)];
+function neueRunde({hai,figur,seed,boote,slot}){ // slot: das wievielte Boot, -1 ist der Hai. Gleicher seed, also überall dieselben Badegäste und Fische
+  const S=neueHaijagd({hai,figur,seed});
+  Object.assign(S,{mit:[],slot,boote,ziel:{leute:JAGD.leute,boot:JAGD.bisse+boote},gut:[],bisse:[0,0,0,0],treffer:[0,0,0,0],schuss:[],schutz:[0,0,0,0],zahl:0,winkel:0,hd:null,bootWeg:slot<0?1e9:0});S.retter.length=Math.max(0,4-boote);S.ev.length=0;
+  if(slot>=0){S.art="meer";S.P.spieler=false;S.P.z="jagd";S.wahl="pfeil";const i=INSELN[0],w=i.pw-.6+slot*.4;Object.assign(S.B,{x:i.x+Math.cos(w)*(i.r+130),y:i.y+Math.sin(w)*(i.r+130),a:w})}
+  return S;
+}
+function schrittBoot(S,e){ // das eigene Boot
+  const E=eingabe(S,e),B=S.B,P=S.P;S.t+=DT;S.uhr+=DT;S.feuer=Math.max(0,S.feuer-DT);
+  if(S.bootWeg>0){S.bootWeg-=DT;Object.assign(B,{x:INSELN[0].px,y:INSELN[0].py,v:0,sx:0,sy:0,turboAn:false});if(S.bootWeg<=0){B.hp=100;B.schutz=2.3;sag(S,"Geflickt! Weiter geht’s.")}}
+  else{B.sprit=100;fahreBoot(S,B,E,S.F);if(E.werfen&&S.feuer<=0){S.tasche.pfeil=2;wirf(S);S.feuer=JAGD.laden;S.zahl++;S.winkel=S.schuesse.at(-1).a}}
+  for(const w of S.wellen)w.r+=430*DT;S.wellen=S.wellen.filter(w=>w.r<460);
+  for(const s of S.schuesse){s.rest-=DT;s.x+=Math.cos(s.a)*s.v*DT;s.y+=Math.sin(s.a)*s.v*DT;if(!P.unten&&abst(P,s)<P.r*.85+12||INSELN.some(i=>abst(i,s)<i.r-10))s.rest=0} // nur fürs Auge
+  S.schuesse=S.schuesse.filter(s=>s.rest>0);
+  S.gefahr+=(klemm(1.1-abst(P,B)/1100,0,1)-S.gefahr)*DT*2;
+}
+function nimmBoote(S,liste){ // liste: { slot, name, farbe, da, d }
+  S.mit=liste.filter(q=>q.slot>=0&&q.d?.length>11).map(({d,...q})=>{
+    const s=q.slot,f=FIGUREN[d[9]]||FIGUREN[0],b={...q,x:d[1],y:d[2],a:d[3],v:d[4],turboAn:d[5]>0,hp:d[8],weg:d[8]<=0,figur:f.id,schutz:Math.max(S.schutz[s]||0,d[11])};
+    if(d[6]>S.schuss[s]&&!b.weg){let a=d[7];const P=S.P;
+      if(S.slot<0){const t=abst(P,b)/720,z=zu(b,{x:P.x+Math.cos(P.a)*P.v*t,y:P.y+Math.sin(P.a)*P.v*t});if(Math.abs(winkel(z-a))<.6)a=z} // der Schuss kommt verspätet an, das gleicht der Hai aus
+      S.schuesse.push({art:"pfeil",x:b.x,y:b.y,a,v:720,rest:680*(f.wurf||1)/720,von:"boot",slot:s,st:JAGD.staerke[S.boote-1]||7});knall(S,"wurf",b.x,b.y)}
+    S.schuss[s]=d[6];return b});
+}
+function nimmHai(S,d){ // Lage des Hais auf den Booten
+  const P=S.P,B=S.B,alt=S.hd,neu=k=>alt&&d[k]>alt[k];S.hd=d;
+  Object.assign(P,{x:d[1],y:d[2],a:d[3],v:d[4],unten:d[5]>0,happs:d[6]>0?.3:0,hunger:d[8],schlafPunkte:d[9],puste:d[10],gefressen:d[11],bootHappse:d[12]});
+  P.z=P.unten?"ab":d[6]>0?"schnapp":"jagd";P.tief=mix(P.tief,P.unten?.95:.15,.12);
+  if(neu(5))knall(S,"abtauchen",P.x,P.y);if(neu(6))knall(S,"schnapp",P.x,P.y,{id:P.id});if(neu(11))knall(S,"happs",P.x,P.y);
+  if(neu(7)){S.wellen.push({x:P.x,y:P.y,r:40});knall(S,"ruelps",P.x,P.y,{n:3});if(abst(B,P)<430)B.v=0}
+  for(let i=0;i<4;i++)if(neu(17+i)){knall(S,"pieks",P.x,P.y);if(i===S.slot&&!S.tipps.pieks){S.tipps.pieks=1;sag(S,"Getroffen! Noch ein paar, dann schläft der Hai ein.")}}
+  S.mit.forEach(b=>{if(neu(13+b.slot))knall(S,"biss",b.x,b.y)});
+  S.treffer[S.slot]=d[17+S.slot];
+  if(d[13+S.slot]>S.bisse[S.slot]){B.schutz=4;B.hp-=34;B.sx=Math.cos(P.a)*460;B.sy=Math.sin(P.a)*460;knall(S,"biss",B.x,B.y);if(B.hp<=0){S.bootWeg=10;sag(S,"Boot kaputt! An der Station wird geflickt.")}}
+  S.bisse[S.slot]=d[13+S.slot];
+  S.leute.forEach((l,k)=>{const i=JAGD.gast+k*3;l.x=d[i];l.y=d[i+1];l.z=GASTZ[d[i+2]]||"weg"});
+  S.fische.forEach((f,k)=>{const i=JAGD.fisch+k*3;f.a=Math.hypot(d[i]-f.x,d[i+1]-f.y)>.3?Math.atan2(d[i+1]-f.y,d[i]-f.x):f.a;f.x=d[i];f.y=d[i+1];f.n=d[i+2]});
+  S.retter.forEach((R,k)=>{const i=JAGD.retter+k*4,s=d[i+3];R.v=alt?90:0;R.x=d[i];R.y=d[i+1];R.a=d[i+2];R.k=s<0?1:0;
+    if(alt&&alt[i+3]>=0&&s>alt[i+3]){S.schuesse.push({art:"pfeil",x:R.x,y:R.y,a:zu(R,P),v:430,rest:1.5});knall(S,"wurf",R.x,R.y)}});
+}
+function lageVon(S){
+  const R=Math.round,B=S.B,P=S.P,w=q=>R(winkel(q)*100)/100;
+  if(S.slot>=0)return[S.treffer[S.slot],R(B.x),R(B.y),w(B.a),R(B.v),B.turboAn?1:0,S.zahl,w(S.winkel),S.bootWeg>0?0:Math.max(1,R(B.hp)),FIGUREN.findIndex(f=>f.id===B.figur),S.bisse[S.slot],R(B.schutz*10)/10];
+  return[P.gefressen+P.bootHappse,R(P.x),R(P.y),w(P.a),R(P.v),P.unten?1:0,P.happs>0?1:0,P.ruelps,R(P.hunger),R(P.schlafPunkte),R(P.puste*100)/100,P.gefressen,P.bootHappse,...S.bisse,...S.treffer,0,
+    ...S.leute.flatMap(l=>[R(l.x),R(l.y),GASTZ.indexOf(l.z)]),...S.fische.flatMap(f=>[R(f.x),R(f.y),f.n]),...S.retter.flatMap(q=>[R(q.x),R(q.y),w(q.a),q.k>0?-1:q.s||0])];
+}
+function wecke(S,d,t){ // nach dem Neuladen mitten in der Runde da weitermachen, wo man war
+  const B=S.B,P=S.P;S.t=t;S.uhr+=t;
+  if(S.slot>=0){if(d.length<12)return;Object.assign(B,{x:d[1],y:d[2],a:d[3],hp:d[8],schutz:Math.max(1,d[11])});S.zahl=d[6];S.bisse[S.slot]=d[10];if(d[8]<=0)S.bootWeg=5;return}
+  if(d.length<JAGD.retter)return;
+  Object.assign(P,{x:d[1],y:d[2],a:d[3],ruelps:d[7],hunger:Math.max(5,d[8]),schlafPunkte:d[9],puste:d[10],gefressen:d[11],bootHappse:d[12]});S.bisse=d.slice(13,17);S.treffer=d.slice(17,21);
+  S.leute.forEach((l,k)=>{const i=JAGD.gast+k*3;l.x=d[i];l.y=d[i+1];l.z=GASTZ[d[i+2]]||"weg";if(l.z==="bauch")P.bauch.push(l);l.zt=5});
+  S.fische.forEach((f,k)=>{const i=JAGD.fisch+k*3;f.x=d[i];f.y=d[i+1];f.n=d[i+2]});S.retter.forEach((R,k)=>{const i=JAGD.retter+k*4;if(d.length>i+3){R.x=d[i];R.y=d[i+1];R.s=Math.max(0,d[i+3])}});
+}
+function schritt(S,e={}){if(S.ende)return;if(S.mit&&S.art==="meer")schrittBoot(S,e);else if(S.art==="tauch")schrittTauch(S,e);else if(S.art==="hai")schrittHai(S,e);else schrittMeer(S,e);if(S.ev.length>200)S.ev.splice(0,S.ev.length-200)}
 
 /* ============ SPEICHERSTAND ============ Jeder Wert wird einzeln geprüft, ein kaputter Stand schadet nicht */
 const LEERSTAND=()=>({v:1,kapitel:0,fertig:false,figur:"diangelo",hai:"krawallo",ton:true,frei:0,haiPunkte:0,perlen:0,haiSatt:false});
@@ -987,7 +1050,7 @@ function malInsel(g,n,S,t){
   ORTE[i.id](g,i,t);
   g.restore();
 }
-const zeigVorrat=(g,n,S,t)=>{const i=INSELN[n],y=i.y+i.r+(Math.sin(i.pw)>.5?74:30);schrift(g,i.name,i.x,y,25);const V=S.vorrat[n],da=[];if(i.gibt&&V.zeit<=0)da.push(i.gibt[0]);if(S.modus==="k1"&&i.teil&&!S.teile.includes(i.id))da.push("teil");if(i.werft)da.push("planke");if(i.sprit)da.push("kanister");
+const zeigVorrat=(g,n,S,t)=>{const i=INSELN[n],y=i.y+i.r+(Math.sin(i.pw)>.5?74:30);schrift(g,i.name,i.x,y,25);if(S.mit)return;const V=S.vorrat[n],da=[];if(i.gibt&&V.zeit<=0)da.push(i.gibt[0]);if(S.modus==="k1"&&i.teil&&!S.teile.includes(i.id))da.push("teil");if(i.werft)da.push("planke");if(i.sprit)da.push("kanister");
   da.forEach((k,j)=>{const x=i.x+(j-(da.length-1)/2)*58,yy=i.y-i.r-54+Math.sin(t*2.5+j)*5;tE(g,k==="teil"?"#ffd23f":"#fff6df",x,yy,25,25,0,3);bei(g,x,yy,k==="teil"?.62:.86,0,()=>k==="teil"?malTeil(g,i.id,t):HAPPSBANDE.sache(g,k,t))})};
 function malTeil(g,id,t){if(id==="hammer"){for(let i=0;i<3;i++)bei(g,0,0,1,t*2+i*TAU/3,()=>tE(g,"#ff7a33",0,-17,8,16));tE(g,"#8fa3b5",0,0,7)}else if(id==="knoten"){tE(g,"#ff7a33",0,0,24);tE(g,"#7ce0ee",0,0,16);strich(g,"#fff",4,-8,-5,-2,-10)}else{tL(g,"#7a4a26",9,-6,24,-6,-14,10,-14);tE(g,"#7ce0ee",13,-14,8)}}
 function malRiff(g,r,n,t){g.save();g.translate(r.x,r.y);
@@ -1055,10 +1118,10 @@ function malMeer(g,S,K,w,h,t,dt){
       const max=9;g.lineWidth=9;g.strokeStyle=RAND;g.beginPath();g.arc(0,0,h.r*1.1,-1.57,-1.57+TAU*klemm(h.zt/max,0,1));g.stroke();g.lineWidth=5;g.strokeStyle="#ffd23f";g.stroke()}
     if(h.z==="schlaf"){for(let k=0;k<3;k++){const u=(t*.5+k/3)%1;g.globalAlpha=1-u;schrift(g,"Z",30+u*50,-40-u*90,28+u*26)}g.globalAlpha=1}
     g.restore()};
-  for(const w2 of S.wellen){g.globalAlpha=klemm(1-w2.r/(S.art==="hai"?460:900),0,.8);g.strokeStyle=S.art==="hai"?"#c9e88a":"#fff";g.lineWidth=16;g.beginPath();g.arc(w2.x,w2.y,w2.r,0,TAU);g.stroke();g.lineWidth=5;g.beginPath();g.arc(w2.x,w2.y,Math.max(1,w2.r-26),0,TAU);g.stroke();g.globalAlpha=1}
+  const ruelps=S.art==="hai"||S.mit;for(const w2 of S.wellen){g.globalAlpha=klemm(1-w2.r/(ruelps?460:900),0,.8);g.strokeStyle=ruelps?"#c9e88a":"#fff";g.lineWidth=16;g.beginPath();g.arc(w2.x,w2.y,w2.r,0,TAU);g.stroke();g.lineWidth=5;g.beginPath();g.arc(w2.x,w2.y,Math.max(1,w2.r-26),0,TAU);g.stroke();g.globalAlpha=1}
   for(const h of S.haie)if(da(h.x,h.y,h.r*3))haiBild(h,false);
   // Kielwasser
-  const spur=(o,b)=>SPUR.push({x:o.x-Math.cos(o.a)*b*1.4,y:o.y-Math.sin(o.a)*b*1.4,t:0,b,a:o.a});if(dt>0&&SPUR.length<300){if(B.v>60&&!B.dock)spur(B,B.turboAn?30:22);for(const h of S.haie)if(h.tief<.5&&h.v>90)spur(h,h.r*.5);for(const R of S.retter)if(R.v>50)spur(R,14)}
+  const spur=(o,b)=>SPUR.push({x:o.x-Math.cos(o.a)*b*1.4,y:o.y-Math.sin(o.a)*b*1.4,t:0,b,a:o.a});if(dt>0&&SPUR.length<300){if(B.v>60&&!B.dock)spur(B,B.turboAn?30:22);for(const h of S.haie)if(h.tief<.5&&h.v>90)spur(h,h.r*.5);for(const R of S.retter)if(R.v>50)spur(R,14);for(const b of S.mit||[])if(!b.weg&&b.v>60)spur(b,b.turboAn?30:22)}
   for(const q of SPUR){q.t+=dt;if(!da(q.x,q.y,60))continue;g.globalAlpha=klemm(.5-q.t*.42,0,1);for(const k of [-1,1])ell(g,"#fff",q.x-Math.sin(q.a)*k*q.b*(.5+q.t),q.y+Math.cos(q.a)*k*q.b*(.5+q.t),4.5+q.t*4)}g.globalAlpha=1;SPUR=SPUR.filter(q=>q.t<1.2);
   RIFFE.forEach((r,n)=>{if(da(r.x,r.y,r.r+40))malRiff(g,r,n,t)});INSELN.forEach((i,n)=>{if(da(i.x,i.y,i.r+120))malInsel(g,n,S,t)});
   for(const q of S.gut)if(q.weg<=0&&da(q.x,q.y,50)&&S.art!=="hai")malGut(g,q,q.art,t);
@@ -1071,14 +1134,16 @@ function malMeer(g,S,K,w,h,t,dt){
   if(S.an&&S.an.length)S.an.forEach((a,k)=>bei(g,B.x-Math.cos(B.a)*(74+k*36)+Math.sin(t*3+k)*4,B.y-Math.sin(B.a)*(74+k*36)+Math.cos(t*3+k)*4,1,0,()=>HAPPSBANDE.gast(g,a,t)));
   for(const R of S.retter)if(da(R.x,R.y,60))bei(g,R.x,R.y,1,R.a+(R.k>0?Math.sin(t*4)*.3:0),()=>{if(R.k>0){tW(g,"#e2403a",34,0,14,-17,-24,-14,-30,0,-24,14,14,17);strich(g,"#b92e2a",4,-20,0,24,0);g.rotate(-R.a);HAPPSBANDE.gast(g,R.n%6,t,true)}
     else{tW(g,"#fff",40,0,16,-19,-26,-16,-33,0,-26,16,16,19);tW(g,"#e2403a",28,0,12,-13,-20,-11,-26,0,-20,11,12,13);tE(g,"#ffd23f",0,0,9);tR(g,"#fff",-3,-9,6,18,1,0);tR(g,"#fff",-9,-3,18,6,1,0);ell(g,Math.sin(t*12)>0?"#3fa9f5":"#ffb020",-18,0,5)}});
+  for(const b of S.mit||[])if(!b.weg&&da(b.x,b.y,90)){if(!b.da)g.globalAlpha=.5;bei(g,b.x,b.y+Math.sin(t*2.4+b.slot)*1.5,1,b.a,()=>{if(b.schutz>0&&Math.sin(t*30)>.2)g.globalAlpha=.45;HAPPSBANDE.bootOben(g,b.figur,{t,turbo:b.turboAn,hp:b.hp})});g.globalAlpha=1}
   for(const h of S.haie)if(da(h.x,h.y,h.r*3)){haiBild(h,true);if(h.z==="jagd"&&!h.spieler&&h.tief<.7)bei(g,h.x,h.y,1,0,()=>HAPPSBANDE.flosseOben(g,h.id,h.r,t));if(h.d.art==="tarn"&&h.z==="jagd"){g.globalAlpha=.6;for(let k=0;k<3;k++)ell(g,"#c9fbf3",h.x+Math.sin(t*3+k*2)*16,h.y+Math.cos(t*4+k)*16,4+k);g.globalAlpha=1}
     if(h.z==="ansage"&&!h.spieler)bei(g,h.x,h.y-h.r*1.1,1+Math.sin(t*22)*.1,0,()=>schrift(g,"!",0,0,70,"#ff3b5c","#fff",12))}
   for(const s of S.schuesse)bei(g,s.x,s.y,s.art==="netz"?1.7:1.1,s.a,()=>{if(s.art==="pfeil")g.rotate(.6);if(s.art==="poempel")g.rotate(-.7);if(s.art==="netz")g.rotate(t*9);HAPPSBANDE.sache(g,s.art,t)});
   if(S.tuten){const h=S.tuten.h;for(let k=0;k<4;k++){const u=(S.tuten.t*1.1+k/4)%1,x=mix(B.x,h.x,u),y=mix(B.y,h.y,u);bei(g,x,y+Math.sin(u*9)*14,1.2,0,()=>{tE(g,"#ffd23f",0,0,7,5.5,-.3);tL(g,"#ffd23f",2.6,6,-1,6,-19,14,-14)})}}
+  for(const b of S.mit||[])if(!b.weg&&da(b.x,b.y,90))schrift(g,b.name,b.x,b.y-52,24,b.farbe);if(S.haiName&&!S.P.unten&&da(S.P.x,S.P.y,90))schrift(g,S.haiName,S.P.x,S.P.y-S.P.r-26,24,"#ff8fa3");
   malTeilchen(g,dt);INSELN.forEach((i,n)=>{if(da(i.x,i.y,i.r+150))zeigVorrat(g,n,S,t)});for(const q of TIERE)if(da(q.x,q.y,80))malTier(g,q,t,true);
   const nn=nacht(S.uhr),ab=abend(S.uhr);
   if(ab>0){g.globalAlpha=ab*.22;g.fillStyle="#ff6a4d";g.fillRect(x0,y0,x1-x0,y1-y0);g.globalAlpha=1}
-  dunkel(g,w,h,K,nn*.62,"#0b1440",[{x:B.x,y:B.y,r:190},{x:B.x,y:B.y,r:560,a:B.a,w:.42,s:.85},...INSELN.filter(i=>da(i.x,i.y,700)).map(i=>({x:i.x,y:i.y,r:i.r*2.3,s:.85})),...S.retter.map(R=>({x:R.x,y:R.y,r:150})),...(S.P?[{x:S.P.x,y:S.P.y,r:360,s:.8}]:[]),...S.haie.filter(h=>["ansage","schnapp","sog","wehrlos"].includes(h.z)).map(h=>({x:h.x,y:h.y,r:h.r*3.4,s:.8}))]);
+  dunkel(g,w,h,K,nn*.62,"#0b1440",[{x:B.x,y:B.y,r:190},{x:B.x,y:B.y,r:560,a:B.a,w:.42,s:.85},...INSELN.filter(i=>da(i.x,i.y,700)).map(i=>({x:i.x,y:i.y,r:i.r*2.3,s:.85})),...S.retter.concat(S.mit||[]).map(R=>({x:R.x,y:R.y,r:150})),...(S.P?[{x:S.P.x,y:S.P.y,r:360,s:.8}]:[]),...S.haie.filter(h=>["ansage","schnapp","sog","wehrlos"].includes(h.z)).map(h=>({x:h.x,y:h.y,r:h.r*3.4,s:.8}))]);
   malWorte(g,dt,K.z);g.restore();
 }
 
@@ -1233,7 +1298,7 @@ function inselIch(g,k,n,S,t,klein){
     g.save();g.globalAlpha=.28;tW(g,i.strand?"#e9bf74":"#4f9e42",r*.2,-r*.62,r*.8,-r*.34,r*.9,6,r*.1,8,r*.5,-r*.2);g.restore();g.translate(0,-r*.34);ORTE[i.id](g,i,t)}
   g.restore();if(klein)return;
   // Name und Vorräte in lesbarer Größe
-  if(d<2700&&S.art!=="hai"){const y=p.y-(i.r*1.55+(st?70:20))*p.k-12,s=klemm(26*p.k,14,24);schrift(g,i.name,p.x,y,s);const V=S.vorrat[n],L=[];if(i.gibt&&V.zeit<=0)L.push(i.gibt[0]);if(S.modus==="k1"&&i.teil&&!S.teile.includes(i.id))L.push("teil");if(i.werft)L.push("planke");if(i.sprit)L.push("kanister");
+  if(d<2700&&S.art!=="hai"){const y=p.y-(i.r*1.55+(st?70:20))*p.k-12,s=klemm(26*p.k,14,24);schrift(g,i.name,p.x,y,s);if(S.mit)return;const V=S.vorrat[n],L=[];if(i.gibt&&V.zeit<=0)L.push(i.gibt[0]);if(S.modus==="k1"&&i.teil&&!S.teile.includes(i.id))L.push("teil");if(i.werft)L.push("planke");if(i.sprit)L.push("kanister");
     if(d<2000){const v=klemm(p.k*1.1,.5,.95);L.forEach((q,j)=>bei(g,p.x+(j-(L.length-1)/2)*58*v,y-s*.6-28*v,v,0,()=>{tE(g,q==="teil"?"#ffd23f":"#fff6df",0,0,25,25,0,3);g.scale(.8,.8);q==="teil"?malTeil(g,i.id,t):HAPPSBANDE.sache(g,q,t)}))}}
 }
 function riffIch(g,r,n,t){const R=r.r;g.globalAlpha=.7;ell(g,"#fff",0,5,R*(1.14+Math.sin(t*1.5+n)*.03),11);g.globalAlpha=1;
@@ -1242,7 +1307,7 @@ function riffIch(g,r,n,t){const R=r.r;g.globalAlpha=.7;ell(g,"#fff",0,5,R*(1.14+
 
 /* Alles, was auf dem Meer zu sehen ist. klein = Rückspiegel, dann nur das Wichtige */
 function meerIch(g,k,S,w,h,t,dt,klein){
-  const B=S.B,hai=S.art==="hai",unten=hai&&S.P.unten,nn=nacht(S.uhr),ab=abend(S.uhr),L=[];
+  const B=S.B,hai=S.art==="hai",ruelps=hai||S.mit,unten=hai&&S.P.unten,nn=nacht(S.uhr),ab=abend(S.uhr),L=[];
   if(unten){const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,"#8fe3e0");v.addColorStop(k.hy/h*.92,"#2fa5b8");v.addColorStop(k.hy/h,"#1d86a3");v.addColorStop(1,"#0d3f63");g.fillStyle=v;g.fillRect(0,0,w,h);wasserIch0(g,k,w,h,t)}
   else{himmelIch(g,k,w,h,t,nn,ab,klein);wasserIch(g,k,w,h,t,nn,klein)}
   const steh=(x,y,r,z,mal,vor=0)=>{const p=proj(k,x,y,z);if(p.f<46||p.f>4200||Math.abs(p.s)>p.f*k.rand+r)return;L.push({f:p.f-vor,mal:()=>{g.save();g.translate(p.x,p.y);const gr=r<=60?Math.min(p.k,k.F*.15/r):p.k;g.scale(gr,gr);mal(p);g.restore()}})};
@@ -1253,7 +1318,7 @@ function meerIch(g,k,S,w,h,t,dt,klein){
     if(!unten)for(const q of TIERE){if(q.art==="moewe")steh(q.x,q.y,60,170,()=>{const f=Math.sin(t*6+q.n*2)*9;for(const s of [-1,1]){strich(g,RAND,10,0,0,s*18,-10-f,s*42,-2+f*.6);strich(g,"#fff",6,0,0,s*18,-10-f,s*42,-2+f*.6)}tE(g,"#fff",0,2,8,7);tP(g,"#ffb020",-3,4,3,4,0,11)});
       else if(q.art==="delfin"){const u=(t*.55+q.n*.37)%1;if(u<.42)steh(q.x,q.y,60,0,()=>malTier(g,{...q,x:0,y:0},t,false))}else flach(g,k,q.x,q.y,()=>malTier(g,{...q,x:0,y:0},t,false))}
     for(const q of SPUR){const p=proj(k,q.x,q.y);if(p.f>60&&p.f<1500){g.globalAlpha=klemm(.55-q.t*.45,0,1);ell(g,"#fff",p.x,p.y,(q.b*(.5+q.t))*p.k,Math.max(1,q.b*.22*p.k));g.globalAlpha=1}}}
-  for(const q of S.wellen)if(wasserPfad(g,k,kreisPunkte(q.x,q.y,Math.max(1,q.r),32),0,36,false)){g.globalAlpha=klemm(1-q.r/(hai?460:900),0,.8);g.strokeStyle=hai?"#c9e88a":"#fff";g.lineWidth=klemm(w/90,3,12);g.stroke();g.globalAlpha=1}
+  for(const q of S.wellen)if(wasserPfad(g,k,kreisPunkte(q.x,q.y,Math.max(1,q.r),32),0,36,false)){g.globalAlpha=klemm(1-q.r/(ruelps?460:900),0,.8);g.strokeStyle=ruelps?"#c9e88a":"#fff";g.lineWidth=klemm(w/90,3,12);g.stroke();g.globalAlpha=1}
   const boden=()=>{for(const h2 of S.haie){if(h2.spieler)continue;const d=Math.hypot(h2.x-k.x,h2.y-k.y);
       if(d<1500&&h2.z!=="schnapp"&&h2.z!=="wehrlos")flach(g,k,h2.x,h2.y,()=>{g.globalAlpha=h2.z==="schlaf"?klemm(1-h2.tief,0,1)*.4:klemm(.66-h2.tief*.42,.12,.55);g.rotate(h2.a);HAPPSBANDE.haiOben(g,h2.id,h2.r,{t:t+h2.r,maul:0,schatten:1,schnell:1})});
       // Zielspur: hierhin springt der Hai gleich
@@ -1269,7 +1334,10 @@ function meerIch(g,k,S,w,h,t,dt,klein){
     if(Math.hypot(l.x-k.x,l.y-k.y)<2300)steh(l.x,l.y,34,0,()=>{if(unten){g.scale(1.4,.5);HAPPSBANDE.ring(g,l.art,t);return}g.scale(1.45,1.45);g.globalAlpha=.6;ell(g,"#fff",0,9,22+Math.sin(t*4+l.phase)*3,6);g.globalAlpha=1;g.translate(0,-4+Math.sin(t*3+l.phase)*2);HAPPSBANDE.gast(g,l.art,t+l.phase,l.z==="heim")})}
   const gefahr=[];
   for(const h2 of S.haie){if(h2.spieler||h2.z==="ab"||h2.z==="streif")continue;const p=proj(k,h2.x,h2.y);const f=()=>steh(h2.x,h2.y,h2.r*3,0,()=>haiSteht(g,k,h2,S,t));f();if(nn>.1&&!verdeckt(k,h2.x,h2.y))gefahr.push(h2)}
-  if(hai&&!(S.bootWeg>0))steh(B.x,B.y,120,0,()=>{if(B.schutz>0&&B.schutz<2.4&&Math.sin(t*30)>.2)g.globalAlpha=.45;const links=(Math.cos(B.a)*-k.s+Math.sin(B.a)*k.c)<0;if(links)g.scale(-1,1);if(unten){g.globalAlpha=.8;tW(g,"#d9481f",-60,-2,0,16,60,-2,50,-10,-50,-10);return}g.scale(.78,.78);g.translate(0,-10);HAPPSBANDE.bootSeite(g,B.figur,{t})});
+  const bootSteht=(B,von)=>{if(B.schutz>0&&B.schutz<2.4&&Math.sin(t*30)>.2||von&&!B.da)g.globalAlpha=.45;const links=(Math.cos(B.a)*-k.s+Math.sin(B.a)*k.c)<0;if(links)g.scale(-1,1);if(unten){g.globalAlpha=.8;tW(g,"#d9481f",-60,-2,0,16,60,-2,50,-10,-50,-10);return}g.scale(.78,.78);g.translate(0,-10);HAPPSBANDE.bootSeite(g,B.figur,{t})};
+  if(hai&&!(S.bootWeg>0))steh(B.x,B.y,120,0,()=>bootSteht(B));
+  for(const b of S.mit||[])if(!b.weg)steh(b.x,b.y,120,0,()=>{g.save();bootSteht(b,true);g.restore();if(!unten&&!klein)schrift(g,b.name,0,-118,klemm(17/g.getTransform().a*DP,24,150),b.farbe)});
+  if(S.haiName&&!S.P.unten&&!klein)steh(S.P.x,S.P.y,120,0,()=>schrift(g,S.haiName,0,-S.P.r*1.7-20,klemm(17/g.getTransform().a*DP,24,150),"#ff8fa3"),1);
   if(!hai&&S.an&&klein)S.an.forEach((a,i)=>steh(B.x-Math.cos(B.a)*(100+i*46),B.y-Math.sin(B.a)*(100+i*46),30,0,()=>{g.scale(1.3,1.3);g.translate(((i%2)*2-1)*24,0);HAPPSBANDE.gast(g,a,t+i)}));
   for(const R of S.retter)steh(R.x,R.y,70,0,()=>{if(unten){g.globalAlpha=.8;tW(g,"#e2403a",-44,-2,0,12,44,-2,36,-9,-36,-9);g.globalAlpha=1}else retterSteht(g,k,R,t)});
   for(const s of S.schuesse)steh(s.x,s.y,40,unten?0:42,()=>{const q=(Math.cos(s.a)*-k.s+Math.sin(s.a)*k.c)*k.m<0;g.scale(q?-2:2,2);if(s.art==="netz")g.rotate(t*9);HAPPSBANDE.sache(g,s.art,t)});
@@ -1436,7 +1504,7 @@ function wegIch(g,k,S,w,h,hinten){
     else{const e=(rel<0?-1:1)*k.m,y=k.hy-58,x=M.klein?e<0?282:w-150:e<0?34:w-(M.hoch?34:BR<1000?160:215);bei(g,x+Math.sin(t*5)*4*e,y,1.15,0,()=>{g.scale(e,1);tP(g,f,20,0,-10,-17,-3,0,-10,17)});if(text)schrift(g,text,klemm(x,44,w-44),y+32,16,"#fff",RAND,4)}};
   if(Z&&!S.B?.dock){let p=Z;const d=abst(o,Z);if(art==="tauch")p=weg(o,Z);if(d>(Z.r||60)+(art==="tauch"?110:230))zielMarke(p,art==="tauch"?"":Math.round(d/10)+" m",art==="meer"&&S.B.sprit<28)}
   if(art==="tauch"){const G=S.G;if(["jagd","ansage","schnapp"].includes(G.z))marke(G,"#ff3b5c",()=>{g.scale(.17,.17);g.translate(0,20);haiVorn(g,"glimm",{t,maul:.6,muede:.1})},G.z!=="jagd");return}
-  if(art==="hai"){if(!(S.bootWeg>0)&&S.P.bootHappse<3)marke(S.B,"#ff7a33",()=>{g.scale(.42,.42);HAPPSBANDE.bootOben(g,S.B.figur,{t})});return}
+  if(art==="hai"){for(const b of jagdBoote(S))if(S.P.bootHappse<S.ziel.boot)marke(b,b.farbe||"#ff7a33",()=>{g.scale(.42,.42);HAPPSBANDE.bootOben(g,b.figur,{t})});return}
   if(art!=="meer")return;
   for(const q of S.haie){const jagt=JAGT.includes(q.z),d=abst(q,S.B);if(jagt&&d<1500||S.F.spuer>1&&d<1700&&q.z!=="schlaf")marke(q,jagt?"#ff3b5c":"#8fd0ff",()=>{g.scale(.5,.5);g.translate(0,16);HAPPSBANDE.flosseOben(g,q.id,52,t)},q.z==="ansage"||q.z==="schnapp")}
 }
@@ -1444,7 +1512,7 @@ function worteIch(g,k,dt,w,h,unten){
   const o=wer();WORTE.forEach((q,i)=>{q.t+=dt;const p=proj(k,q.x,q.y,k.H<=0?k.H+40:110),nah=Math.hypot(q.x-o.x,q.y-o.y)<190||p.f<80||Math.abs(p.s)>p.f*k.rand,x=nah?w/2:klemm(p.x,90,w-90),y=(nah?mix(k.hy,unten,.34)-(i%3)*40:klemm(p.y-40*p.k,k.hy-120,unten-60))-(ruhig.matches?0:q.t*30),s=ruhig.matches?1:Math.min(1,q.t*7)*(1+.25*Math.max(0,1-q.t*5));g.globalAlpha=klemm(3.2-q.t*2.4,0,1);const gr=Math.min(q.p,w/Math.max(6,q.text.length)*1.5);bei(g,x,y,Math.max(.01,s),-.05,()=>schrift(g,q.text,0,0,gr,q.c,RAND,8))});g.globalAlpha=1;WORTE=WORTE.filter(q=>q.t<1.35)}
 function alternIch(S,dt){ // Tropfen, Blasen und Kielwasser: dieselben wie in der klassischen Sicht
   if(dt>0){if(S.art==="tauch"){const U=S.U;if(U.turboAn)TEILCHEN.push({x:U.x+Math.cos(U.a)*(150+Math.random()*90)-Math.sin(U.a)*(Math.random()*160-80),y:U.y+Math.sin(U.a)*(150+Math.random()*90)+Math.cos(U.a)*(Math.random()*160-80),vx:0,vy:0,t:0,m:.6,c:"#d6fbff",r:5})}
-    else if(SPUR.length<300){const spur=(o,b)=>SPUR.push({x:o.x-Math.cos(o.a)*b*1.4,y:o.y-Math.sin(o.a)*b*1.4,t:0,b,a:o.a}),B=S.B;if(B.v>60&&!B.dock&&!(S.bootWeg>0))spur(B,B.turboAn?30:22);for(const h of S.haie)if(!h.spieler&&h.tief<.5&&h.v>90)spur(h,h.r*.5);for(const R of S.retter)if(R.v>50)spur(R,14)}}
+    else if(SPUR.length<300){const spur=(o,b)=>SPUR.push({x:o.x-Math.cos(o.a)*b*1.4,y:o.y-Math.sin(o.a)*b*1.4,t:0,b,a:o.a}),B=S.B;if(B.v>60&&!B.dock&&!(S.bootWeg>0))spur(B,B.turboAn?30:22);for(const h of S.haie)if(!h.spieler&&h.tief<.5&&h.v>90)spur(h,h.r*.5);for(const R of S.retter)if(R.v>50)spur(R,14);for(const b of S.mit||[])if(!b.weg&&b.v>60)spur(b,b.turboAn?30:22)}}
   for(const q of TEILCHEN){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95}TEILCHEN=TEILCHEN.filter(q=>q.t<q.m);for(const q of SPUR)q.t+=dt;SPUR=SPUR.filter(q=>q.t<1.2)}
 
 /* ---------- Alles zusammen ---------- */
@@ -1472,8 +1540,8 @@ function karteIch(){
     for(const k of S.kitzel)if(k.n<1&&blink)rand2(k,"#ff5d8f");if(!S.hat&&S.schwamm>=.9)rand2(MUSCHEL,"#ffd23f");if(S.G.z!=="weg"&&(S.hat||S.G.z!=="schnarch"))rand2(S.G,"#ff3b5c")}
   else{q.strokeStyle="#0d6379";q.lineWidth=60;q.strokeRect(0,0,WELT.b,WELT.h);for(const i of INSELN){ell(q,"#7fe6d6",i.x,i.y,i.r*1.7);ell(q,i.id==="station"?"#ff8d6a":i.strand?"#ffe2a0":"#8ccf6a",i.x,i.y,i.r*1.15)}for(const r of RIFFE)ell(q,"#4c5c78",r.x,r.y,r.r);q.restore();
     const spitze=(p,f,r)=>rand2(p,f,(x,y,w,drau)=>bei(q,x,y,drau?.8:1,p.a-ICH.w-Math.PI/2,()=>{q.beginPath();q.moveTo(r*1.5,0);q.lineTo(-r,-r);q.lineTo(-r*.4,0);q.lineTo(-r,r);q.closePath();q.lineJoin="round";q.strokeStyle=RAND;q.lineWidth=7;q.stroke();q.fillStyle=f;q.fill()}));
-    if(S.modus==="k1")for(const i of INSELN)if(i.teil&&!S.teile.includes(i.id)&&blink)rand2(i,"#ffd23f");if(Z&&blink)rand2(Z,"#ffd23f");if(S.art==="hai")for(const R of S.retter)rand2(R,R.k?"#8fa3b5":"#fff");
-    for(const h of S.haie)if(!h.spieler&&(S.F.spuer>1||S.modus==="k3"||S.modus==="k4"||JAGT.includes(h.z)))spitze(h,h.z==="wehrlos"?"#ffd23f":"#ff3b5c",13);if(S.art==="hai"&&!(S.bootWeg>0))spitze(S.B,"#ff7a33",13)}
+    if(S.modus==="k1")for(const i of INSELN)if(i.teil&&!S.teile.includes(i.id)&&blink)rand2(i,"#ffd23f");if(Z&&blink)rand2(Z,"#ffd23f");for(const R of S.retter)rand2(R,R.k?"#8fa3b5":"#fff");
+    for(const h of S.haie)if(!h.spieler&&(S.F.spuer>1||S.modus==="k3"||S.modus==="k4"||JAGT.includes(h.z)))spitze(h,h.z==="wehrlos"?"#ffd23f":"#ff3b5c",13);for(const b of S.mit||S.art==="hai"?jagdBoote(S):[])spitze(b,b.farbe||"#ff7a33",13)}
   q.fillStyle="#ffffff2e";q.beginPath();q.moveTo(0,0);q.lineTo(-120,-190);q.lineTo(120,-190);q.fill();q.beginPath();q.moveTo(0,-19);q.lineTo(-13,13);q.lineTo(0,6);q.lineTo(13,13);q.closePath();q.lineJoin="round";q.strokeStyle=RAND;q.lineWidth=7;q.stroke();q.fillStyle="#fff";q.fill();q.restore()}
 /* ============ TON ============ Alles selbst komponiert: ein Shanty im 6/8-Takt, d-dorisch. Gefahr legt Schichten dazu. */
 let ton=null,laut=null,musikBus=null,rausch=null;
@@ -1553,8 +1621,8 @@ addEventListener("keydown",ev=>{
   if(/^Digit[1-5]$/.test(ev.code)){direkt=SACHENLISTE[+ev.code[5]-1];ev.preventDefault()}
 });
 addEventListener("keyup",ev=>{const k=TASTEN[ev.code];if(k){haelt.delete(k);if(lage==="spiel")ev.preventDefault()}});
-addEventListener("blur",()=>{loslassen();if(lage==="spiel")pause()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();if(lage==="spiel")pause();if(ton)ton.suspend().catch(()=>{})}else if(ton)ton.resume().catch(()=>{})});
+addEventListener("blur",()=>{loslassen();if(lage==="spiel"&&!runde)pause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();if(lage==="spiel"&&!runde)pause();if(ton)ton.suspend().catch(()=>{})}else if(ton)ton.resume().catch(()=>{})});
 addEventListener("pointerdown",ev=>{tonAn();if(ev.pointerType==="touch"&&!finger){finger=true;zeigeFinger()}});
 addEventListener("contextmenu",ev=>ev.preventDefault());
 function knopf(el,k){const an=ev=>{ev.preventDefault();try{el.setPointerCapture(ev.pointerId)}catch(e){}el.classList.add("on");drueck(k)},aus=()=>{el.classList.remove("on");haelt.delete(k)};el.addEventListener("pointerdown",an);for(const t of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(t,aus)}
@@ -1576,6 +1644,7 @@ $("eknopf").addEventListener("pointerdown",ev=>{ev.preventDefault();kurz.add("e"
 $("eknopf").addEventListener("click",ev=>{if(ev.detail===0)kurz.add("e");$("eknopf").blur()});
 const leisten=[0,1,2].map(i=>{const el=$("l"+i);return{el,i:el.children[0],s:el.children[1]}});
 function leiste(n,name,wert,farbe,knapp){const l=leisten[n];l.el.hidden=!name;if(!name)return;setzText(l.s,name);l.i.style.setProperty("--w",klemm(wert,0,1).toFixed(3));l.i.style.setProperty("--f",farbe);l.el.classList.toggle("knapp",!!knapp)}
+const jagdBoote=S=>S.mit?S.mit.filter(b=>!b.weg&&b.da):S.bootWeg>0?[]:[S.B]; // wen der Hai beißen kann
 const HAINAME=id=>HAIE.find(h=>h.id===id).name;
 function ziel(){ // Überschrift, Satz und Richtung
   const B=S.B,nah=(L,o)=>L.slice().sort((a,b)=>abst(a,o)-abst(b,o))[0];
@@ -1583,8 +1652,10 @@ function ziel(){ // Überschrift, Satz und Richtung
     if(S.hat)return["Zurück nach oben",S.schwammZu?"Der Schwamm ist zu. Hoch zur Pustekanne!":"Durch das Loch im Meeresboden! "+(finger?"Lampe aus":"Licht aus (F)")+", und Glimmzahn verliert dich.",{x:1300,y:S.U.y>1500?1420:90}];
     if(n<3)return["Schwamm kitzeln "+n+" von 3","Leuchte die drei rosa Kitzelpunkte in den Höhlen an."+(frei?" Und sammle Perlen.":""),nah(S.kitzel.filter(k=>k.n<1),S.U)];
     return["Runter in den Schnarchgrund","Dort leuchtet die Schlummermuschel.",MUSCHEL]}
-  if(S.art==="hai"){const P=S.P,strand=nah(INSELN.filter((i,n)=>i.strand&&S.leute.some(l=>l.n===n&&["plansch","heim","raus"].includes(l.z))),P),a=Math.min(P.gefressen,HAIZIEL.leute),b=Math.min(P.bootHappse,HAIZIEL.boot);
+  if(S.art==="hai"){const P=S.P,strand=nah(INSELN.filter((i,n)=>i.strand&&S.leute.some(l=>l.n===n&&["plansch","heim","raus"].includes(l.z))),P),a=Math.min(P.gefressen,S.ziel.leute),b=Math.min(P.bootHappse,S.ziel.boot);
+    if(S.mit)return["Happse: "+a+" von "+S.ziel.leute+" Leuten","Bisse in Boote: "+b+" von "+S.ziel.boot+". Bauch: "+P.bauch.length+". Noch "+rundenRest(),a<S.ziel.leute&&strand?strand:nah(jagdBoote(S),P)||null];
     return["Happse: "+a+" von 12 Leuten","Bisse ins Boot: "+b+" von 3. Bauch: "+P.bauch.length,a<12&&strand?strand:S.bootWeg>0?INSELN[0]:B]}
+  if(S.mit){const P=S.P,a=S.ziel.leute-P.gefressen,b=S.ziel.boot-P.bootHappse;return["Haltet den Hai auf! "+rundenRest(),"Bis er satt ist: "+[a>0?a+(a===1?" Badegast":" Badegäste"):"",b>0?b+(b===1?" Bootsbiss":" Bootsbisse"):""].filter(Boolean).join(" und ")+".",P.unten?null:P]}
   if(!B.dock&&B.sprit<28){const i=nah(INSELN.filter((q,n)=>q.sprit||S.vorrat[n].kan>40),B);return["Sprit holen!","Kanister gibt es auf jeder Insel. Die nächste: "+i.name+".",i]}
   if(S.modus==="k1"){if(S.teile.length>=3)return["Alle Teile da!","Zurück zur Station Pustekanne.",INSELN[0]];const i=nah(INSELN.filter(q=>q.teil&&!S.teile.includes(q.id)),B);return["Teile finden: "+S.teile.length+" von 3","Als Nächstes: "+i.teil+" ("+i.name+").",i]}
   const w=S.haie.find(h=>h.z==="wehrlos");
@@ -1600,14 +1671,15 @@ function anzeige(){
   const [a,b,p]=ziel();Z=p;setzText($("ziel").children[0],a);setzText($("ziel").children[1],b);
   if(S.art==="tauch"){leiste(0,"Luft",S.luft/100,"#3fa9f5",S.luft<30);leiste(1,"Turbo",S.U.turbo,"#ff7a33");leiste(2,"")}
   else if(S.art==="hai"){const P=S.P;leiste(0,"Satt",P.hunger/100,"#5fbf4a",P.hunger<25);leiste(1,"Schlafpfeile",P.schlafPunkte/100,"#8d5bd0",P.schlafPunkte>65);leiste(2,"Puste zum Tauchen",P.puste,"#3fa9f5",P.unten&&P.puste<.25)}
+  else if(S.mit){const B=S.B;leiste(0,S.bootWeg>0?"Wird geflickt":"Boot",S.bootWeg>0?1-S.bootWeg/10:B.hp/100,"#5fbf4a",B.hp<35);leiste(1,"Turbo",B.turbo,"#ff7a33");leiste(2,"Hai müde",S.P.schlafPunkte/100,"#8d5bd0")}
   else{const B=S.B;leiste(0,B.sprit>0?"Sprit":"Sprit leer: paddeln!",B.sprit/100,"#e8a200",B.sprit<28);leiste(1,"Boot"+(B.schild?" mit Schutzplanke":""),B.hp/100,"#5fbf4a",B.hp<35);leiste(2,"Turbo",B.turbo,"#ff7a33")}
-  $("sachen").hidden=S.art!=="meer";
+  $("sachen").hidden=S.art!=="meer"||!!S.mit;
   if(S.art==="meer")SACHENLISTE.forEach((k,i)=>{const el=$("sachen").children[i];el.classList.toggle("an",S.wahl===k);el.classList.toggle("leer",!S.tasche[k]);setzText(el.children[1],""+S.tasche[k])});
   const A=angebot(S);$("eknopf").hidden=!A;if(A)setzText($("eknopf").children[1],A.text);
-  $("tW").hidden=S.art!=="meer";setzText($("tA"),S.art==="hai"?"Happs":"Turbo");
+  $("tW").hidden=S.art!=="meer"||!!S.mit;setzText($("tA"),S.art==="hai"?"Happs":"Turbo");
   const was=S.art==="meer"?S.wahl:S.art==="hai"?"ruelps":S.U.licht?"an":"aus";
   if(was!==fKnopf){fKnopf=was;const q=stelle($("tF").firstElementChild,120,120);q.translate(60,60);if(S.art==="meer"){q.scale(2.1,2.1);HAPPSBANDE.sache(q,was,1)}else if(S.art==="hai"){tE(q,"#8fd14a",-6,8,34,28,0,4);tE(q,"#8fd14a",30,-26,14,12,0,4);tE(q,"#8fd14a",46,-46,6,5,0,3)}else{tE(q,was==="an"?"#ffe066":"#6a7a80",0,-8,26,26,0,4);tR(q,"#cfd8dc",-13,20,26,20,4,4);if(was==="an")for(let i=0;i<5;i++){const w=-2.7+i*.56;strich(q,"#ffe066",6,Math.cos(w)*38,-8+Math.sin(w)*38,Math.cos(w)*50,-8+Math.sin(w)*50)}}}
-  setzText($("tF").children[1],S.art==="meer"?""+S.tasche[S.wahl]:S.art==="hai"?(S.P.bauch.length>=3?"Rülps!":S.P.bauch.length+"/3"):"Licht");
+  setzText($("tF").children[1],S.mit&&S.art==="meer"?(S.feuer>0?"lädt …":"Pfeil"):S.art==="meer"?""+S.tasche[S.wahl]:S.art==="hai"?(S.P.bauch.length>=3?"Rülps!":S.P.bauch.length+"/3"):"Licht");
   karte();
 }
 function karte(){
@@ -1617,10 +1689,10 @@ function karte(){
     if(!S.schwamm||S.schwammZu)ell(q,"#ff9ac4",1300,1640,170,130);for(const k of S.kitzel)if(k.n<1&&blink)ell(q,"#ff5d8f",k.x,k.y,95);if(!S.hat&&S.schwamm)ell(q,"#ffd23f",MUSCHEL.x,MUSCHEL.y,blink?120:80);for(const b of BLASEN)ell(q,"#d6fbff",b.x,b.y-50,45);if(S.G.z!=="weg"&&S.hat)ell(q,"#ff3b5c",S.G.x,S.G.y,90);ell(q,RAND,S.U.x,S.U.y,130);ell(q,"#fff",S.U.x,S.U.y,90)}
   else{const s=352/WELT.b;q.scale(s,s);for(const i of INSELN){ell(q,"#7fe6d6",i.x,i.y,i.r*2.1);ell(q,i.id==="station"?"#ff8d6a":i.strand?"#ffe2a0":"#8ccf6a",i.x,i.y,i.r*1.45)}for(const r of RIFFE)ell(q,"#4c5c78",r.x,r.y,85);
     if(S.modus==="k1")for(const i of INSELN)if(i.teil&&!S.teile.includes(i.id)&&blink)ell(q,"#ffd23f",i.x,i.y,210);
-    if(S.art==="hai")for(const R of S.retter)ell(q,R.k?"#8fa3b5":"#fff",R.x,R.y,80);
+    for(const R of S.retter)ell(q,R.k?"#8fa3b5":"#fff",R.x,R.y,80);
     const spitze=(o,f,r)=>bei(q,o.x,o.y,1,o.a,()=>{q.beginPath();q.moveTo(r*1.5,0);q.lineTo(-r,-r);q.lineTo(-r*.4,0);q.lineTo(-r,r);q.closePath();q.lineJoin="round";q.strokeStyle=RAND;q.lineWidth=80;q.stroke();q.fillStyle=f;q.fill()});
     for(const h of S.haie)if(h.spieler||S.F.spuer>1||S.modus==="k3"||S.modus==="k4"||["jagd","ansage","schnapp","sog"].includes(h.z))spitze(h,h.spieler?"#ffd23f":h.z==="wehrlos"?"#ffd23f":"#ff3b5c",h.spieler?170:130);
-    if(!(S.bootWeg>0))spitze(S.B,S.art==="hai"?"#ff7a33":"#fff",150)}
+    for(const b of S.mit||[])if(!b.weg)spitze(b,b.farbe,130);if(!(S.bootWeg>0))spitze(S.B,S.art==="hai"?"#ff7a33":"#fff",150)}
   q.restore();
 }
 /* Pfeile am Boot und Flossen am Bildrand */
@@ -1628,7 +1700,7 @@ function wegweiser(){
   const o=S.art==="tauch"?S.U:S.art==="hai"?S.P:S.B,aufs=p=>({x:(p.x-K.x)*K.z+BR/2,y:(p.y-K.y)*K.z+HO/2}),m=aufs(o);
   if(Z&&!S.B?.dock){let p=Z;const d=abst(o,Z);if(S.art==="tauch")p=weg(o,Z);
     if(d>(Z.r||60)+230){const w=zu(o,p),R=Math.max(78,(o.r||0)*K.z*1.7+20),not=S.art==="meer"&&S.B.sprit<28;bei(g,m.x+Math.cos(w)*R,m.y+Math.sin(w)*R,1+Math.sin(uhr*5)*.07,w,()=>{tP(g,not?"#ff3b5c":"#ffd23f",18,0,-10,-14,-4,0,-10,14)});if(S.art!=="tauch")schrift(g,Math.round(d/10)+" m",m.x+Math.cos(w)*(R+34),m.y+Math.sin(w)*(R+30),16,"#fff",RAND,4)}}
-  if(S.art==="hai"){for(const l of [{x:S.B.x,y:S.B.y,b:1}])if(!(S.bootWeg>0)&&S.P.bootHappse<3){const p=aufs(l);if(p.x<0||p.y<0||p.x>BR||p.y>HO)rand(p,()=>{g.scale(.42,.42);HAPPSBANDE.bootOben(g,S.B.figur,{t:uhr})},"#ff7a33")}return}
+  if(S.art==="hai"){for(const l of jagdBoote(S))if(S.P.bootHappse<S.ziel.boot){const p=aufs(l);if(p.x<0||p.y<0||p.x>BR||p.y>HO)rand(p,()=>{g.scale(.42,.42);HAPPSBANDE.bootOben(g,l.figur,{t:uhr})},l.farbe||"#ff7a33")}return}
   if(S.art!=="meer")return;
   for(const h of S.haie){const p=aufs(h),d=abst(h,S.B),jagt=["jagd","ansage","schnapp","sog"].includes(h.z);if(p.x>-20&&p.y>-20&&p.x<BR+20&&p.y<HO+20)continue;if(jagt&&d<1500||S.F.spuer>1&&d<1700&&h.z!=="schlaf")rand(p,()=>{g.scale(.5,.5);g.translate(0,16);HAPPSBANDE.flosseOben(g,h.id,52,uhr)},jagt?"#ff3b5c":"#8fd0ff")}
 }
@@ -1693,7 +1765,25 @@ const GESCHICHTE=[
   ["Drei schnarchen. Aber was da grummelt, ist kein Gewitter: Donnerbauch ist wach, die Allergrößte und die Allermüdeste. Einmal tuten reicht bei ihr nicht.",
    "Dreimal wehrlos machen, dreimal tuten. Auf denselben Trick fällt sie nicht zweimal hintereinander herein. Steine wirken immer."]];
 function kapitel(n){lauf={m:"kampagne",n};S=null;tafel({bild:"k"+(n+1),titel:KAPITEL[n].name,text:GESCHICHTE[n][0],hilfe:GESCHICHTE[n][1],knoepfe:[[n===1?"Abtauchen!":"Leinen los!",()=>starte({m:"kampagne",n})],["Zum Menü",zumMenue]]})}
+/* Runde mit Freunden: Hai gegen Boote. Dabei wird nichts vom Einzelspiel gespeichert, und anhalten kann die Runde niemand. */
+let runde=null;
+const rundenRest=()=>{const s=Math.max(0,Math.ceil(((window.Runde?.raum?.sp?.bis||0)-window.Runde.serverzeit())/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function rundeStart(l){
+  const R=window.Runde,{hai,boote}=R.raum.sp,slot=boote.indexOf(R.raum.ich),neu=neueRunde({hai:HAIE.filter(h=>h.spiel)[l.wahl.hai]?.id,figur:Stand.figur,seed:l.seed,boote:boote.length,slot});
+  window.Rangliste?.weg();if(slot>=0)neu.haiName=R.raum.plaetze.find(p=>p.nr===hai)?.name||"";if(l.schon>1500)wecke(neu,l.letzte||[],l.schon/1000);
+  Meer=null;lauf={m:"runde"};runde={gemeldet:false,bild:performance.now()};beginne(neu);
+  sagAn(slot<0?(finger?"Du bist der Hai! Links schwimmen, rechts happsen. Der gelbe Knopf taucht ab.":"Du bist der Hai! Leertaste: happsen. E: abtauchen. F: Bäuerchen."):(finger?neu.haiName+" ist der Hai! Links lenken, rechts Turbo und Schlafpfeile.":neu.haiName+" ist der Hai! Leertaste: Turbo. F: Schlafpfeil."));
+}
+function rundenBild(){ // was die anderen gerade tun
+  const R=window.Runde,sp=R?.raum?.sp;runde.bild=performance.now();if(!sp?.boote||!R.laeuft)return false;
+  const L=R.leute(),h=L.find(q=>q.nr===sp.hai);
+  nimmBoote(S,L.filter(q=>!q.aus).map(q=>({slot:sp.boote.indexOf(q.nr),name:q.name,farbe:q.farbe,da:q.da,d:q.d})));
+  if(S.slot>=0&&h?.d.length>=JAGD.retter)nimmHai(S,h.d);
+  return R.zeit()>=0;
+}
+const insMenue=()=>{if(!runde)return;runde=null;zumMenue()};
 function pause(){
+  if(runde)return window.Runde?.menue();
   if(lage!=="spiel"||S.ende)return;const weiter=()=>{akku=0;zeige("spiel")},hai=S.art==="hai",frei=lauf.m!=="kampagne";
   tafel({bild:"pause",titel:"Pause",text:finger?"Links lenken, rechts die Knöpfe. Der gelbe Knopf in der Mitte erscheint, wenn es etwas zu tun gibt.":hai?"Pfeile oder WASD: schwimmen\nLeertaste: happsen\nE: ab- und auftauchen\nF: Bäuerchen (ab drei Leuten im Bauch)":S.art==="tauch"?"Pfeile oder WASD: tauchen\nLeertaste: Turbo\nF: Lampe an und aus\nE: Muschel nehmen, auftauchen":"Pfeile oder WASD: fahren\nLeertaste: Turbo\nF: werfen, Q oder 1 bis 5: Ausrüstung wechseln\nE: anlegen, ablegen, Muschel tuten",
     hilfe:finger?(sicht==="ich"&&S.art!=="tauch"?(hai?"„Hinten“ gedrückt halten: nach hinten sehen.":"Den Spiegel gedrückt halten: nach hinten sehen."):""):"P: Pause, M: Ton, V: Sicht wechseln"+(sicht==="ich"&&S.art!=="tauch"?", C: nach hinten sehen":""),zu:weiter,knoepfe:[["Weiter",weiter],frei?["Seite wechseln",()=>{merke();starte({m:hai?"frei":"hai"})}]:["Von vorn",()=>starte(lauf)],["Zum Menü",()=>{merke();zumMenue()}]]});
@@ -1786,10 +1876,11 @@ function bild(jetzt){
     if(!Demo||Demo.ende||Demo.t>400)Demo=neuesMeer({modus:"frei",figur:Stand.figur,seed:saat()});if(Demo.B.figur!==Stand.figur)Demo.B.figur=Stand.figur;
     akku+=dt;while(akku>=DT){akku-=DT;schritt(Demo,kapitaen(Demo));if(Demo.ende)break}Demo.ev.length=0;mal=Demo;const s=S;S=Demo;kamera(Demo.B,dt,abst(K,Demo.B)>900);S=s;
   }else if(lage==="spiel"){
-    if(!S.ende){akku+=dt;while(akku>=DT&&!S.ende&&lage==="spiel"){akku-=DT;schritt(S,befehl());if(S.ev.length)ereignisse()}}
+    if(runde&&!rundenBild())akku=0;else if(!S.ende){akku+=dt;while(akku>=DT&&!S.ende&&lage==="spiel"){akku-=DT;schritt(S,befehl());if(S.ev.length)ereignisse()}}
     else{if(S.ev.length)ereignisse();endeT+=dt}
     mal=S;kamera(wer(),dt);augeIch(dt);ICH.hinten=haelt.has("zurueck");anzeigeT-=dt;if(anzeigeT<=0){anzeigeT=.09;anzeige();hintenKnopf()}sagSchritt(dt);
-    if(S.ende&&endeT>1.1){lastWer=S.ende.wer;vorbei();mal=S}
+    if(runde){if(S.ende&&!runde.gemeldet){runde.gemeldet=true;window.Runde.melde({a:"ende",grund:S.ende.grund})}}
+    else if(S.ende&&endeT>1.1){lastWer=S.ende.wer;vorbei();mal=S}
   }else{tafelT+=dt;if(tafelBild){const c=$("tB"),q=c.getContext("2d");q.setTransform(2,0,0,2,0,0);q.clearRect(0,0,620,250);q.save();q.beginPath();q.rect(0,0,620,250);q.clip();TAFELBILD[tafelBild](q,ruhig.matches?1:uhr,Stand.figur);q.restore()}}
   g.setTransform(DP,0,0,DP,0,0);
   if(mal){
@@ -1802,6 +1893,14 @@ function bild(jetzt){
 sichtZeigen();menue();requestAnimationFrame(t=>{vorhin=t;bild(t)});
 </script>
 <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=melde;document.head.append(s)}</script>
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{melde();
+  // Runde mit Freunden
+  const r=document.createElement("script"),W={satt:"Der Hai ist satt!",muede:"Der Hai schläft tief und fest!",hunger:"Dem Hai knurrt der Magen!",zeit:"Zeit um, der Hai ist nicht satt!",haiweg:"Der Hai ist weg!",booteweg:"Alle Boote sind weg!"};r.src="../runde.js";document.head.append(r);r.onload=()=>Runde.spiel({
+    id:"happsahoi",knopf:$("bZusammen"),so:"Eine Person ist der Hai, reihum, die anderen fahren Boote. Der Hai gewinnt, wenn er genug Badegäste gehappst und in genug Boote gebissen hat. Die Boote gewinnen, wenn er vorher von ihren Schlafpfeilen einschläft, Hunger bekommt oder die vier Minuten um sind.",
+    wahl:{hai:{titel:"Welcher Hai?",namen:HAIE.filter(h=>h.spiel).map(h=>h.name)}},stufen:jagdStufen,winkel:jagdWinkel,start:rundeStart,
+    lage:()=>runde&&S?.mit&&(S.slot>=0||performance.now()-runde.bild<1000)?lageVon(S):null,ende:insMenue,heim:insMenue,piep:los=>piep(los?880:440,los?880:440,.18,"triangle",.24),
+    titel:(e,ich)=>(W[e.grund]||"")+(e.sieger?.includes(ich)?e.sieger.length>1?" Ihr gewinnt!":" Du gewinnst!":""),
+    zeile:z=>z.hai?"Hai, "+z.punkte+(z.punkte===1?" Happs":" Happse"):"Boot, "+z.punkte+" Treffer",
+  })};document.head.append(s)}</script>
 </body>
 </html>

@@ -57,7 +57,7 @@ export class Runde extends DurableObject {
     e.voll = Math.min(RAUM.stoss, e.voll+(t-e.t)/1000*RAUM.proSekunde); e.t = t;
     if(e.voll<1){ if(++e.zuviel>300) this.schliesse(ws, ZU.verstoss, "zu viel"); return; }
     e.voll--;
-    if(typeof text!=="string" || text.length>RAUM.zeichen) return this.schliesse(ws, ZU.verstoss, "zu gross");
+    if(typeof text!=="string" || text.length>(SPIELE[this.r.spiel].zeichen||RAUM.zeichen)) return this.schliesse(ws, ZU.verstoss, "zu gross");
     let m; try { m = JSON.parse(text); } catch { return this.schliesse(ws, ZU.verstoss, "kein JSON"); }
     if(!m || typeof m!=="object") return this.schliesse(ws, ZU.verstoss, "kein JSON");
 
@@ -148,11 +148,12 @@ export class Runde extends DurableObject {
   beende(){
     const r = this.r, leute = r.plaetze.filter(p => p.dabei), { zeilen, sieger, ...mehr } = ARTEN[SPIELE[r.spiel].art].ergebnis(r);
     for(const z of zeilen){ const p = leute.find(x => x.nr===z.nr); z.name = p.name; z.figur = p.figur; }
-    if(sieger) leute.find(p => p.nr===sieger).siege++;
+    const siegt = p => [sieger].flat().includes(p.nr);
+    for(const p of leute) if(siegt(p)) p.siege++;
     // In der Gruppe zählt es nur, wenn mindestens zwei Mitglieder mitgespielt haben.
     const mit = leute.filter(p => p.mitglied), zaehlt = !!r.gruppe && mit.length>1 && zeilen.length>1;
     r.ergebnis = { lauf:r.lauf, zeilen, sieger, zaehlt, ...mehr };
-    if(zaehlt) r.buchungen.push({ lauf:r.id+":"+r.lauf, spiel:r.spiel, leute:mit.map(p => [p.mitglied, p.nr===sieger?1:0]), versuch:0, um:0 });
+    if(zaehlt) r.buchungen.push({ lauf:r.id+":"+r.lauf, spiel:r.spiel, leute:mit.map(p => [p.mitglied, siegt(p)?1:0]), versuch:0, um:0 });
     r.phase = "ergebnis"; r.sp = null; this.lagen.clear();
     r.plaetze = r.plaetze.filter(p => !p.geht);
     for(const p of r.plaetze) Object.assign(p, { dabei:false, fertig:false, aus:false, erg:null });

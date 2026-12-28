@@ -189,6 +189,7 @@ function anfang(){
   }else{gruppeWahl=true;zeigeKarte(kopf,so,neu("p","klein","Du bekommst einen Link zum Verschicken. Ein Konto braucht niemand."),ausweis("Runde öffnen",wer=>oeffne(wer,null)))}
 }
 const NAMEN={gurkenblitz:"Gurkenblitz",kometenhuepfer:"Kometenhüpfer",pupspokal:"Pupspokal",happsahoi:"Happs ahoi",klotzmos:"Klotzmos",zwickmoewe:"Zwickmöwe"};
+const HOECHSTENS={pupspokal:4,happsahoi:5}; // sonst 6, wie in server/runden.js
 const titel=id=>NAMEN[id]||id;
 /* Hinter einem Einladungslink */
 async function einladung(c){
@@ -248,7 +249,7 @@ function male(){
   const los=t=>chef?Object.assign(knopf(t,()=>{sende({a:"los"})},"haupt"),{disabled:da.length<2||getrennt}):null;
   const warten=chef?da.length<2?neu("p","klein","Sobald jemand dazukommt, kannst du starten."):null:neu("p","klein",(leitung?.name||"Jemand")+" startet die Runde.");
   const andere=chef?knopf("Anderes Spiel",()=>{wahlOffen=!wahlOffen;male()}):null;
-  const spiele=chef&&wahlOffen?reihe(...Object.keys(NAMEN).filter(id=>id!==spiel.id&&(spiel.spiele||Object.keys(NAMEN)).includes(id)).map(id=>knopf(NAMEN[id],()=>sende({a:"spiel",spiel:id})))):null;
+  const spiele=chef&&wahlOffen?reihe(...Object.keys(NAMEN).filter(id=>id!==spiel.id&&(HOECHSTENS[id]||6)>=raum.plaetze.length).map(id=>knopf(NAMEN[id],()=>sende({a:"spiel",spiel:id})))):null;
   const l=neu("ul","zwei"),e=raum.phase==="ergebnis"&&raum.ergebnis;
   if(e){
     l.className="";
@@ -257,7 +258,8 @@ function male(){
       if(!e.zusammen)x.prepend(neu("span","platz",z.platz+"."));l.append(x);
     }
     for(const q of raum.plaetze)if(!e.zeilen.some(z=>z.nr===q.nr))l.append(zeilePlatz(q,"",q.da?"ist neu dabei":"gerade weg"));
-    const s=e.zeilen.find(z=>z.nr===e.sieger),kopf=neu("h2","",spiel.titel?.(e,raum.ich)||(s?s.nr===raum.ich?"Du gewinnst!":s.name+" gewinnt!":"Niemand gewinnt"));
+    const vorn=[e.sieger??[]].flat(),s=vorn.length>0,namen=e.zeilen.filter(z=>vorn.includes(z.nr)).map(z=>z.name);
+    const kopf=neu("h2","",spiel.titel?.(e,raum.ich)||(vorn.includes(raum.ich)?vorn.length>1?"Ihr gewinnt!":"Du gewinnst!":s?aufzaehlung(namen)+(vorn.length>1?" gewinnen!":" gewinnt!"):"Niemand gewinnt"));
     return zeigeKarte(kopf,l,e.zaehlt?neu("p","klein",e.zusammen?"Die Runde steht in eurer Gruppe.":s?"Der Sieg zählt in eurer Gruppe.":"Die Runde steht in eurer Gruppe."):null,winkReihe(),...einst,warten,...fuss,reihe(los("Noch mal"),andere,einlader(),knopf("Verlassen",verlasse,"weg")),spiele);
   }
   for(const q of raum.plaetze){
