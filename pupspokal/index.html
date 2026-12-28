@@ -82,6 +82,7 @@ h1{margin:0;font-size:clamp(42px,8vw,72px);line-height:1;font-weight:900;color:v
 .go{background:var(--hitze);color:#fff;border:0;border-radius:16px;padding:15px 34px;font-size:23px;font-weight:900;text-shadow:0 2px 0 #0003;margin-bottom:10px}
 .go:hover{background:#f2562a}
 .alt{background:none;border:0;padding:14px;font-size:17px;text-decoration:underline;text-underline-offset:4px}
+a.alt{display:inline-block;color:inherit}
 .regeln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;margin:12px 0 0;padding:0;list-style:none;text-align:left;font-size:15px;line-height:1.4}
 .regeln b{display:block;font-size:17px;color:#b83a17}
 kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-space:nowrap}
@@ -137,7 +138,7 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
   <button class="alt sicht"></button>
   <div id="wahl"></div>
   <p id="wer" aria-live="polite"></p>
-  <button class="go" id="bStart">Anpfiff!</button>
+  <button class="go" id="bStart">Anpfiff!</button><a class="alt" href="../index.html">Alle Spiele</a>
   <ul class="regeln">
     <li><b>1. Elfmeter</b>Jeder schießt einmal. Wer nicht trifft, ist raus.</li>
     <li><b>2. Mini-WM</b>Alle gegen alle. Wer trifft, ist weiter. Der Letzte ohne Tor fliegt raus.</li>
@@ -147,7 +148,7 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
 </div></div>
 <div class="panel" id="msg" hidden><div class="box">
   <h1 id="mT"></h1><canvas id="bild" width="1160" height="400"></canvas><p id="mP"></p>
-  <button class="go" id="mGo"></button><button class="alt" id="mA"></button><button class="alt" id="mB"></button><button class="alt sicht"></button>
+  <button class="go" id="mGo"></button><button class="alt" id="mA"></button><button class="alt" id="mB"></button><button class="alt sicht"></button><a class="alt" id="mHeim" href="../index.html">Alle Spiele</a>
 </div></div>
 <script>
 "use strict";
@@ -1340,6 +1341,7 @@ function tafel(art,titel,satz,bild,go,a,b){
   $("msg").hidden=false;$("msg").scrollTop=0;knopfAb=performance.now()+350; // kurze Sperre gegen versehentliches Weiterdrücken
   if(bild)malTafel($("bild"),...bild,{t:1});$("mGo").focus({preventScroll:true});
 }
+$("mHeim").onclick=e=>{if(performance.now()<=knopfAb)e.preventDefault()};
 function pausieren(){
   if(!S||offen)return;pause=true;
   tafel("pause","Pause","Kurz abkühlen. Die Gurken warten.",null,["Weiter spielen",weiterspielen],["Neu starten",start],["Andere Figur wählen",zumMenu]);

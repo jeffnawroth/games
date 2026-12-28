@@ -19,8 +19,9 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://ga
 3. Hat das Spiel eine Figur oder ein Fahrzeug, ist die **Ich-Sicht** der Standard: Man schaut aus den Augen der Figur. Gibt es mehrere Ansichten, schaltet man jederzeit mit **V** und einem sichtbaren Knopf um ("Sicht: Ich", "Sicht: Klassisch"), auch im Menü und per Touch. Umschalten ändert nur das Bild, nie den Spielstand, und das Spiel merkt sich die Wahl.
 4. Eigenes Favicon als SVG direkt in den Kopf der Seite (`<link rel="icon" href="data:image/svg+xml,…">`), Vorbild sind die anderen Spiele. Dazu das gleiche Motiv als `apple-touch-icon.png` in den Ordner des Spiels: 180 × 180 Pixel, volle Farbfläche ohne runde Ecken. Es erscheint, wenn man das Spiel auf den Startbildschirm legt.
 5. Angaben für Suchmaschinen und verschickte Links in den Kopf der Seite: den Block von `theme-color` bis `twitter:card` aus einem anderen Spiel kopieren und Farbe, Name, Satz, Bildbeschreibung und alle Adressen anpassen.
-6. Hier oben in die Tabelle eintragen.
-7. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
+6. Rückweg zur Übersicht: ein Link `<a href="../index.html">Alle Spiele</a>` im Startmenü, in der Pause und auf der Endtafel, auch auf dem Handy ohne Suchen zu finden. Mitten im laufenden Spiel stört er nur. Achtung: Die Tastatursteuerung darf Enter auf dem Link nicht abfangen.
+7. Hier oben in die Tabelle eintragen.
+8. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
 
    ```js
    { ordner:"meinspiel", name:"Mein Spiel", satz:"Ein kurzer Satz, was man tut.", farbe:"#2f9e6b", bild:"meinspiel" },

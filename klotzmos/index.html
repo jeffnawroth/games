@@ -41,8 +41,11 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .knopf:hover{background:#4d3a80}.knopf:active{transform:translateY(2px)}
 .knopf.haupt{background:var(--bernstein);color:#2a1536;font-size:19px;padding:16px 20px}
 .knopf.haupt:hover{background:#ffc95f}
+a.knopf{color:inherit;text-decoration:none}
+#heim{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:auto;font-size:15px}
+@media(max-width:560px){#heim{top:calc(74px + env(safe-area-inset-top))}}
 .knopf small{display:block;font-weight:500;font-size:13px;opacity:.85}
-:is(button,input):focus-visible{outline:3px solid var(--minze);outline-offset:-4px}
+:is(button,input,a):focus-visible{outline:3px solid var(--minze);outline-offset:-4px}
 .stapel>*+*{margin-top:10px}
 h2{font-size:26px;line-height:1.15;font-weight:800;margin-bottom:10px;text-wrap:balance}
 h3{font-size:15px;font-weight:700;color:var(--matt);margin:14px 0 6px}
@@ -162,7 +165,7 @@ body:not(.tipp):not(.frei) #pauseknopf,body.tipp #lock{display:none}
   <button id="pauseknopf" aria-label="Pause" tabindex="-1"><svg viewBox="0 0 22 22" fill="#fff6e4"><path d="M5 3h4v16H5zM13 3h4v16h-4z"/></svg></button>
 </div>
 
-<main id="menue" class="lage" hidden><div class="spalte">
+<main id="menue" class="lage" hidden><a id="heim" class="knopf" href="../index.html">Alle Spiele</a><div class="spalte">
   <h1 style="font-size:0"><svg class="titel" viewBox="0 0 452 84" role="img" aria-label="Klotzmos"><g id="titelzug"></g></svg></h1>
   <p class="leit">Der Orden der Kalten Kerze pustet die Sterne aus. Schnapp dir eine Leuchtwaffe und flieg hinterher!</p>
   <div class="tafel">
@@ -176,7 +179,7 @@ body:not(.tipp):not(.frei) #pauseknopf,body.tipp #lock{display:none}
 </div></main>
 
 <div id="pause" class="lage decke" hidden><div class="tafel stapel" role="dialog" aria-labelledby="h_pause"><h2 id="h_pause">Pause</h2><p id="pausetext"></p>
-  <button id="p_weiter" class="knopf haupt">Weiterspielen</button><button id="p_punkt" class="knopf">Zum letzten Speicherpunkt</button><button class="knopf" data-auf="einstellungen">Einstellungen</button><button class="knopf" data-auf="hilfe">So geht’s</button><button id="p_menue" class="knopf">Zum Hauptmenü<small>Dein Fortschritt bleibt gespeichert.</small></button></div></div>
+  <button id="p_weiter" class="knopf haupt">Weiterspielen</button><button id="p_punkt" class="knopf">Zum letzten Speicherpunkt</button><button class="knopf" data-auf="einstellungen">Einstellungen</button><button class="knopf" data-auf="hilfe">So geht’s</button><button id="p_menue" class="knopf">Zum Hauptmenü<small>Dein Fortschritt bleibt gespeichert.</small></button><a class="knopf" href="../index.html">Alle Spiele</a></div></div>
 
 <div id="karte" class="lage decke" hidden><div class="tafel" role="dialog" aria-labelledby="kartentitel"><h2 id="kartentitel"></h2><p id="kartentext"></p><div class="zahlen" id="kartenzahlen"></div><div class="stapel"><button id="karteja" class="knopf haupt"></button><button id="kartenein" class="knopf">Zum Hauptmenü</button></div></div></div>
 

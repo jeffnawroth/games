@@ -46,6 +46,11 @@ h1,h2,p{margin:0}
 .gross:hover{background:#ffe066}
 .gross:active,.klein:active{transform:translateY(2px)}
 .neben{background:var(--asphalt2);color:#fff;border-radius:12px;min-height:52px;padding:10px 20px;font-size:19px}
+a.klein,a.neben{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.klein{color:inherit}
+#start .oben [data-sicht-knopf]{margin-right:auto}
+@media(max-width:560px){#start .oben .klein{width:min-content;padding:4px 10px;font-size:16px;line-height:1.05}}
+@media(max-width:360px){#start .oben .klein{padding:4px 7px;font-size:15px}}
 .neben:hover{background:#586675}
 
 /* ---------- Start ---------- */
@@ -202,7 +207,7 @@ legend{padding:0 0 8px;font-size:19px}
 
 <section class="schirm" id="start">
   <div class="oben">
-    <div><button class="klein" data-sicht-knopf></button><button class="klein" data-ton></button></div>
+    <div><a class="klein" href="../index.html">Alle Spiele</a><button class="klein" data-sicht-knopf></button><button class="klein" data-ton></button></div>
     <div class="ortsschild">
       <canvas id="moeweStart" aria-hidden="true"></canvas>
       <h1>Zwickmöwe</h1>
@@ -276,7 +281,7 @@ legend{padding:0 0 8px;font-size:19px}
     <p class="moment" id="einig" hidden></p>
     <p class="moment" id="uneinig" hidden></p>
     <p class="moment" id="fakt"></p>
-    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button><button class="neben" data-sicht-knopf></button></div>
+    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button><button class="neben" data-sicht-knopf></button><a class="neben" href="../index.html">Alle Spiele</a></div>
   </div>
 </section>
 
@@ -1163,7 +1168,7 @@ $("spiel").addEventListener("click",e=>{if(e.target.closest(".kopf"))return;if(b
 addEventListener("keydown",e=>{
   weck();
   if(e.target.matches("input:not([type=radio]):not([type=checkbox])")||e.ctrlKey||e.metaKey||e.altKey)return;
-  const t=e.key.toLowerCase(),druck=t==="enter"||t===" ",amKnopf=!!e.target.closest("button");
+  const t=e.key.toLowerCase(),druck=t==="enter"||t===" ",amKnopf=!!e.target.closest("button,a");
   if(e.repeat){if(druck)e.preventDefault();return}
   if(t==="m"){wechsleTon();return}
   if(t==="v"){wechsleSicht();return}
