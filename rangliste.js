@@ -60,6 +60,9 @@ function platziere(liste){
   for(const z of liste)z.platz=1+liste.filter(x=>x.wert>z.wert).length;
   return liste;
 }
+/* Gemeinsame Runden: Siege je Mitglied, für ein Spiel oder für alle zusammen. Eigene Wertung, zählt nicht in „Gesamt“ */
+const zusammen=(g,spiel)=>platziere(g.mitglieder.map(m=>{const z=Object.entries(m.zusammen||{}).filter(([s])=>!spiel||s===spiel).map(([,w])=>w);
+  return{m,wert:z.reduce((n,w)=>n+w.siege,0),runden:z.reduce((n,w)=>n+w.runden,0)}}).filter(z=>z.runden));
 const plaetze=(g,id)=>platziere(g.mitglieder.filter(m=>m.werte[id]!=null).map(m=>({m,wert:m.werte[id]})));
 /* Gesamtwertung: In jedem Spiel gibt es Pokalpunkte nach Platz. Hat ein Spiel mehrere Wertungen, teilen sie sich die Punkte. */
 const FUER_PLATZ=[10,8,6,4],TROST=2;
@@ -137,5 +140,5 @@ return {runde,merke,weg, // für die Spiele
   // für die Übersicht
   laden:()=>abgleich(true),ruf:async(w,i)=>{const s=await ruf(w,i);nimm(s);if(s.gruppen)abgleich();return s},
   stand:()=>stand,aktive,waehle:id=>{schreib("aktiv",id);document.dispatchEvent(new Event("rangliste"))},
-  duell:d=>schreib("duell",d),plaetze,gesamt,text,zahl,link,teileKnopf,punkte:FUER_PLATZ,trost:TROST};
+  duell:d=>schreib("duell",d),plaetze,gesamt,zusammen,text,zahl,link,teileKnopf,punkte:FUER_PLATZ,trost:TROST};
 })();

@@ -103,6 +103,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 #freunde :focus-visible,.fenst :focus-visible{outline:4px solid var(--matte);outline-offset:2px}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .wahl button{font:700 16px/1.1 var(--text);color:var(--tinte);background:none;border:2px solid #23194240;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.wahl .spiel{padding:9px 14px;font-size:17px;text-align:left}.wahl .spiel small{display:block;font:15px/1.3 var(--text);color:#5b5270}
 .wahl button[aria-pressed=true]{background:var(--tinte);border-color:var(--tinte);color:var(--papier)}
 .plaetze{list-style:none;margin:10px 0 0;padding:0}
 .plaetze li{display:grid;grid-template-columns:2.2em 54px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:7px 10px;border-bottom:2px dashed #23194226;font-size:18px}
@@ -112,6 +113,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .plaetze .platz{font:900 24px/1 var(--rund);text-align:center}
 .plaetze .name{font-weight:700;overflow-wrap:anywhere}
 .plaetze .wert{font:900 18px/1.1 var(--rund);text-align:right}
+.plaetze small,.leute small{display:block;font:15px/1.3 var(--text);color:#5b5270}
 .fenst{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:10px;padding:clamp(18px,4vw,30px);background:var(--papier);color:var(--tinte);box-shadow:0 20px 50px #0007}
 .fenst::backdrop{background:#0b2f2bbf}
 .fenst label{display:block;margin-top:18px;font:900 18px/1.2 var(--rund)}
@@ -1253,6 +1255,10 @@ function malFreund(id,px=54){
   c.width=c.height=Math.round(px*d);c.setAttribute("aria-hidden","true");g.setTransform(s,0,0,s,0,0);
   papier(g,c.width/s/2-1,h+7,b,h,malen,2.2);return c;
 }
+const ZUSAMMEN={ // Was in welchem Spiel gemeinsam geht. Den Rest macht runde.js im Spiel
+  gurkenblitz:"Rennen",kometenhuepfer:"Wettlauf",pupspokal:"Elfmeterschießen",happsahoi:"Hai gegen Boote",klotzmos:"Wettlauf",zwickmoewe:"Gleich gedacht?",
+};
+const spielName=o=>SPIELE.find(s=>s.ordner===o)?.name||o;
 const knopf=(text,tun,art="")=>{const k=neu("button","knopf "+art,text);k.type="button";k.onclick=tun;return k};
 const reihe=(...k)=>{const r=neu("div","reihe");r.append(...k.filter(Boolean));return r};
 /* Erst beim zweiten Tippen passiert es wirklich */
@@ -1350,33 +1356,50 @@ function platzliste(g,zeilen,wert){
   for(const z of zeilen){const e=neu("li",z.m.id===g.ich?"ich":""),p=neu("span","platz",z.platz+".");e.append(p,malFreund(z.m.figur),neu("span","name",z.m.name+(z.m.id===g.ich?" (du)":"")),neu("span","wert",wert(z)));l.append(e)}
   return l;
 }
+const siegliste=(g,spiel)=>{const z=window.Rangliste.zusammen(g,spiel);
+  if(!z.length)return null;
+  const l=platzliste(g,z,x=>x.wert+(x.wert===1?" Sieg":" Siege"));
+  [...l.children].forEach((e,i)=>e.querySelector(".name").append(neu("small","",z[i].runden+(z[i].runden===1?" Runde":" Runden")+" mitgespielt")));return l};
+/* Einstieg in gemeinsame Runden: offene Runden der Gruppe und je Spiel ein Knopf */
+function zusammenTeile(g){
+  const w=neu("div","wahl"),offen=neu("ul","leute"),geh=(o,anker)=>{const a=neu("a","knopf");a.href=o+"/index.html#"+anker;a.onclick=()=>merke({ordner:o});return a};
+  for(const o of g?.offen||[]){if(!ZUSAMMEN[o.spiel])continue;const z=neu("li"),n=neu("span","name",o.von+" wartet auf euch"),a=geh(o.spiel,"runde="+encodeURIComponent(o.runde));
+    a.classList.add("haupt");a.textContent="Mitspielen";n.append(neu("small","",spielName(o.spiel)+", "+(o.anzahl===1?"eine Person":o.anzahl+" Leute")+" da"));z.append(n,a);offen.append(z)}
+  for(const [o,was] of Object.entries(ZUSAMMEN)){const a=geh(o,"zusammen"),n=neu("span","",spielName(o));n.append(neu("small","",was));a.classList.add("spiel");a.append(n);w.append(a)}
+  return[neu("h3","","Zusammen spielen"),offen.children.length?offen:null,
+    neu("p","","Such ein Spiel aus, öffne eine Runde und schick den Link herum. Dann spielt ihr gleichzeitig, jeder am eigenen Gerät."),w].filter(Boolean);
+}
 function zeigeFreunde(){
   const R=window.Rangliste,s=R.stand(),g=R.aktive(),blatt=$("freunde"),abdruck=JSON.stringify([s,g&&g.id,tabelle]);
   blatt.hidden=$("zuFreunden").hidden=false;
   if(abdruck===blattAlt)return;blattAlt=abdruck; // nichts Neues: Knöpfe und Fokus in Ruhe lassen
   const titel=neu("h2","",g?g.name:"Mit Freunden battlen");titel.id="freundeTitel";
-  const daten=neu("p","klein","Gespeichert werden nur Spitzname, Figur und Punkte. Keine Anmeldung, keine Werbung.");
+  const daten=neu("p","klein","Gespeichert werden nur Spitzname, Figur, Punkte und Siege. Keine Anmeldung, keine Werbung.");
   $("zuFreunden").textContent=g?"Rangliste":"Mit Freunden";
   if(!g){
-    blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Alle spielen auf dem eigenen Gerät, und hier seht ihr, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),daten);
+    blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Alle spielen auf dem eigenen Gerät, und hier seht ihr, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),...zusammenTeile(null),neu("p","klein","Das geht auch ohne Gruppe. Mit Gruppe zählen eure Siege."),daten);
     return;
   }
   const teile=[titel],fokus=document.activeElement?.dataset?.tab;
   if(s.gruppen.length>1){const w=neu("div","wahl");w.setAttribute("aria-label","Gruppe");w.setAttribute("role","group");for(const x of s.gruppen){const k=neu("button","",x.name);k.type="button";k.dataset.tab="g"+x.id;k.setAttribute("aria-pressed",x===g);k.onclick=()=>R.waehle(x.id);w.append(k)}teile.push(w)}
   const spiele=[...new Set(s.wertungen.map(w=>w.spiel))].map(o=>s.wertungen.filter(w=>w.spiel===o)),tabs=neu("div","wahl");
   tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Rangliste auswählen");
-  if(!spiele.some(w=>w[0].spiel===tabelle))tabelle="gesamt";
-  for(const [id,name] of [["gesamt","Gesamt"],...spiele.map(w=>[w[0].spiel,w[0].titel])]){const k=neu("button","",name);k.type="button";k.dataset.tab=id;k.setAttribute("aria-pressed",id===tabelle);k.onclick=()=>{tabelle=id;zeigeFreunde()};tabs.append(k)}
-  teile.push(reihe(knopf("Freunde einladen",()=>einladen(),"haupt"),knopf("Verwalten",verwalten)),tabs);
+  if(tabelle!=="zusammen"&&!spiele.some(w=>w[0].spiel===tabelle))tabelle="gesamt";
+  for(const [id,name] of [["gesamt","Gesamt"],["zusammen","Zusammen"],...spiele.map(w=>[w[0].spiel,w[0].titel])]){const k=neu("button","",name);k.type="button";k.dataset.tab=id;k.setAttribute("aria-pressed",id===tabelle);k.onclick=()=>{tabelle=id;zeigeFreunde()};tabs.append(k)}
+  teile.push(reihe(knopf("Freunde einladen",()=>einladen(),"haupt"),knopf("Verwalten",verwalten)),...zusammenTeile(g),neu("h3","","Rangliste"),tabs);
   if(tabelle==="gesamt"){
     const z=R.gesamt(g);
     teile.push(z.length?platzliste(g,z,x=>x.wert+(x.wert===1?" Punkt":" Punkte")):neu("p","","Noch hat niemand gespielt. Such dir ein Spiel aus und leg vor!"),
       neu("p","klein","Platz 1 bringt in jedem Spiel "+R.punkte[0]+" Punkte. Danach gibt es "+R.punkte.slice(1).join(", ")+" und für alle weiteren "+R.trost+". So zählt jedes Spiel gleich viel."));
+  }else if(tabelle==="zusammen"){
+    teile.push(siegliste(g)||neu("p","","Noch keine gemeinsame Runde. Wer holt den ersten Sieg?"),
+      neu("p","klein","Hier zählen die Siege aus gemeinsamen Runden, wenn mindestens zwei aus der Gruppe dabei waren. In der Zwickmöwe gewinnt niemand, da zählt nur das Mitspielen. „Gesamt“ und eure Bestwerte ändern sich dadurch nicht."));
   }else for(const w of spiele.find(w=>w[0].spiel===tabelle)){
     const z=R.plaetze(g,w.id);
     teile.push(neu("h3","",w.name),neu("p","klein",w.erklaerung),z.length?platzliste(g,z,x=>R.text(w,x.wert)):neu("p","","Hier ist Platz 1 noch frei."));
   }
-  if(tabelle!=="gesamt"){const los=neu("a","knopf haupt","Jetzt spielen");los.href=tabelle+"/index.html";los.onclick=()=>merke({ordner:tabelle});teile.push(reihe(los))}
+  if(ZUSAMMEN[tabelle]&&siegliste(g,tabelle))teile.push(neu("h3","","Zusammen gespielt"),siegliste(g,tabelle));
+  if(tabelle!=="gesamt"&&tabelle!=="zusammen"){const los=neu("a","knopf haupt","Jetzt spielen");los.href=tabelle+"/index.html";los.onclick=()=>merke({ordner:tabelle});teile.push(reihe(los))}
   teile.push(reihe(knopf("Noch eine Gruppe gründen",gruenden)),daten);
   blatt.replaceChildren(...teile);
   if(fokus)blatt.querySelector('[data-tab="'+fokus+'"]')?.focus({preventScroll:true});
@@ -1395,6 +1418,7 @@ if(location.protocol.startsWith("http")){ // per Doppelklick gibt es keinen Serv
   addEventListener("hashchange",eingeladen);
   addEventListener("pageshow",e=>{if(e.persisted)window.Rangliste?.laden()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.Rangliste?.laden()});
+  setInterval(()=>{if(!document.hidden&&!fenst.open&&window.Rangliste?.aktive())Rangliste.laden()},30e3); // damit offene Runden von Freunden auftauchen
 }
 </script>
 </body>
