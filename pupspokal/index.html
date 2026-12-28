@@ -136,20 +136,20 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
 /* ===== LOGIK-ANFANG ===== (läuft ohne Bildschirm, damit man ganze Turniere testen kann) */
 /* ============ EINSTELLUNGEN – hier darf geschraubt werden! ============ */
 const FIGUREN = [ // tempo, schuss, kampf: 1 ist normal, größer ist besser
-  { id:"lieferando", name:"Christiano Lieferando", satz:"Hat immer eine warme Suppe im Rucksack.",            tempo:1.05, schuss:.97, kampf:.98 },
-  { id:"laserluca",  name:"Laserluca",             satz:"Sieht durch die Skibrille nur leuchtende Streifen.", tempo:.99,  schuss:1.07, kampf:.94 },
-  { id:"lionel",     name:"Lionel Ronaldo",        satz:"Der Mähnenschal ist flauschig und viel zu heiß.",     tempo:1.02, schuss:1.02, kampf:.96 },
-  { id:"kilian",     name:"Kilian Diktator",       satz:"Pfeift alles ab. Auch das Wetter.",                   tempo:.97,  schuss:.98, kampf:1.08 },
-  { id:"ramien",     name:"Ramien Ramal",          satz:"Trägt Nudelsuppe als Hut. Bitte nicht schütteln!",     tempo:1.03, schuss:.99, kampf:.98 },
-  { id:"aleks",      name:"Aleks",                 satz:"Hat sieben Jacken an. Rollt schneller, als er läuft.", tempo:.96,  schuss:1,   kampf:1.1 },
-  { id:"ju8lis7n",   name:"Ju8lis7n",              satz:"Kam direkt im Schlafsack ins Stadion.",               tempo:1,    schuss:1.04, kampf:.97 },
+  { id:"flavio", name:"Flavio Suppentaxi", satz:"Hat immer eine warme Suppe im Rucksack.",            tempo:1.05, schuss:.97, kampf:.98 },
+  { id:"bodo",  name:"Bodo Blitzbrille",             satz:"Sieht durch die Skibrille nur leuchtende Streifen.", tempo:.99,  schuss:1.07, kampf:.94 },
+  { id:"loewino",     name:"Löwino Flauschaldo",        satz:"Der Mähnenschal ist flauschig und viel zu heiß.",     tempo:1.02, schuss:1.02, kampf:.96 },
+  { id:"kalle",     name:"Kalle Trillerpfiff",       satz:"Pfeift alles ab. Auch das Wetter.",                   tempo:.97,  schuss:.98, kampf:1.08 },
+  { id:"nudolfo",     name:"Nudolfo Schlürf",          satz:"Trägt Nudelsuppe als Hut. Bitte nicht schütteln!",     tempo:1.03, schuss:.99, kampf:.98 },
+  { id:"jupp",      name:"Jupp Siebenjack",                 satz:"Hat sieben Jacken an. Rollt schneller, als er läuft.", tempo:.96,  schuss:1,   kampf:1.1 },
+  { id:"schnarchi",   name:"Schn4rchi7",              satz:"Kam direkt im Schlafsack ins Stadion.",               tempo:1,    schuss:1.04, kampf:.97 },
 ];
 const TEMPO_MENSCH = 7.5, TEMPO_CPU = 6.2;   // Meter pro Sekunde in der Mini-WM
 const SCHUTZ_MENSCH = 1, SCHUTZ_CPU = .65; // so viele Sekunden nach dem Ballgewinn kann einem niemand den Ball klauen
 const KLAU_AB = .3;           // Menschen dürfen Computer-Figuren den Ball schon nach so vielen Sekunden abnehmen
 const CPU_ZOEGERT = .9;        // so lange hat eine Computer-Figur den Ball mindestens, bevor sie schießt
 const GRAETSCH_PAUSE = .7;    // Pause zwischen zwei Grätschen eines Menschen
-const LUIGI_HUNGER = 22;      // so viele Sekunden ohne Tor, dann geht Luigi ans Buffet und das Tor ist leer
+const MAMPFREDO_HUNGER = 22;      // so viele Sekunden ohne Tor, dann geht Mampfredo ans Buffet und das Tor ist leer
 const ABPFIFF = 40;           // so viele Sekunden ohne Tor, dann wird abgepfiffen
 const DURCHFALL_STILL = 4;    // so lange muss man stillhalten
 const HOSE_VOLL_NACH = .9;    // so viele Sekunden Gezappel passen in die Hose
@@ -244,7 +244,7 @@ function schussSchritt(S,inp){
     if(b.h<BALL){b.h=BALL;b.vh=Math.abs(b.vh)*.45;b.vx*=.8;b.vd*=.8}
     if(K.erg==="tor"){if(b.d<-1.5){b.d=-1.5;b.vd*=-.1}if(Math.abs(b.x)>TOR_B-.3){b.x=klemm(b.x,.3-TOR_B,TOR_B-.3);b.vx*=-.3}if(b.h>TOR_O-.3){b.h=TOR_O-.3;b.vh=0}}
   }
-  luigiHechtet(K);
+  mampfredoHechtet(K);
   if(K.t>(K.erg==="tor"?1.9:1.5))schussVorbei(S,K);
 }
 function abschuss(S,K){
@@ -255,10 +255,10 @@ function abschuss(S,K){
     L.ziel=klemm(liest?b.xZ+glocke(r)*.5:(Math.floor(r()*3)-1)*2.8+glocke(r)*.3,-3.4,3.4);
     L.wartet=.13+.04*K.leicht;L.v=Math.max(3,5.2-.8*K.leicht);
   }else{
-    L.ziel=klemm(b.xZ+glocke(r)*.9,-3.4,3.4);L.wartet=(K.D-K.mauer.d)/b.v*klemm(K.mauer.h/1.6,.5,1)+.2;L.v=4.4; // kleine Mauer: Luigi sieht den Ball früher
+    L.ziel=klemm(b.xZ+glocke(r)*.9,-3.4,3.4);L.wartet=(K.D-K.mauer.d)/b.v*klemm(K.mauer.h/1.6,.5,1)+.2;L.v=4.4; // kleine Mauer: Mampfredo sieht den Ball früher
   }
 }
-function luigiHechtet(K){
+function mampfredoHechtet(K){
   const L=K.L;
   if(L.wartet>0){L.wartet-=DT;return}
   if(L.v===undefined)return;
@@ -267,7 +267,7 @@ function luigiHechtet(K){
   L.h=K.stufe==="flug"?Math.min(L.h+DT*2.4,klemm(K.flug.hZ-1,0,.9)):Math.max(0,L.h-DT*2);
 }
 function flugSchritt(S,K){
-  const b=K.flug,alt=K.ball;K.ball=b.bei(Math.min(K.t,b.T));luigiHechtet(K);
+  const b=K.flug,alt=K.ball;K.ball=b.bei(Math.min(K.t,b.T));mampfredoHechtet(K);
   const fertig=(erg,vx,vd,vh)=>{K.erg=erg;K.stufe="ende";K.t=0;Object.assign(K.ball,{vx,vd,vh});S.ev.push([erg,K.wer,K.art])};
   if(K.mauer&&alt.d>K.mauer.d&&K.ball.d<=K.mauer.d&&trifftMauer(K,b)){fertig("mauer",glocke(S.r)*2,5,3);return}
   if(K.t<b.T)return;
@@ -336,7 +336,7 @@ function miniSchritt(S,inp){
     return;
   }
   M.ohneTor+=DT;
-  if(M.ohneTor>LUIGI_HUNGER&&!L.weg){L.weg=true;if(L.hat){L.hat=0;neuerBall(M,r)}S.ev.push(["hunger"])}
+  if(M.ohneTor>MAMPFREDO_HUNGER&&!L.weg){L.weg=true;if(L.hat){L.hat=0;neuerBall(M,r)}S.ev.push(["hunger"])}
   if(M.ohneTor>ABPFIFF){ // klare Regel: wenigste Torschüsse, dann am weitesten weg vom Ball
     const l=M.akt.map(p=>({p,z:r()})).sort((a,c)=>a.p.schuesse-c.p.schuesse||abst(c.p,b)-abst(a.p,b)||a.z-c.z);
     miniFertig(S,l[0].p.wer,"zeit");return;
@@ -377,7 +377,7 @@ function schieben(M){
   for(const p of A){
     p.x=klemm(p.x,.9,FELD_B-.9);p.y=klemm(p.y,1.4,FELD_H-.7);
     const d=Math.hypot(p.x-MITTE,p.y);
-    if(!M.L.weg&&d<KUECHE+.6){const s=(KUECHE+.6)/(d||1);p.x=MITTE+(p.x-MITTE)*s;p.y=Math.max(1.4,p.y*s)} // Luigis Küche ist gesperrt
+    if(!M.L.weg&&d<KUECHE+.6){const s=(KUECHE+.6)/(d||1);p.x=MITTE+(p.x-MITTE)*s;p.y=Math.max(1.4,p.y*s)} // Mampfredos Küche ist gesperrt
   }
 }
 function miniSchuss(S,M,p,ecke){
@@ -393,7 +393,7 @@ const fallen=b=>{b.vz-=20*DT;b.z+=b.vz*DT;if(b.z<0){b.z=0;b.vz=b.vz<-2?-b.vz*.5:
 function ballSchritt(S,M){
   const b=M.ball,L=M.L,r=S.r;
   const kocht=!L.weg;b.frei=Math.max(0,b.frei-DT);
-  // Luigi
+  // Mampfredo
   if(kocht){
     L.liegt=Math.max(0,L.liegt-DT);
     if(L.hat>0){
@@ -425,7 +425,7 @@ function ballSchritt(S,M){
   }
   const vy0=b.vy;fallen(b);
   const zaeh=Math.exp(-(b.z>.1?.15:1.1)*DT);b.vx*=zaeh;b.vy*=zaeh;b.x+=b.vx*DT;b.y+=b.vy*DT;
-  // Luigi hält?
+  // Mampfredo hält?
   if(kocht&&vy0<0&&b.y<L.y+.5&&b.y>-.4&&Math.abs(b.x-L.x)<(L.sprung>0?1.3:1.1)&&b.z<2.6){
     S.ev.push(["gehalten"]);M.leer=0;
     if(r()<.5){L.hat=.9;L.sprung=0}else{b.y=L.y+.6;b.vy=6+r()*5;b.vx=(r()-.5)*14;b.vz=4;b.frei=.1}
@@ -623,7 +623,7 @@ const BANDE=(()=>{
 
   const MAL={
     // Große karierte Essenstasche, aus der es dampft
-    lieferando(g,p){
+    flavio(g,p){
       const tasche=()=>{
         const y=p.rueck?-84:-98,h=56;
         for(let i=0;i<3;i++){const u=((p.t||0)*.5+i/3)%1;g.globalAlpha=(1-u)*.65;bogen(g,"#fff",4,-14+i*14+Math.sin(u*6+i)*3,y-6-u*20,5,.6,1.5)}g.globalAlpha=1;
@@ -643,7 +643,7 @@ const BANDE=(()=>{
       return [0,-70,19];
     },
     // Spitze Kapuze, Skibrille mit Leuchtstreifen
-    laserluca(g,p){
+    bodo(g,p){
       beine(g,p,"#1f2657","#c9ff3f",7,18);arme(g,p,"#2d3a86","#c9ff3f",13,-48,22,8);
       tR(g,"#2d3a86",-16,-56,32,42,11);strich(g,"#c9ff3f",3.4,-13,-42,0,-34,13,-42);strich(g,"#c9ff3f",3.4,-13,-31,0,-23,13,-31);
       const w=Math.sin((p.t||0)*3)*3;
@@ -659,7 +659,7 @@ const BANDE=(()=>{
       return [0,-74,20];
     },
     // Mähnenschal und Mütze mit runden Ohren
-    lionel(g,p){
+    loewino(g,p){
       beine(g,p,"#6d4a2c","#6d4a2c");arme(g,p,"#1f9a8e","#f2dcae",18,-42);
       const s=Math.sin((p.t||0)*4)*5;tL(g,"#e3a13c",4,16,-20,29,-16+s,32,-28+s);bommel(g,"#a65a23",32,-32+s,5.5);
       tR(g,"#1f9a8e",-20,-52,40,40,13);steppen(g,"#157368",0,18,-36,-25);
@@ -672,7 +672,7 @@ const BANDE=(()=>{
       return [0,-67,27];
     },
     // Klein, riesiger Mantel, noch riesigere Trillerpfeife
-    kilian(g,p){
+    kalle(g,p){
       beine(g,p,"#3a3a4c","#54c79b",10,6);
       const w=p.lauf===undefined?0:Math.sin(p.lauf)*3;
       for(const k of [-1,1]){const h=p.jubel?-64-Math.sin((p.t||0)*13+k)*6:p.krank?-28:-14+w*k,x=p.jubel?34:p.krank?12:35;tL(g,"#ee5b93",13,k*15,-40,k*x,h)}
@@ -687,7 +687,7 @@ const BANDE=(()=>{
       return [0,-58,18];
     },
     // Suppenschüssel als Hut, Nudeln als Schal
-    ramien(g,p){
+    nudolfo(g,p){
       const t=p.t||0,kipp=Math.sin((p.lauf===undefined?t*2:p.lauf))*.05;
       beine(g,p,"#35528f","#35528f");arme(g,p,"#e4553f","#ffe9b8",18,-43);
       tR(g,"#e4553f",-20,-54,40,42,13);steppen(g,"#b23a2a",0,18,-38,-27);
@@ -703,7 +703,7 @@ const BANDE=(()=>{
       return [0,-68,17];
     },
     // Sieben Jacken übereinander: eine Kugel mit Ärmchen
-    aleks(g,p){
+    jupp(g,p){
       beine(g,p,"#27456e","#e2553f",11,12);
       arme(g,p,"#2f78d1","#ffd23f",31,-46,15,13,1.25);
       const rollt=p.lauf===undefined?0:Math.sin(p.lauf)*.07;g.save();g.translate(0,-43);g.rotate(rollt);
@@ -720,7 +720,7 @@ const BANDE=(()=>{
       return [0,-90,24];
     },
     // Steht im Schlafsack, mit Lichterkette
-    ju8lis7n(g,p){
+    schnarchi(g,p){
       const t=p.t||0;beine(g,p,"#ffd9ec","#ffd9ec",8,8);
       const w=p.lauf===undefined?Math.sin(t*2)*.02:Math.sin(p.lauf)*.06;g.save();g.translate(0,-6);g.rotate(w);
       arme(g,p,"#35b6c9","#ffd9ec",18,-48,13,9,.9);
@@ -739,7 +739,7 @@ const BANDE=(()=>{
     const [x,y,r]=MAL[id](g,p);if(!p.rueck)schweiss(g,x,y,r,p);g.restore();
   }
   // Torwart: rund, Kochmütze, Topfhandschuhe. p.hecht: -1 bis 1, p.iss: kaut Nudeln
-  function malLuigi(g,p={}){
+  function malMampfredo(g,p={}){
     const t=p.t||0,h=p.hecht||0;g.save();if(h){g.translate(0,-18*Math.abs(h));g.rotate(h*1.05)}
     beine(g,p,"#4b5263","#f7f3e8",12,12);
     for(const k of [-1,1]){
@@ -789,11 +789,11 @@ const BANDE=(()=>{
     tP(g,"#ff8f3d",-2,kopf+1,3,kopf+6,14,kopf+6);
     for(let k=0;k<3;k++){const u=(t*.6+k/3+i*.2)%1;g.globalAlpha=1-u;ell(g,"#7fd0f0",[-19,20,8][k],kopf+4+u*38,2.4,3.6)}g.globalAlpha=1;
   }
-  return {malFigur,malLuigi,malGurke,malPokal,malSchneemann,tR,tE,tL,tP,ell,strich,teil,bogen,RAND};
+  return {malFigur,malMampfredo,malGurke,malPokal,malSchneemann,tR,tE,tL,tP,ell,strich,teil,bogen,RAND};
 })();
 
 /* ============ MALEN ============ */
-const {malFigur,malLuigi,malGurke,malPokal,malSchneemann,tR,tE,tL,tP,ell,strich,teil,bogen,RAND}=BANDE;
+const {malFigur,malMampfredo,malGurke,malPokal,malSchneemann,tR,tE,tL,tP,ell,strich,teil,bogen,RAND}=BANDE;
 const $=id=>document.getElementById(id), cv=$("c"), g=cv.getContext("2d"), TAU=Math.PI*2;
 const ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let B=0,H=0,dpr=1,feinheit=2,platz={o:0,u:0,l:0,r:0};
@@ -854,9 +854,9 @@ function buffet(x,y,s,t){
 }
 
 function zielgurke(x,y,r){g.fillStyle="#c9ec9a";g.strokeStyle="#2f7a35";g.lineWidth=r*.24;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();g.fillStyle="#6fae4a";for(let i=0;i<6;i++){const w=i/6*TAU;g.beginPath();g.ellipse(x+Math.cos(w)*r*.48,y+Math.sin(w)*r*.48,r*.17,r*.09,w,0,TAU);g.fill()}}
-const hechtSeite=new WeakMap(); // wohin Luigi springt, gemerkt nur fürs Malen
-function luigiHecht(K){const L=K.L;if(!L.hechtet)return 0;if(!hechtSeite.has(L))hechtSeite.set(L,Math.sign(L.ziel-L.x)||1);return K.stufe==="flug"||K.t<.8?hechtSeite.get(L)*.9:0}
-const luigiArt=(K,h,t)=>({t,hecht:h,hat:K.erg==="gehalten",jubel:K.erg&&K.erg!=="tor",traurig:K.erg==="tor",iss:K.stufe==="vor"||K.stufe==="richtung"&&t%4<1.4});
+const hechtSeite=new WeakMap(); // wohin Mampfredo springt, gemerkt nur fürs Malen
+function mampfredoHecht(K){const L=K.L;if(!L.hechtet)return 0;if(!hechtSeite.has(L))hechtSeite.set(L,Math.sign(L.ziel-L.x)||1);return K.stufe==="flug"||K.t<.8?hechtSeite.get(L)*.9:0}
+const mampfredoArt=(K,h,t)=>({t,hecht:h,hat:K.erg==="gehalten",jubel:K.erg&&K.erg!=="tor",traurig:K.erg==="tor",iss:K.stufe==="vor"||K.stufe==="richtung"&&t%4<1.4});
 
 /* ---------- Elfmeter und Freistoß: Blick von hinten auf den Schützen ---------- */
 function kamera(K){
@@ -893,10 +893,10 @@ function malSchuss(S,K,t){
   const hinter=K.ball.d<.25&&K.erg!=="gehalten";
   if(hinter)ballP();
   wurst(Math.max(6,a.s*.26),c.x,c.y,a.x,a.y,b.x,b.y,e.x,e.y);
-  // Luigi Buffet
-  {const h=luigiHecht(K),lx=L.x-h*.6,p=P(lx,.3,Math.max(0,L.h*.7)),u=P(L.x,.3),s=p.s*2.25/125;
+  // Mampfredo Buffet
+  {const h=mampfredoHecht(K),lx=L.x-h*.6,p=P(lx,.3,Math.max(0,L.h*.7)),u=P(L.x,.3),s=p.s*2.25/125;
    schatten(u.x,u.y,p.s*1);g.save();g.translate(p.x,p.y);g.scale(s,s);
-   malLuigi(g,luigiArt(K,h,t));g.restore()}
+   malMampfredo(g,mampfredoArt(K,h,t));g.restore()}
   // Zielhilfe: zeigt, wohin der Ball fliegen würde
   const ziel=K.mensch>=0&&WERT[K.stufe];
   if(ziel){
@@ -948,7 +948,7 @@ function malMini(S,M,t){
   g.fillStyle="#fff6e0";g.beginPath();g.roundRect(li-6,ob-6,re-li+12,un-ob+12,14);g.fill();
   g.save();g.beginPath();g.roundRect(li,ob,re-li,un-ob,9);g.clip();g.fillStyle="#7fc24e";g.fillRect(li,ob,re-li,un-ob);
   g.fillStyle="#8fce5a";for(let k=-1;k<8;k+=2)g.fillRect(li,Y(k*4),re-li,4*s*hoch);
-  // Luigis Küche: gefliester Halbkreis, da darf niemand rein
+  // Mampfredos Küche: gefliester Halbkreis, da darf niemand rein
   g.save();g.beginPath();g.ellipse(X(MITTE),Y(0),KUECHE*s,KUECHE*s*hoch,0,0,Math.PI);g.closePath();g.globalAlpha=M.L.weg?.35:1;g.fillStyle="#fff0d2";g.fill();g.save();g.clip();g.fillStyle="#f7b98c";for(let a=-6;a<6;a++)for(let b=0;b<6;b++)if((a+b)&1)g.fillRect(X(MITTE+a),Y(b),s,s*hoch);g.restore();g.strokeStyle="#fffdf0";g.lineWidth=Math.max(2,s*.14);g.stroke();g.restore();
   g.strokeStyle="#fffdf0cc";g.lineWidth=Math.max(2,s*.12);g.beginPath();g.moveTo(li,Y(0));g.lineTo(re,Y(0));g.stroke();g.beginPath();g.ellipse(X(MITTE),Y(16),4*s,4*s*hoch,0,0,TAU);g.stroke();
   g.restore();
@@ -962,7 +962,7 @@ function malMini(S,M,t){
   const fs=s*3.5/115,dinge=[];
   const bx=L.weg?MITTE+6.4:L.x;
   for(const k of [-1,1])dinge.push([-.6,()=>buffet(X(MITTE+k*5.2),Y(-.5),s*.021,t)]);
-  dinge.push([L.weg?-.7:L.y,()=>{const h=L.sprung>0&&L.wartet<=0&&Math.abs(L.ziel-L.x)>.15?Math.sign(L.ziel-L.x)*.85:0,j=M.stand==="jubel";schatten(X(bx),Y(L.weg?.2:L.y),s*1.1);g.save();g.translate(X(bx),Y(L.weg?.2:L.y));g.scale(fs*.95,fs*.95);malLuigi(g,{t,hecht:h,hat:L.hat>0,iss:L.weg,traurig:j});g.restore()}]);
+  dinge.push([L.weg?-.7:L.y,()=>{const h=L.sprung>0&&L.wartet<=0&&Math.abs(L.ziel-L.x)>.15?Math.sign(L.ziel-L.x)*.85:0,j=M.stand==="jubel";schatten(X(bx),Y(L.weg?.2:L.y),s*1.1);g.save();g.translate(X(bx),Y(L.weg?.2:L.y));g.scale(fs*.95,fs*.95);malMampfredo(g,{t,hecht:h,hat:L.hat>0,iss:L.weg,traurig:j});g.restore()}]);
   // Wer schon weiter ist, jubelt neben dem Tor
   M.weiter.forEach((w,k)=>{const x=MITTE+(k%2?1:-1)*(7.9+(k>>1)*2.1);dinge.push([-1.4,()=>figur(FIGUREN[w].id,X(x),Y(-.9),fs*.72,{t:t+k*.4,jubel:true})])});
   for(const p of M.akt)dinge.push([p.y,()=>{
@@ -1093,8 +1093,8 @@ const pupswolke=(x,y,s,u,n=6)=>{for(let k=0;k<n;k++){g.fillStyle=k%2?"#cde88f":"
 
 /* ---------- Was man von sich selbst sieht: Schuhe, Ärmel und der Rand der Kopfbedeckung ---------- */
 const ICHTEIL={ // Hose, Schuh, Ärmel, Handschuh, Mütze
-  lieferando:["#3f4f86","#f4c542","#8a63d2","#f4c542","#ef6b8f"],laserluca:["#1f2657","#c9ff3f","#2d3a86","#c9ff3f","#2d3a86"],lionel:["#6d4a2c","#8a5f3a","#1f9a8e","#f2dcae","#c9742a"],
-  kilian:["#3a3a4c","#54c79b","#ee5b93","#54c79b","#54c79b"],ramien:["#35528f","#4a6cb3","#e4553f","#ffe9b8","#5a8fd6"],aleks:["#27456e","#e2553f","#2f78d1","#ffd23f","#9a6a45"],ju8lis7n:["#e6b3cc","#ffd9ec","#35b6c9","#ffd9ec","#35b6c9"],
+  flavio:["#3f4f86","#f4c542","#8a63d2","#f4c542","#ef6b8f"],bodo:["#1f2657","#c9ff3f","#2d3a86","#c9ff3f","#2d3a86"],loewino:["#6d4a2c","#8a5f3a","#1f9a8e","#f2dcae","#c9742a"],
+  kalle:["#3a3a4c","#54c79b","#ee5b93","#54c79b","#54c79b"],nudolfo:["#35528f","#4a6cb3","#e4553f","#ffe9b8","#5a8fd6"],jupp:["#27456e","#e2553f","#2f78d1","#ffd23f","#9a6a45"],schnarchi:["#e6b3cc","#ffd9ec","#35b6c9","#ffd9ec","#35b6c9"],
 };
 function schuh(x,y,s,id,R){const [hose,sch]=ICHTEIL[id];tL(g,hose,s*.62,x+(x-(R.l+R.r)/2)*.12,R.u+s,x,y+s*.3);tE(g,sch,x,y,s*.44,s*.56);strich(g,"#ffffff99",s*.07,x-s*.16,y-s*.02,x+s*.16,y-s*.02);strich(g,"#ffffff99",s*.07,x-s*.17,y+s*.16,x+s*.17,y+s*.16)}
 function haende(id,R,t,s){const [,,arm,hand]=ICHTEIL[id];for(const k of [-1,1]){const w=ruhig?0:Math.sin(t*11+k)*s*.25,x=(R.l+R.r)/2+k*Math.min((R.r-R.l)*.36,s*4.2),y=mix(R.o,R.u,.52)+w;tL(g,arm,s*.62,x+k*s*.9,R.u+s,x,y);tE(g,hand,x,y-s*.25,s*.52,s*.6);tE(g,hand,x-k*s*.46,y,s*.2,s*.34,-k*.6)}}
@@ -1106,12 +1106,12 @@ function muetze(id,R,o,t){
   g.beginPath();g.moveTo(R.l-9,R.o-9);g.lineTo(R.l-9,W[0][1]);for(const p of W)g.lineTo(p[0],p[1]);g.lineTo(R.r+9,W[44][1]);g.lineTo(R.r+9,R.o-9);g.closePath();
   g.fillStyle=c;g.fill();g.strokeStyle=RAND;g.lineWidth=5;g.stroke();
   const seite=W.map(p=>[...p,p[0]<mx?-1:1]),ecke=[W];
-  if(id==="lionel")seite.forEach(([x,y,k],i)=>{if(i%2===0)tE(g,i%4?"#c9742a":"#e3a13c",x+k*q*.3,y,q*.75,q*.5,k*(y-my)/h*1.4+Math.sin(T*2+i)*.05)});
-  else if(id==="laserluca")for(const T1 of ecke){strich(g,RAND,q*.42,...T1.flat());const v=g.createLinearGradient(0,o,0,my);["#ff3fa4","#7b4dff","#29e0ff"].forEach((f,i)=>v.addColorStop(i/2,f));strich(g,v,q*.24,...T1.flat())}
-  else if(id==="ju8lis7n")seite.forEach(([x,y],i)=>{if(i%3===1)tE(g,["#ff5c7a","#ffe14d","#9dff6b"][(i+Math.floor(T*2))%3],x,y,q*.26,q*.36)});
-  else if(id==="ramien")for(const k of [-1,1])for(let i=0;i<4;i++){const x=(k<0?R.l:R.r)-k*(q*.35+i*q*.62),l=h*(.24-i*.045);tL(g,"#ffdf82",q*.2,x,o-q,x+Math.sin(T*1.6+i)*3,o+l*.5,x-Math.sin(T*1.6+i)*4,o+l)}
-  else if(id==="aleks")for(const T1 of ecke)strich(g,"#e9cfa6",q*.42,...T1.flat());
-  else if(id==="kilian")for(const T1 of ecke)strich(g,"#e9fff4",q*.36,...T1.flat());
+  if(id==="loewino")seite.forEach(([x,y,k],i)=>{if(i%2===0)tE(g,i%4?"#c9742a":"#e3a13c",x+k*q*.3,y,q*.75,q*.5,k*(y-my)/h*1.4+Math.sin(T*2+i)*.05)});
+  else if(id==="bodo")for(const T1 of ecke){strich(g,RAND,q*.42,...T1.flat());const v=g.createLinearGradient(0,o,0,my);["#ff3fa4","#7b4dff","#29e0ff"].forEach((f,i)=>v.addColorStop(i/2,f));strich(g,v,q*.24,...T1.flat())}
+  else if(id==="schnarchi")seite.forEach(([x,y],i)=>{if(i%3===1)tE(g,["#ff5c7a","#ffe14d","#9dff6b"][(i+Math.floor(T*2))%3],x,y,q*.26,q*.36)});
+  else if(id==="nudolfo")for(const k of [-1,1])for(let i=0;i<4;i++){const x=(k<0?R.l:R.r)-k*(q*.35+i*q*.62),l=h*(.24-i*.045);tL(g,"#ffdf82",q*.2,x,o-q,x+Math.sin(T*1.6+i)*3,o+l*.5,x-Math.sin(T*1.6+i)*4,o+l)}
+  else if(id==="jupp")for(const T1 of ecke)strich(g,"#e9cfa6",q*.42,...T1.flat());
+  else if(id==="kalle")for(const T1 of ecke)strich(g,"#e9fff4",q*.36,...T1.flat());
   else for(const T1 of ecke){strich(g,"#f4c542",q*.3,...T1.flat())}
 }
 const wegzeiger=(R,C,x,y,farbe,k,name)=>{ // Pfeil am Bildrand: k = Seite
@@ -1149,7 +1149,7 @@ function miniBlick(S,M,t,p,R,o){
   if(!meiner)dazu(q.x,q.y+(M.besitzer?.03:0),ballMal);
   for(const k of [-1,1])dazu(MITTE+k*5.2,-.5,u=>buffet(u.x,u.y,u.s*.018,t),3);
   {const lx=L.weg?MITTE+6.4:L.x,ly=L.weg?.2:L.y,he=L.sprung>0&&L.wartet<=0&&Math.abs(L.ziel-L.x)>.15?Math.sign(L.ziel-L.x)*.85:0;
-    dazu(lx,ly,u=>{schatten(u.x,u.y,u.s*.8);g.save();g.translate(u.x,u.y);g.scale(u.s*GR*.95,u.s*GR*.95);malLuigi(g,{t,hecht:he*(C.cs<0?-1:1),hat:L.hat>0,iss:L.weg,traurig:M.stand==="jubel"});g.restore()})}
+    dazu(lx,ly,u=>{schatten(u.x,u.y,u.s*.8);g.save();g.translate(u.x,u.y);g.scale(u.s*GR*.95,u.s*GR*.95);malMampfredo(g,{t,hecht:he*(C.cs<0?-1:1),hat:L.hat>0,iss:L.weg,traurig:M.stand==="jubel"});g.restore()})}
   M.weiter.forEach((w,k)=>dazu(MITTE+(k%2?1:-1)*(7.9+(k>>1)*2.1),-1.4,u=>figur(FIGUREN[w].id,u.x,u.y,u.s*GR*.9,{t:t+k*.4,jubel:true})));
   for(const a of M.akt)if(!(eigen&&a===p))dazu(a.x,a.y,u=>{
     const v=Math.hypot(a.vx,a.vy),kr=M.krank&&M.krank.p===a,halt=kr&&M.krank.stufe==="halt",s=u.s,vor=a.bx*C.sn-a.by*C.cs,seit=a.bx*C.cs+a.by*C.sn,kopf=u.y-s*2.95,gr=klemm(s*.3,13,30);
@@ -1218,7 +1218,7 @@ function malSchussIch(S,K,t){
   for(const k of [-1,1])dazu(k*6.6,-.6,p=>buffet(p.x,p.y,p.s*.022,t),3);
   const fliegt=K.stufe==="flug"||K.stufe==="ende";
   dazu(q.x,K.erg==="gehalten"?Math.max(q.d,.45):q.d,()=>{const u=C.P(q.x,q.d),p=C.P(q.x,q.d,q.h);schatten(u.x,u.y,u.s*BALL*1.2);ball(p.x,p.y,p.s*BALL*1.12,fliegt&&K.erg!=="gehalten"?t*14:0)});
-  {const h=luigiHecht(K);dazu(L.x-h*.6,.3,()=>{const p=C.P(L.x-h*.6,.3,Math.max(0,L.h*.7)),u=C.P(L.x,.3),s=p.s*2.25/125;schatten(u.x,u.y,p.s);g.save();g.translate(p.x,p.y);g.scale(s,s);malLuigi(g,luigiArt(K,h,t));g.restore()})}
+  {const h=mampfredoHecht(K);dazu(L.x-h*.6,.3,()=>{const p=C.P(L.x-h*.6,.3,Math.max(0,L.h*.7)),u=C.P(L.x,.3),s=p.s*2.25/125;schatten(u.x,u.y,p.s);g.save();g.translate(p.x,p.y);g.scale(s,s);malMampfredo(g,mampfredoArt(K,h,t));g.restore()})}
   if(K.mauer){const m=K.mauer,b1=(m.x1-m.x0)/3;for(let i=0;i<3;i++)dazu(m.x0+b1*(i+.5),m.d,p=>{g.save();g.translate(p.x,p.y);g.scale(p.s*b1*1.12/50,p.s*m.h/72);malSchneemann(g,m.h/1.95,i,t);g.restore()})}
   const lauf=K.stufe==="flug"?Math.min(1,K.t*6):fliegt?1:0,id=FIGUREN[K.wer].id;
   if(zu){const k=C.x>K.x0?-1:1;dazu(K.x0+k*(1.15-.5*lauf),K.D+.55-.35*lauf,p=>{schatten(p.x,p.y,p.s*.75);if(tor)pupswolke(p.x,p.y,p.s*.6,Math.min(1,K.t*.9));figur(id,p.x,p.y,p.s*GR,{t,rueck:!fliegt||K.stufe==="flug",lauf:K.stufe==="flug"?K.t*16:undefined,jubel:tor,traurig:K.erg&&!tor})})}
@@ -1332,10 +1332,10 @@ function zeigeTafel(){
   const T=S.tafel,mit=S.spieler.length===1,ichRaus=(T.raus||[]).filter(w=>ICH(w)>=0);
   if(schnell){naechste();return}
   let titel,satz;
-  if(T.art==="nachschuss"){titel="Nachschießen!";satz=(T.weiter.length?`Bisher hat nur ${liste(T.weiter)} getroffen.`:"Niemand hat getroffen.")+" Alle anderen dürfen noch einmal. Luigi ist jetzt etwas müder."}
+  if(T.art==="nachschuss"){titel="Nachschießen!";satz=(T.weiter.length?`Bisher hat nur ${liste(T.weiter)} getroffen.`:"Niemand hat getroffen.")+" Alle anderen dürfen noch einmal. Mampfredo ist jetzt etwas müder."}
   else if(T.art==="gleich"){titel="Gleichstand!";satz=(T.tor?"Beide haben getroffen.":"Beide haben verschossen.")+" Es geht weiter, und die Schneemänner sind schon kleiner geschmolzen."}
   else{
-    if(T.art==="elfer"){titel=T.raus.length?"Elfmeter vorbei!":"Alle haben getroffen!";satz=T.raus.length?`Raus: ${liste(T.raus)}.`:"Luigi hatte wohl den Mund voll."}
+    if(T.art==="elfer"){titel=T.raus.length?"Elfmeter vorbei!":"Alle haben getroffen!";satz=T.raus.length?`Raus: ${liste(T.raus)}.`:"Mampfredo hatte wohl den Mund voll."}
     else{titel=T.grund==="hose"?"Hose voll!":`${NAME(T.raus[0])} ist raus!`;
       satz=T.grund==="hose"?`${NAME(T.raus[0])} hat zu viel gezappelt und braucht eine frische Hose.`:T.grund==="zeit"?`Abpfiff nach ${ABPFIFF} Sekunden ohne Tor! ${NAME(T.raus[0])} hat am seltensten aufs Tor geschossen.`:`${NAME(T.raus[0])} ist als Letzter ohne Tor geblieben.`}
     if(ichRaus.length){titel=mit?(T.grund==="hose"?"Hose voll, du bist raus!":"Du bist raus!"):`Spieler ${ichRaus.map(w=>ICH(w)+1).join(" und ")} ist raus!`;if(ichRaus.length>1)titel="Ihr seid beide raus!"}
@@ -1376,13 +1376,13 @@ function ereignisse(still=false){
       else if(S.phase==="finale")sagen("Finale!",liste(S.fin.liste).replace(" und "," gegen "),1.8);
       else sagen("Elfmeter!",S.elf.versuch?"Noch ein Versuch":"Wer nicht trifft, ist raus",1.4);
     }
-    else if(e==="gehalten"){if(x)sagen("Gehalten!","Luigi Buffet hat ihn",1.4);else sagen("","Luigi hält!",.8)}
+    else if(e==="gehalten"){if(x)sagen("Gehalten!","Mampfredo Buffet hat ihn",1.4);else sagen("","Mampfredo hält!",.8)}
     else if(e==="pfosten"){if(x)sagen("Wurstpfosten!","Knapp daneben",1.4)}
     else if(e==="mauer")sagen("Platsch!","Der Schneemann hält dicht",1.4);
     else if(e==="vorbei")sagen("Daneben!",du?"Der Ball sucht das Buffet":`${wer} schießt vorbei`,1.4);
     else if(e==="drueber")sagen("Drüber!","Eine Gurke hat ihn gefangen",1.4);
     else if(e==="ungeduld")sagen("","Zu lange überlegt, der Fuß schießt allein!",1.3);
-    else if(e==="hunger")sagen("Luigi hat Hunger!","Er ist am Buffet, das Tor ist leer!",1.8);
+    else if(e==="hunger")sagen("Mampfredo hat Hunger!","Er ist am Buffet, das Tor ist leer!",1.8);
     else if(e==="grummel")ich?sagen("Grummel…","Gleich nicht mehr bewegen!",1.6):sagen("",`${wer} hat Bauchgrummeln`,1.1);
     else if(e==="durchfall"&&ich)sagen("Stillhalten!","Alles loslassen, sonst ist die Hose voll",1.4);
     else if(e==="gesund"&&ich)sagen("Puh!","Geschafft, mit Rückenwind weiter",1.1);
@@ -1398,7 +1398,7 @@ function vorspulen(){
 }
 
 /* ---------- Anzeige oben ---------- */
-const KOPF={lieferando:-76,laserluca:-84,lionel:-76,kilian:-66,ramien:-84,aleks:-97,ju8lis7n:-88},CHIPS=[];
+const KOPF={flavio:-76,bodo:-84,loewino:-76,kalle:-66,nudolfo:-84,jupp:-97,schnarchi:-88},CHIPS=[];
 FIGUREN.forEach((f,i)=>{
   const d=document.createElement("div"),c=document.createElement("canvas");d.className="chip";d.title=f.name;c.width=c.height=92;const q=c.getContext("2d");q.translate(46,46);q.scale(1.35,1.35);q.translate(0,-KOPF[f.id]);malFigur(q,f.id,{t:1});d.append(c);$("reihe").append(d);CHIPS.push(d);
 });
