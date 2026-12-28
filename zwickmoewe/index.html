@@ -33,7 +33,7 @@ h1,h2,p{margin:0}
 /* ---------- Start ---------- */
 #start{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 #start .oben{flex:none;position:relative;padding:max(10px,env(safe-area-inset-top)) 16px 0;display:grid;justify-items:center}
-#start .oben .klein{justify-self:end}
+#start .oben div:first-child{justify-self:stretch;display:flex;justify-content:space-between;gap:8px}
 .ortsschild{position:relative;margin-top:44px;background:var(--gelb);border-radius:14px;padding:16px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--gelb),inset 0 0 0 8px var(--tinte)}
 .ortsschild::before,.ortsschild::after{content:"";position:absolute;top:100%;width:10px;height:90px;background:#8d99a3}
 .ortsschild::before{left:15%}.ortsschild::after{right:15%}
@@ -137,6 +137,33 @@ legend{padding:0 0 8px;font-size:19px}
 }
 @media(max-width:360px){.ansage{gap:9px}.marken canvas{width:40px;height:40px}.ansage canvas{width:46px;height:46px}.ansage h2{font-size:20px}.ansage p{font-size:16px;line-height:1.15}.klein{padding:6px 10px;font-size:16px}.schild{padding:10px 14px 10px 12px;gap:10px}#auftakt{min-height:52px}#moewe{width:62px;height:62px;top:-4px}}
 
+/* ---------- Ich-Sicht ---------- Die Szene liegt hinter den Schildern. #strecke zeigt dann Armaturenbrett oder Strandkorbtisch mit den eigenen Händen. */
+#ich{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+:root[data-sicht=ich] #ich{display:block}
+[data-sicht=ich] #schilder::before,[data-sicht=ich] #schilder::after{content:none}
+[data-sicht=ich] #frage{flex:0 1 auto;margin:0 auto;z-index:2}
+[data-sicht=ich] #schilder{flex:0 1 40vh}
+[data-sicht=ich] #strecke{flex:1 0 clamp(70px,14vh,150px);height:auto;min-height:0;pointer-events:none}
+[data-sicht=ich] #auftakt{align-self:flex-start;align-items:center;min-height:0;margin:10px 0;padding:7px 14px;border-radius:9px;background:var(--weiss);max-width:calc(100% - 96px);box-shadow:0 2px 0 #14202b40;white-space:nowrap}
+[data-sicht=ich] #tafel{background:#262e36;border-top-color:#66737f}
+[data-sicht=ich][data-szene=korb] #tafel{background:#1b476c;border-top-color:#d2a35c}
+[data-sicht=ich][data-szene=korb] #tafel .neben{background:#3a6489}
+.kopf .klein{line-height:1.05}
+@media(max-width:460px){.kopf .klein{width:min-content;padding:4px 10px;font-size:16px}}
+@media(max-width:360px){.kopf .klein{padding:4px 7px;font-size:15px}[data-sicht=ich] #auftakt{font-size:20px;padding:5px 10px;margin:7px 0}}
+@media(orientation:landscape) and (min-width:540px){
+  [data-sicht=ich] #auftakt{align-self:center}
+  [data-sicht=ich] #schilder{flex-basis:clamp(150px,32vh,300px)}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:480px){
+  .kopf .klein{width:min-content;padding:4px 10px;font-size:16px}
+  #auftakt{right:286px}
+  [data-sicht=ich] #auftakt{width:max-content;max-width:none;margin:0 auto 5px;padding:6px 12px}
+  [data-sicht=ich] #schilder{flex-basis:47vh}
+  [data-sicht=ich] #strecke{flex-basis:56px}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-height:350px){[data-sicht=ich] #strecke{flex-basis:42px}}
+
 /* ---------- Auswertung ---------- */
 #ende{overflow-y:auto;background:var(--asphalt);color:#fff}
 #bild{display:block;width:100%;height:210px;background:linear-gradient(#7cc6ea,#fdf0d2)}
@@ -157,7 +184,7 @@ legend{padding:0 0 8px;font-size:19px}
 
 <section class="schirm" id="start">
   <div class="oben">
-    <button class="klein" data-ton></button>
+    <div><button class="klein" data-sicht-knopf></button><button class="klein" data-ton></button></div>
     <div class="ortsschild">
       <canvas id="moeweStart" aria-hidden="true"></canvas>
       <h1>Zwickmöwe</h1>
@@ -203,7 +230,8 @@ legend{padding:0 0 8px;font-size:19px}
 </section>
 
 <section class="schirm" id="spiel" hidden>
-  <div class="kopf"><button class="klein" id="menue">Menü</button><div><button class="klein" id="sprich" hidden>Vorlesen</button><button class="klein" data-ton></button></div></div>
+  <canvas id="ich" aria-hidden="true"></canvas>
+  <div class="kopf"><button class="klein" id="menue">Menü</button><div><button class="klein" data-sicht-knopf></button><button class="klein" id="sprich" hidden>Vorlesen</button><button class="klein" data-ton></button></div></div>
   <div id="frage">
     <p id="auftakt">Würdest du eher …</p>
     <canvas id="moewe" aria-hidden="true"></canvas>
@@ -230,7 +258,7 @@ legend{padding:0 0 8px;font-size:19px}
     <p class="moment" id="einig" hidden></p>
     <p class="moment" id="uneinig" hidden></p>
     <p class="moment" id="fakt"></p>
-    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button></div>
+    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button><button class="neben" data-sicht-knopf></button></div>
   </div>
 </section>
 
@@ -719,6 +747,174 @@ function malStrecke(g,W,p,t,insel,rollt){
   g.save();g.translate(x,y+1);g.rotate(Math.atan2(hoch(x+4)-hoch(x-4),8));g.scale(.5,.5);malMobil(g,t,rollt);g.restore();
 }
 
+/* ============ ICH-SICHT ============ als säße man selbst mittendrin.
+   Hier wird nur gemalt. Kein Math.random: sonst bekämen beide Sichten verschiedene Fragen. */
+const streu=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
+const grenze=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rgb=c=>`rgb(${c.map(Math.round)})`;
+const verlauf=(g,y0,y1,a,b)=>{const v=g.createLinearGradient(0,y0,0,y1);v.addColorStop(0,a);v.addColorStop(1,b);return v};
+const matt=(g,a,fn)=>{if(a<=.01)return;g.save();g.globalAlpha*=Math.min(1,a);fn();g.restore()};
+function malWolken(g,W,y0,t,menge,farbe){
+  g.fillStyle=farbe;const breit=W+260;
+  for(let i=0;i<9;i++){const x=(streu(i)*breit+t*(1.2+streu(i+20)))%breit-130,y=y0*(.12+.74*streu(i+40)),k=(.5+.7*streu(i+60))*grenze(y0/260,.35,1.5);
+    matt(g,(menge*9-i)*.9,()=>{ell(g,x,y,46*k,13*k);ell(g,x-14*k,y-11*k,20*k,15*k);ell(g,x+13*k,y-8*k,16*k,12*k)})}
+}
+/* Blick durch die Scheibe. y0 = Horizont, yB = Oberkante Armaturenbrett, p = Reiseweg 0 bis 1, weg = gefahrene Meter.
+   Wir sitzen rechts: Mittellinie links von uns, Straßenrand rechts. Abstände in Metern. */
+function malFahrt(g,W,H,y0,yB,p,t,weg){
+  const d=Math.max(12,yB-y0),F=d*2.5,vx=W*.5,X=(x,z)=>vx+x*F/z,Y=(h,z)=>y0+(1.2-h)*F/z,unten=Math.max(H,yB);
+  g.fillStyle=verlauf(g,0,y0,"#7cc6ea","#e4f4f2");g.fillRect(0,0,W,y0+1);
+  g.fillStyle="#fff3b0";ell(g,W*.86,y0*.34,Math.min(34,W*.07));
+  malWolken(g,W,y0,t,.6,"#ffffffd9");
+  // Ferne: Insel mit Leuchtturm, davor die Sundbrücke. Beides wächst mit jeder Frage.
+  const nah=p*p,ib=W*(.3+.75*nah),ih=d*(.05+.32*nah),ix=vx+W*.12;
+  g.fillStyle="#7fb08a";g.beginPath();g.ellipse(ix,y0+1,ib*.62,ih,0,Math.PI,TAU);g.fill();
+  g.fillStyle="#efd799";g.fillRect(ix-ib*.62,y0-1-2*nah,ib*1.24,2+2*nah);
+  g.save();g.translate(ix+W*.16,y0-ih*.5);malLeuchtturm(g,t,(.22+1.05*nah)*grenze(d/75,.4,1.8));g.restore();
+  const ufer=y0+d*1.15*(p/.72)**2,strand=p>.78?y0+d*1.2*((p-.78)/.17)**2:y0;
+  g.fillStyle=verlauf(g,y0,y0+d,"#5fb0cb","#2a83ab");g.fillRect(0,y0,W,unten-y0);
+  g.fillStyle="#ffffff4d";for(let i=0;i<26;i++){const q=streu(i+80),y=y0+d*1.3*q*q+2;g.fillRect((streu(i+110)*W+Math.sin(t*.5+i)*5),y,10+46*q,1+1.6*q)}
+  matt(g,1-weich((p-.6)/.12),()=>{
+    const bw=Math.min(W*.8,W*(.14+.9*nah)),bh=bw*.27,bx=vx-bw*.1,s=1+2.6*nah,yy=y0-2-3*nah;
+    g.strokeStyle="#5f7480";g.lineWidth=s*1.3;g.beginPath();g.moveTo(bx-bw,yy);g.lineTo(bx+bw,yy);g.stroke();
+    g.lineWidth=s*.6;g.beginPath();for(let i=1;i<12;i++){const q=i/12,x=bx-bw/2+bw*q;g.moveTo(x,yy-Math.sin(q*Math.PI)*bh);g.lineTo(x+bw*.05*(q<.5?1:-1),yy)}g.stroke();
+    g.lineWidth=s*1.8;g.beginPath();for(let i=0;i<=24;i++)g.lineTo(bx-bw/2+bw*i/24,yy-Math.sin(i/24*Math.PI)*bh);g.stroke();
+  });
+  if(ufer<unten){
+    g.fillStyle=verlauf(g,ufer,ufer+d,"#9ccb72","#77b04d");g.fillRect(0,ufer,W,unten-ufer);
+    if(p>.12){g.fillStyle="#efd799";g.fillRect(0,ufer-1,W,2+5*p)}
+    const f=ufer+d*.09;g.fillStyle="#f0d640";poly(g,0,f,X(-26,14),f,X(-14,6),f+d*.24,0,f+d*.24);g.fillStyle="#68a145";poly(g,W,f+d*.03,X(20,16),f+d*.03,X(13,7),f+d*.2,W,f+d*.2);
+  }
+  if(strand>y0){g.fillStyle="#efd799";g.fillRect(0,y0,W,strand-y0);g.fillStyle=verlauf(g,y0,strand,"#9ccb72","#86bd5c");g.fillRect(0,y0,W,(strand-y0)*.9)}
+  // Straße
+  const fern=170,vorn=1.1,bruecke=weich((p-.6)/.12)*(1-weich((p-.86)/.06));
+  matt(g,bruecke,()=>{g.fillStyle="#a3adb4";poly(g,X(-6.3,fern),Y(0,fern),X(2,fern),Y(0,fern),X(2,.3),Y(0,.3),X(-6.3,.3),Y(0,.3))});
+  g.fillStyle=verlauf(g,y0,yB,"#7d8a94","#4a5661");poly(g,X(-5.7,fern),Y(0,fern),X(1.35,fern),Y(0,fern),X(1.35,vorn),Y(0,vorn),X(-5.7,vorn),Y(0,vorn));
+  g.fillStyle="#fdfdf8cc";for(const x of [-5.45,1.02])poly(g,X(x,fern),Y(0,fern),X(x+.13,fern),Y(0,fern),X(x+.13,vorn),Y(0,vorn),X(x,vorn),Y(0,vorn));
+  g.fillStyle="#fdfdf8b3";for(let i=0;i<9;i++){const a=i*12-weg%12+vorn,b=a+4.5;if(b<vorn+.2)continue;const z=Math.max(vorn,a);poly(g,X(-2.27,b),Y(0,b),X(-2.13,b),Y(0,b),X(-2.13,z),Y(0,z),X(-2.27,z),Y(0,z))}
+  // Am Straßenrand, von hinten nach vorn: Bäume an Land, Seile auf der Brücke, Strandsachen auf der Insel
+  const bogen=z=>27*Math.sin(Math.PI*grenze((z+24)/110,0,1));
+  matt(g,bruecke,()=>{
+    for(const s of [-1,1]){
+      g.strokeStyle="#5f7480";g.lineJoin="round";g.lineWidth=grenze(d*.07,2.5,9);g.beginPath();for(let z=86;z>=4;z-=z>20?6:2)g.lineTo(X(s<0?-6.4+z*.03:2.1-z*.03,z),Y(bogen(z),z));g.stroke();
+      const x=s<0?-6.2:1.9;g.fillStyle="#8b9aa4";poly(g,X(x,fern),Y(.8,fern),X(x,.2),Y(.8,.2),X(x,.2),Y(.68,.2),X(x,fern),Y(.68,fern));
+    }
+  });
+  const abstand=9,erstes=Math.floor(weg/abstand);
+  for(let n=erstes+14;n>=erstes;n--){
+    const z=n*abstand-weg+3;if(z<.4)continue;const y=Y(0,z),k=F/z,q=streu(n),da=weich((130-z)/30);
+    matt(g,bruecke*da,()=>{g.strokeStyle="#7d8f9b";g.lineWidth=Math.max(.7,k*.06);g.beginPath();for(const x of [-6.2,1.9]){g.moveTo(X(x,z),Y(0,z));g.lineTo(X(x<0?-6.4+z*.03:2.1-z*.03,z),Y(bogen(z),z))}g.stroke()});
+    const land=(y-ufer)/Math.max(3,d*.05),insel=(strand-y)/Math.max(3,d*.05);
+    if(land>0)matt(g,da*grenze(land,0,1),()=>{
+      malBaum(g,X(-11-7*q,z),y,k*.24*(.8+.5*streu(n+9)));if(n%2)malBaum(g,X(6.5+6*q,z),y,k*.22*(.8+.5*streu(n+5)));
+      else{const x=X(2.6,z);g.fillStyle="#fdfdf8";g.fillRect(x-k*.06,y-k,k*.12,k);g.fillStyle="#14202b";g.fillRect(x-k*.06,y-k*.82,k*.12,k*.2)}
+      if(n%5===0){const x=X(-24,z),m=k*13,w=t*.35+n;strich(g,"#fdfdf8",Math.max(1,k*.35),x,y,x,y-m);for(let i=0;i<3;i++)strich(g,"#fdfdf8",Math.max(1,k*.28),x,y-m,x+Math.cos(w+i*TAU/3)*k*6,y-m+Math.sin(w+i*TAU/3)*k*6)}
+    });
+    if(insel>0&&strand>y0)matt(g,da*grenze(insel,0,1),()=>{
+      const x=X(n%2?4.6+3*q:-9-4*q,z);
+      if(n%3===0)malZelt(g,x,y,q>.5?"#e07b39":"#4f9bc4",k*.12);
+      else if(n%3===1){g.save();g.translate(x,y);g.scale(k*.022,k*.022);malKorbKlein(g);g.restore()}
+      else malBaum(g,x,y,k*.18);
+    });
+  }
+  const linse=g.createLinearGradient(0,0,W,y0);linse.addColorStop(.3,"#ffffff00");linse.addColorStop(.42,"#ffffff2e");linse.addColorStop(.5,"#ffffff00");g.fillStyle=linse;g.fillRect(0,0,W,yB);
+}
+// Strandkorb von außen, etwa 80 breit und 100 hoch
+function malKorbKlein(g){
+  g.fillStyle="#d2a35c";g.beginPath();g.moveTo(-40,0);g.lineTo(-40,-60);g.quadraticCurveTo(-38,-100,0,-100);g.quadraticCurveTo(38,-100,40,-60);g.lineTo(40,0);g.fill();
+  g.fillStyle="#24506e";kiste(g,-31,-70,62,48,6);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(-32.5+i*13,-82,13,16)}
+}
+/* Wetter am Strand: Himmel oben, Himmel unten, Meer, Wolkenfarbe, dann Sonne, Wolken, Regen, Regenbogen, Wellen */
+const WETTER=[
+  [[108,190,234],[253,240,210],[40,140,180],[255,255,255],1,.3,0,0,.4],
+  [[140,186,212],[226,236,236],[56,130,160],[250,252,252],.45,.8,0,0,.7],
+  [[138,158,172],[198,209,214],[70,112,132],[176,190,200],0,1,1,0,1],
+  [[126,186,220],[240,240,220],[48,134,166],[245,248,250],.7,.55,.12,1,.6],
+  [[100,180,226],[214,238,244],[30,122,164],[255,255,255],.9,.45,0,0,1.5],
+  [[244,176,130],[255,226,170],[92,116,150],[255,214,190],1,.35,0,0,.3],
+];
+const mische=(a,b,u)=>a.map((x,i)=>Array.isArray(x)?mische(x,b[i],u):x+(b[i]-x)*u);
+function malMeer(g,W,H,y0,yB,p,t,wetter){
+  const [oben,unten,meer,wolke,sonne,wolken,regen,bogen,welle]=wetter,d=Math.max(12,yB-y0),s=grenze(d/110,.4,1.7),strand=y0+d*.56;
+  g.fillStyle=verlauf(g,0,y0,rgb(oben),rgb(unten));g.fillRect(0,0,W,y0+1);
+  matt(g,sonne,()=>{const r=Math.min(38,W*.08),x=W*.8,y=y0*.46;g.fillStyle="#fff3b04d";ell(g,x,y,r*1.6);g.fillStyle="#fff3b0";ell(g,x,y,r)});
+  matt(g,bogen*.6,()=>{const r=Math.min(W*.46,y0*.95);["#e8503a","#ff9d2e","#ffd21f","#57a552","#2380c4","#7b62b0"].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=r*.034;g.beginPath();g.arc(W*.42,y0,r*(1-i*.034),Math.PI,TAU);g.stroke()})});
+  malWolken(g,W,y0,t*(1+welle),wolken,rgb(wolke));
+  // Küste mit Leuchtturm. Das Segelboot fährt mit jeder Frage näher heran.
+  g.fillStyle="#86ad72";g.beginPath();g.ellipse(W*.9,y0+1,W*.17,d*.09,0,Math.PI,TAU);g.fill();
+  g.save();g.translate(W*.84,y0-d*.06);malLeuchtturm(g,t,s*.95);g.restore();
+  g.fillStyle=verlauf(g,y0,strand,rgb(meer),rgb(mische(meer,[150,214,220],.45)));g.fillRect(0,y0,W,strand-y0+d*.1);
+  g.strokeStyle="#ffffff80";g.lineCap="round";
+  for(let i=0;i<7;i++){const q=(i+.6)/7,y=y0+(strand-y0)*q*q;g.lineWidth=.8+1.8*q*s;g.beginPath();
+    for(let j=0;j<Math.ceil(W/150)+1;j++){const l=(16+40*q)*(.7+.4*welle),x=(streu(i*13+j)*150+j*150+Math.sin(t*.45+i)*9*q)%(W+60)-30;g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-(1+4*q)*welle*s,x+l,y)}g.stroke()}
+  g.save();g.translate(W*(.12+.6*p),y0+d*.05+Math.sin(t*.8)*.8);g.rotate(Math.sin(t*.7)*.03*(.5+welle));g.scale(s*.8,s*.8);
+  g.fillStyle="#fdfdf8";poly(g,2,-6,2,-46,26,-8);g.fillStyle="#e8503a";poly(g,-2,-6,-2,-38,-17,-8);g.fillStyle="#7a5a36";poly(g,-20,-4,24,-4,17,5,-14,5);g.restore();
+  // Spülsaum und Sand
+  const saum=x=>strand+Math.sin(x*.012+1)*d*.03+Math.sin(t*.5)*d*.018;
+  g.fillStyle="#ffffffb3";g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,saum(x)-d*.02);g.lineTo(W,H);g.fill();
+  g.fillStyle=rgb(mische([239,215,153],[206,186,140],regen));g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,saum(x)+d*.02);g.lineTo(W,H);g.fill();
+  g.fillStyle="#c9a96480";for(let i=0;i<Math.min(60,W/9);i++)g.fillRect(streu(i+200)*W,strand+d*(.1+.6*streu(i+300)),2.4*s,1.4*s);
+  g.save();g.translate(W*.24,strand+d*.26);g.scale(s*.8,s*.8);g.fillStyle="#d9b46c";poly(g,-26,0,-20,-20,20,-20,26,0);poly(g,-12,-18,-9,-34,9,-34,12,-18);g.fillStyle="#b98f4b";kiste(g,-4,-11,8,11,4);strich(g,"#7a5a36",1.6,0,-34,0,-50);g.fillStyle="#e8503a";poly(g,0,-50,13,-45,0,-41);g.restore();
+  matt(g,regen,()=>{g.strokeStyle="#eef6fa99";g.lineWidth=1.3;g.beginPath();for(let i=0;i<Math.min(130,W/6);i++){const y=(streu(i+400)*yB+t*150*(.8+.4*streu(i+500)))%yB,x=streu(i+600)*W;g.moveTo(x,y);g.lineTo(x-2,y+11)}g.stroke()});
+}
+// Was uns umgibt: Dach und Holme im Auto, Markise und Korbwände im Strandkorb. k = Unterkante der Kopfzeile
+function malRahmen(g,W,H,szene,k,yB){
+  if(szene==="fahrt"){
+    const w=grenze(W*.05,14,60);
+    g.fillStyle="#2f3841";g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,yB);g.lineTo(W-w*.35,yB);g.quadraticCurveTo(W-w*.7,k+50,W-w*1.5,k);g.quadraticCurveTo(W*.5,k-10,w,k);g.quadraticCurveTo(w*.4,k+40,0,k+90);g.closePath();g.fill();
+    g.strokeStyle="#55626e";g.lineWidth=2.5;g.beginPath();g.moveTo(W-w*.35,yB);g.quadraticCurveTo(W-w*.7,k+50,W-w*1.5,k);g.quadraticCurveTo(W*.5,k-10,w,k);g.quadraticCurveTo(w*.4,k+40,0,k+90);g.stroke();
+    if(W>1000&&H>600){const x=W*.17;g.fillStyle="#1d242b";g.fillRect(x-4,k-8,8,18);kiste(g,x-72,k+6,144,42,12);g.fillStyle="#b9dbe6";kiste(g,x-66,k+12,132,30,8);g.fillStyle="#86bd5c";kiste(g,x-66,k+30,132,12,6);g.fillStyle="#5b6771";poly(g,x-8,k+30,x+8,k+30,x+26,k+42,x-26,k+42)}
+  }else{
+    const w=grenze(W*.05,13,80);
+    for(const s of [0,1]){g.save();if(s){g.translate(W,0);g.scale(-1,1)}
+      g.beginPath();g.moveTo(0,0);g.lineTo(w*1.25,0);g.quadraticCurveTo(w*.9,H*.45,w*1.1,yB+4);g.lineTo(0,yB+4);g.closePath();g.fillStyle="#d2a35c";g.fill();
+      g.save();g.clip();g.strokeStyle="#a97b3c";g.lineWidth=1.6;g.beginPath();for(let y=-w*1.3;y<yB+w;y+=11){g.moveTo(0,y);g.lineTo(w*1.3,y+w*1.3);g.moveTo(0,y+w*1.3);g.lineTo(w*1.3,y)}g.stroke();g.restore();
+      g.strokeStyle="#8a6230";g.lineWidth=3;g.beginPath();g.moveTo(w*1.25,0);g.quadraticCurveTo(w*.9,H*.45,w*1.1,yB+4);g.stroke();g.restore()}
+    const n=Math.max(7,Math.round(W/52)|1),b=W/n;for(let i=0;i<n;i++){g.fillStyle=i%2?"#f0e8d2":"#2380c4";g.beginPath();g.moveTo(i*b,0);g.lineTo(i*b+b+.5,0);g.lineTo(i*b+b+.5,k-2);g.arc(i*b+b/2,k-2,b/2,0,Math.PI);g.closePath();g.fill()}
+    g.fillStyle="#1d669f";g.fillRect(0,0,W,k-9);g.fillStyle="#14202b33";g.fillRect(0,k-9,W,3);
+  }
+}
+// Die eigenen Hände: Krebsschere oder Seehundflosse, greift von unten über die Kante. Etwa 50 breit und 72 hoch
+function malHand(g,wer){
+  if(wer===0){
+    strich(g,"#d94a30",17,8,16,3,-10);g.fillStyle="#ef5f40";ell(g,0,-22,20,17);
+    g.beginPath();g.moveTo(-19,-22);g.bezierCurveTo(-31,-54,-8,-74,11,-68);g.bezierCurveTo(-2,-56,-3,-44,3,-31);g.closePath();g.fill();
+    g.beginPath();g.moveTo(3,-31);g.bezierCurveTo(8,-46,15,-54,26,-55);g.bezierCurveTo(31,-40,27,-24,17,-14);g.closePath();g.fill();
+    g.fillStyle="#ff8a66";ell(g,-12,-42,4,12,.25);
+  }else{
+    g.fillStyle="#7b82b0";g.beginPath();g.moveTo(-18,18);g.bezierCurveTo(-26,-22,-20,-62,2,-66);g.bezierCurveTo(24,-62,24,-20,17,18);g.closePath();g.fill();
+    strich(g,"#5c628c",2.6,-6,-50,-8,-28);strich(g,"#5c628c",2.6,5,-51,6,-28);g.fillStyle="#9aa0c8";ell(g,-13,-34,2.6,12,.12);
+  }
+}
+const brettHoehe=h=>Math.min(h*.4,96);
+/* Steht still und wird nur neu gemalt, wenn sich etwas ändert: Armaturenbrett oder Tischkante, dazu die Hände.
+   ich und fahrer = 0 Krebs, 1 Seehund, 2 niemand von beiden (dann lenkt die Möwe) */
+function malVorn(g,W,H,szene,ich,fahrer,p){
+  const s=grenze(H/170,.42,1.35),b=brettHoehe(H),y=H-b;
+  if(szene==="fahrt"){
+    g.fillStyle=verlauf(g,y,H,"#4b5864","#2b343d");g.beginPath();g.moveTo(0,H);g.lineTo(0,y-b*.16);g.quadraticCurveTo(W*.16,y-b*.3,W*.32,y);g.quadraticCurveTo(W*.65,y-b*.08,W,y+b*.1);g.lineTo(W,H);g.fill();
+    g.strokeStyle="#6d7b87";g.lineWidth=2;g.beginPath();g.moveTo(0,y-b*.16);g.quadraticCurveTo(W*.16,y-b*.3,W*.32,y);g.quadraticCurveTo(W*.65,y-b*.08,W,y+b*.1);g.stroke();
+    // Anzeige: wie weit ist es noch?
+    const ax=W*.56,ab=W*.22,ah=grenze(b*.42,10,30),ay=y+b*.24;g.fillStyle="#14202b";kiste(g,ax,ay,ab,ah,ah*.3);
+    const l=ax+ah*.6,r=ax+ab-ah*.9,m=ay+ah*.62;strich(g,"#5d6b77",ah*.14,l,m,r,m);strich(g,"#ffd21f",ah*.14,l,m,l+(r-l)*p,m);g.fillStyle="#ffd21f";ell(g,l+(r-l)*p,m,ah*.2);g.save();g.translate(r+ah*.35,ay+ah*.86);malLeuchtturm(g,1,ah/88);g.restore();
+    // Lenkrad links, von der Fahrerseite angeschnitten
+    const R=88*s,cx=Math.max(W*.07,R*.35),cy=H+R*.12;
+    g.lineWidth=13*s;g.strokeStyle="#14202b";g.beginPath();g.arc(cx,cy,R,0,TAU);g.stroke();g.lineWidth=3*s;g.strokeStyle="#4b5864";g.beginPath();g.arc(cx,cy,R+3*s,Math.PI*1.1,Math.PI*1.9);g.stroke();
+    strich(g,"#14202b",12*s,cx-R,cy-8*s,cx+R,cy-8*s);g.fillStyle="#24303a";ell(g,cx,cy-6*s,27*s);
+    g.save();g.translate(cx+R*.72,cy-R*.66);g.rotate(-.5);g.scale(s*.62,s*.62);if(fahrer<2){g.translate(0,26);malHand(g,fahrer)}else{g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-30,30);g.bezierCurveTo(-34,-10,-8,-32,26,-26);g.bezierCurveTo(24,0,6,26,-30,30);g.fill();g.fillStyle="#3b4754";poly(g,26,-26,10,-26,20,-8)}g.restore();
+  }else{
+    // Klapptisch und gepolsterte Armlehnen
+    g.fillStyle=verlauf(g,y+b*.35,H,"#e3b873","#c8954e");g.fillRect(0,y+b*.35,W,b);g.fillStyle="#f3d197";g.fillRect(0,y+b*.35,W,3);
+    g.strokeStyle="#b78541";g.lineWidth=1.4;for(let i=1;i<3;i++){g.beginPath();g.moveTo(0,y+b*(.35+i*.22));g.lineTo(W,y+b*(.35+i*.22));g.stroke()}
+    const w=grenze(W*.1,26,130);for(const q of [0,1]){g.save();if(q){g.translate(W,0);g.scale(-1,1)}g.beginPath();g.moveTo(0,y-b*.35);g.quadraticCurveTo(w,y-b*.4,w,y+b*.3);g.lineTo(w,H);g.lineTo(0,H);g.closePath();g.clip();for(let i=0;i<6;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(i*w/5,0,w/5+.5,H)}g.restore()}
+  }
+  for(const q of [0,1]){
+    const x=q?W*.88:W*(szene==="fahrt"?.45:.12),n=grenze(H*.0086,.47,1.25);g.save();g.translate(x,H-2);g.scale(n*(q?-1:1),n);g.rotate(.1);
+    if(q&&szene==="korb"&&H>90){g.fillStyle="#e3a75a";poly(g,-6,-78,18,-78,8,-30);g.fillStyle="#ffb3c4";ell(g,6,-85,14,13);g.fillStyle="#fdf3d8";ell(g,3,-101,11,10)}
+    malHand(g,ich);g.restore();
+  }
+}
+
 /* ============ TON ============ alles selbst zusammengesetzt, nichts geladen */
 let ac=null,laut=null,musik=null,naechster=0,stelle=0;
 const LIED=[[71,2],[69,1],[67,3],[69,1],[71,1],[72,1],[74,3],[76,2],[74,1],[72,2],[69,1],[71,3],[67,3],[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[69,1],[62,3],[67,1],[69,1],[71,1],[72,2],[69,1],[67,5],[0,1]];
@@ -789,6 +985,24 @@ const sichern=()=>{try{localStorage.setItem(SPEICHER,schreibStand(S))}catch(e){}
 const wurfText=(s,r)=>s.text.replace("{wer}",S.namen[r.wer]);
 let ansicht="start",wurfUhr=0,sperreBis=0,zeigP=0,schnabel=0;
 const sperre=(ms=350)=>{sperreBis=performance.now()+ms}, gesperrt=()=>performance.now()<sperreBis;
+
+/* ---- Sicht ---- eigener Merkzettel, damit der Spielstand nie berührt wird. Ohne Merkzettel gilt die Ich-Sicht. */
+const SICHTSPEICHER="zwickmoewe-sicht";
+let sicht=(()=>{try{return localStorage.getItem(SICHTSPEICHER)==="klassisch"?"klassisch":"ich"}catch(e){return "ich"}})();
+function setzeSicht(){
+  document.documentElement.dataset.sicht=sicht;
+  for(const b of document.querySelectorAll("[data-sicht-knopf]"))b.textContent=sicht==="ich"?"Sicht: Ich":"Sicht: Klassisch";
+}
+function wechsleSicht(){
+  sicht=sicht==="ich"?"klassisch":"ich";try{localStorage.setItem(SICHTSPEICHER,sicht)}catch(e){}
+  setzeSicht();if(ansicht==="spiel")passeSchrift();malAlles();
+}
+// Auto oder Strandkorb? Bei „Alles gemischt“ entscheidet die Frage.
+function szeneJetzt(){
+  const R=S.reise,f=R&&R.runde&&frageMit(R.runde.frage),da=!!R&&R.angekommen;
+  if(S.bereich==="gemischt")return (f?f.bereich==="fehmarn":da||R&&R.verlauf.length%2)?"korb":"fahrt";
+  return S.bereich==="fehmarn"||da?"korb":"fahrt";
+}
 
 function zeige(name){
   ansicht=name;for(const id of ["start","spiel","ende"])$(id).hidden=id!==name;
@@ -923,16 +1137,18 @@ $("wahlA").onclick=()=>tippe(0);$("wahlB").onclick=()=>tippe(1);$("weiter").oncl
 $("moewe").onclick=()=>{klang.kraeh();schnabel=1;setTimeout(()=>schnabel=0,450)};
 function wechsleTon(){S.ton=(S.ton+2)%3;weck();maleTon();sichern();if(S.ton)klang.tipp()}
 for(const b of document.querySelectorAll("[data-ton]"))b.onclick=wechsleTon;
+for(const b of document.querySelectorAll("[data-sicht-knopf]"))b.onclick=wechsleSicht;
 // Ein Tipp während des Wurfs überspringt ihn nur. Er darf nicht gleich eine Antwort auslösen.
 $("spiel").addEventListener("click",e=>{if(e.target.closest(".kopf"))return;if(beendeWurf()){e.stopPropagation();e.preventDefault()}},true);
 
-/* ---- Tastatur ---- A/B, Pfeile, Leertaste, Z zurück, V vorlesen, M Ton, Esc Menü */
+/* ---- Tastatur ---- A/B, Pfeile, Leertaste, Z zurück, L vorlesen, V Sicht, M Ton, Esc Menü */
 addEventListener("keydown",e=>{
   weck();
   if(e.target.matches("input:not([type=radio]):not([type=checkbox])")||e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.key.toLowerCase(),druck=t==="enter"||t===" ",amKnopf=!!e.target.closest("button");
   if(e.repeat){if(druck)e.preventDefault();return}
   if(t==="m"){wechsleTon();return}
+  if(t==="v"){wechsleSicht();return}
   if(ansicht==="start"){if(t==="enter"&&!amKnopf){e.preventDefault();losfahren()}return}
   if(ansicht==="ende"){if(druck&&!amKnopf){e.preventDefault();$("weiterspielen").click()}else if(t==="escape")zumMenue();return}
   if(t==="escape"){zumMenue();return}
@@ -940,35 +1156,58 @@ addEventListener("keydown",e=>{
   if(t==="a"||t==="1"||t==="arrowleft"||t==="arrowup"){e.preventDefault();tippe(0)}
   else if(t==="b"||t==="2"||t==="arrowright"||t==="arrowdown"){e.preventDefault();tippe(1)}
   else if(t==="z"||t==="backspace"){e.preventDefault();zurueck()}
-  else if(t==="v")sprich();
+  else if(t==="l")sprich();
   else if(druck&&!amKnopf){e.preventDefault();weiter()}
 });
 addEventListener("pointerdown",weck,{passive:true});addEventListener("click",weck,true);
 
 /* ---- Bilder ---- */
-function male(c,fn){
+function male(c,fn,scharf=2.5){
   const b=c.clientWidth,h=c.clientHeight;if(!b||!h)return;
-  const k=Math.min(2.5,devicePixelRatio||1),W=Math.round(b*k),H=Math.round(h*k);
+  const k=Math.min(scharf,devicePixelRatio||1),W=Math.round(b*k),H=Math.round(h*k);
   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);fn(g,b,h);
 }
 let zeit=1;
+// Ich-Sicht: weg = gefahrene Meter, horizont gleitet, wetter blendet über, vornStand = womit #strecke zuletzt gemalt wurde
+let weg=0,tempo=2,horizont=0,wetter=null,vornStand="";
+const wetterZiel=()=>WETTER[Math.floor(Math.max(0,(S.reise?S.reise.verlauf.length:0)-(S.reise&&S.reise.runde&&fertig(S.reise)?1:0))/2)%WETTER.length];
+function malIch(rollt){
+  const R=S.reise,r=R.runde,szene=szeneJetzt(),st=$("strecke"),b=st.clientWidth,h=st.clientHeight,oben=$("schilder").getBoundingClientRect().bottom-12,yB=st.getBoundingClientRect().bottom-brettHoehe(h);
+  document.documentElement.dataset.szene=szene;
+  tempo+=((rollt?5:2)-tempo)*.05; // gemächlich, damit niemandem schlecht wird
+  const ziel=oben+(yB-oben)*(szene==="fahrt"?.5:.42);horizont=ruhig()||!horizont||Math.abs(ziel-horizont)>160?ziel:horizont+(ziel-horizont)*.08;
+  wetter=ruhig()||!wetter?wetterZiel():mische(wetter,wetterZiel(),.03);
+  const kopf=document.querySelector(".kopf").getBoundingClientRect().bottom+6;
+  male($("ich"),(g,W,H)=>{
+    if(szene==="fahrt")malFahrt(g,W,H,horizont,yB,R.angekommen?1:zeigP,zeit,weg);else malMeer(g,W,H,horizont,yB,zeigP,zeit,wetter);
+    malRahmen(g,W,H,szene,kopf,yB+brettHoehe(h));
+  },1.5);
+  // Vorn sitzt, wer das Handy hält. Im Auto lenkt der andere, ohne Vorlesemodus die Möwe.
+  const plan=planVon(R),ich=r.vorlesen?r.handy:plan[Math.min(1,r.wahl.length)].wer,fahrer=r.vorlesen?1-r.handy:2;
+  const stand=[b,h,devicePixelRatio,szene,ich,fahrer,Math.round(zeigP*300)].join();if(stand===vornStand)return;
+  vornStand=stand;male(st,(g,W,H)=>malVorn(g,W,H,szene,ich,fahrer,R.angekommen?1:zeigP));
+}
 const vogel=(id,auf)=>male($(id),(g,b)=>{const s=b/112;g.translate(b*.53,b);g.scale(s,s);malMoewe(g,zeit,auf)});
 function malBewegtes(){
   if(ansicht==="start"){
     vogel("moeweStart",Math.max(0,Math.sin(zeit*1.3)-.8)*4);
-    male($("streckeStart"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,ruhig()?.3:zeit*.03%1,zeit,S.bereich==="fehmarn",true)});
+    if(sicht==="ich")male($("streckeStart"),(g,b,h)=>{if(S.bereich==="fehmarn")malMeer(g,b,h,h*.42,h*1.15,ruhig()?.3:zeit*.02%1,zeit,WETTER[0]);else malFahrt(g,b,h,h*.42,h*1.05,ruhig()?.3:zeit*.02%1,zeit,weg)});
+    else male($("streckeStart"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,ruhig()?.3:zeit*.03%1,zeit,S.bereich==="fehmarn",true)});
   }else if(ansicht==="spiel"){
     vogel("moewe",schnabel);
     const z=fortschritt(),rollt=Math.abs(z-zeigP)>.002;zeigP=ruhig()||!rollt||z<zeigP?z:zeigP+(z-zeigP)*.06;
+    if(sicht==="ich"){malIch(rollt);return}
+    vornStand="";
     male($("strecke"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,zeigP,zeit,S.bereich==="fehmarn"||S.reise.angekommen,rollt)});
   }else male($("bild"),(g,b,h)=>{
     // Je ähnlicher die beiden ticken, desto näher rücken sie zusammen
     const z=zaehle(S.reise.verlauf),p=(z.prozent??z.ratProzent??50)/100,k=h/210,W=b/k;g.scale(k,k);
+    if(sicht==="ich"){malMeer(g,W,210,112,236,.9,zeit,WETTER[0]);malRahmen(g,W,210,"korb",16,210)}else{
     g.fillStyle="#fff3b0";ell(g,W*.82,48,24);
     g.fillStyle="#2f8fb5";g.fillRect(0,118,W,60);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect((i*53+Math.sin(zeit+i)*5)%W,126+(i*9)%28,18,2);
     g.fillStyle="#efd799";g.beginPath();g.moveTo(0,210);g.lineTo(0,160);g.quadraticCurveTo(W*.5,142,W,164);g.lineTo(W,210);g.fill();
-    g.save();g.translate(W*.1,162);malLeuchtturm(g,zeit,1.5);g.restore();
+    g.save();g.translate(W*.1,162);malLeuchtturm(g,zeit,1.5);g.restore()}
     const d=36+(1-p)*Math.min(110,W/2-86);
     for(const [i,x] of [[0,-d],[1,d]]){g.save();g.translate(W/2+x,196-Math.abs(Math.sin(zeit*3+i))*7*p);g.scale(1.12,1.12);FIGUREN[i](g,zeit+i);g.restore()}
     g.save();g.translate(W/2+8,88+Math.sin(zeit*2)*3);g.scale(.62,.62);malMoewe(g,zeit,.25+.25*Math.sin(zeit*6));g.restore();
@@ -976,14 +1215,14 @@ function malBewegtes(){
 }
 function malAlles(){for(const c of document.querySelectorAll("[data-figur]"))malKopf(c,+c.dataset.figur);malBewegtes()}
 let zuletzt=0;
-function bild(ms){requestAnimationFrame(bild);if(document.hidden||ruhig()||ms-zuletzt<30)return;zeit+=Math.min(.1,(ms-zuletzt)/1000);zuletzt=ms;malBewegtes()}
+function bild(ms){requestAnimationFrame(bild);if(document.hidden||ruhig()||ms-zuletzt<(sicht==="ich"?46:30))return;const dt=Math.min(.1,(ms-zuletzt)/1000);zeit+=dt;weg+=dt*tempo;zuletzt=ms;malBewegtes()}
 let messUhr=0;
 addEventListener("resize",()=>{clearTimeout(messUhr);messUhr=setTimeout(()=>{if(ansicht==="spiel")maleSpiel();else malAlles()},60)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){still();if(ac)ac.suspend().catch(()=>{})}else if(ac&&S.ton)ac.resume().catch(()=>{})});
 if(ruheFrage.addEventListener)ruheFrage.addEventListener("change",()=>{beendeWurf();malAlles()});
 
 if(mund)try{sucheStimme();if(mund.addEventListener)mund.addEventListener("voiceschanged",sucheStimme);else mund.onvoiceschanged=sucheStimme}catch(e){}
-maleEinstellungen();zeige("start");requestAnimationFrame(bild);
+setzeSicht();maleEinstellungen();zeige("start");requestAnimationFrame(bild);
 </script>
 </body>
 </html>
