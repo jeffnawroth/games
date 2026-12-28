@@ -195,6 +195,42 @@ const FAELLE = {
     for(const l of L) l.sende({ a:"weg" });
     await G.weg();
   },
+  async anpfiff(){ // Flutlichtpokal: ein Gerät rechnet, fällt es aus, übernimmt ein anderes
+    const L = [], a = new Geraet("Anna"), { code } = await a.ruf("runde/neu", { spiel:"flutlichtpokal" });
+    for(const n of ["Anna","Anton","Arno","Alma","Axel"]) L.push(await (n==="Anna" ? a : new Geraet(n)).leitung(code));
+    const [A,B,C,D,E] = L, sp = l => l.raum().sp, ende = (l, tore=[2,1], mehr={}) => l.sende({ a:"ende", lauf:l.raum().lauf, tore, ...mehr });
+    const lebe = (...l) => { const w = setInterval(() => l.forEach((x,i) => x.sende({ a:"z", t:Date.now()-x.raum().um, d:[i+1,0,0] })), 500); return () => clearInterval(w); };
+    A.sende({ a:"wahl", wahl:{ teams:1, dauer:0 } }); await losgehts(...L);
+    const s = sp(A), seiten = s.leute.map(l => l.seite);
+    pruefe("Wer öffnet, rechnet", s.wirt===1 && s.minuten===3);
+    pruefe("Alle Figuren verschieden", new Set(s.leute.map(l => l.fig)).size===5 && s.leute.every(l => l.fig>=0 && l.fig<10), s.leute);
+    pruefe("Zu fünft gibt es immer zwei Mannschaften", !s.zusammen && [2,3].includes(seiten.filter(x => x).length), s);
+    pruefe("Alle bekommen dieselbe Aufstellung", L.every(l => JSON.stringify(sp(l))===JSON.stringify(s)));
+    A.sende({ a:"z", t:300, d:Array(122).fill(-1234.56) }); pruefe("Der ganze Spielstand kommt an", await B.bis(() => B.alles.some(m => m.a==="z" && m.n===1 && m.d.length===122)));
+    ende(B); ende(A); ende(A, [2,"1"]); await warte(300); pruefe("Falsches Gerät und zu frühes Ende zählen nicht", A.raum().phase==="lauf");
+    let halt = lebe(C, B, D, E), um = Date.now(); // Anna ist still, die anderen nicht
+    pruefe("Ist der Wirt still, übernimmt jemand anders", await B.bis(() => sp(B).wirt!==1, 12e3) && Date.now()-um<9e3 && A.raum().phase==="lauf" && [2,3,4,5].includes(sp(B).wirt), sp(B)); halt();
+    const w = L[sp(B).wirt-1]; halt = lebe(...L.filter(l => l!==w)); w.sende({ a:"weg" });
+    pruefe("Verlässt der Wirt die Runde, geht es sofort weiter", await A.bis(() => L[sp(A).wirt-1]!==w, 3e3) && A.raum().phase==="lauf", sp(A)); halt();
+    const rest = L.filter(l => l!==w); for(const l of rest.slice(1)) l.sende({ a:"weg" });
+    pruefe("Bleibt eine Person übrig, ist Schluss, zu kurz für einen Sieg", await rest[0].bis(phase("ergebnis")) && rest[0].raum().ergebnis.sieger===null && rest[0].raum().ergebnis.grund==="abbruch", rest[0].raum().ergebnis);
+    rest[0].sende({ a:"weg" });
+  },
+  async abpfiff(){ // dieselbe Art ohne Netz: Endstand, Unentschieden, gemeinsam gegen den Computer, Aufgeben
+    const { ARTEN, SPIELE } = await import("../server/runden.js"), art = ARTEN.anpfiff;
+    const neu = (n, wahl={}, seit=200e3) => { const r = { spiel:"flutlichtpokal", chef:1, seed:5, wahl:{ teams:0, dauer:0, ...wahl }, um:Date.now()-seit, plaetze:Array.from({ length:n }, (_,i) => ({ nr:i+1, dabei:true, da:true, zuletzt:Date.now() })) }; art.start(r, r.um); return r; };
+    const ende = (r, tore, mehr={}) => art.melde(r, r.plaetze[0], { a:"ende", tore, ...mehr }, Date.now());
+    let r = neu(4); pruefe("Zwei gegen zwei", r.sp.leute.filter(l => l.seite).length===2);
+    ende(r, [1,3], { eigene:[0,1,2,0] }); let e = art.ergebnis(r); const blau = r.sp.leute.filter(l => l.seite===1).map(l => l.nr);
+    pruefe("Die Mannschaft mit mehr Toren gewinnt zusammen", art.fertig(r) && e.sieger.join()===blau.join() && e.zeilen.find(z => z.nr===3).tore===2 && e.zeilen.every(z => z.platz===(blau.includes(z.nr)?1:2)), e);
+    pruefe("Ein Ende reicht", !ende(r, [9,0]) && r.sp.tore.join()==="1,3");
+    r = neu(2); ende(r, [2,2]); e = art.ergebnis(r); pruefe("Unentschieden gewinnt niemand", e.sieger===null && e.zeilen.every(z => z.platz===1), e);
+    r = neu(4, { teams:1 }); pruefe("Alle zusammen", r.sp.zusammen && r.sp.leute.every(l => l.seite===0)); ende(r, [2,0]); pruefe("Alle gewinnen", art.ergebnis(r).sieger.length===4);
+    r = neu(3, { teams:1 }); ende(r, [0,1]); e = art.ergebnis(r); pruefe("Gegen den Computer kann man verlieren", e.sieger===null && e.zeilen.every(z => z.platz===2), e);
+    r = neu(2); r.plaetze[1].aus = true; e = art.ergebnis(r); pruefe("Wer aufgibt, verliert", art.fertig(r) && e.sieger?.join()==="1" && e.grund==="aufgegeben", e);
+    r = neu(2, {}, 100e3); pruefe("Zu frühes Ende zählt nicht", !ende(r, [5,0])); r.sp.bis = Date.now()-1; art.weiter(r, Date.now()); pruefe("Nach der Höchstzeit ist Schluss ohne Sieg", art.fertig(r) && art.ergebnis(r).sieger===null);
+    pruefe("Höchstzeit passt in den Durchgang", SPIELE.flutlichtpokal.minuten.every(m => m*90+240<=SPIELE.flutlichtpokal.dauer));
+  },
   async rechnung(){ // Ausgang eines Elfmeters: Spiel und Server müssen immer dasselbe ausrechnen
     const { elfmeter } = await import("../server/runden.js"), t = await (await import("node:fs/promises")).readFile(new URL("../pupspokal/index.html", import.meta.url), "utf8");
     const imSpiel = new Function(t.slice(t.indexOf("/* ===== LOGIK-ANFANG"), t.indexOf("/* ===== LOGIK-ENDE"))+`;return (w,k,l) => {

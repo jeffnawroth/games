@@ -1295,7 +1295,7 @@ function malFreund(id,px=54){
   papier(g,c.width/s/2-1,h+7,b,h,malen,2.2);return c;
 }
 const ZUSAMMEN={ // Was in welchem Spiel gemeinsam geht. Den Rest macht runde.js im Spiel
-  gurkenblitz:"Rennen",kometenhuepfer:"Wettlauf",pupspokal:"Elfmeterschießen",happsahoi:"Hai gegen Boote",klotzmos:"Wettlauf",zwickmoewe:"Gleich gedacht?",
+  gurkenblitz:"Rennen",kometenhuepfer:"Wettlauf",pupspokal:"Elfmeterschießen",happsahoi:"Hai gegen Boote",klotzmos:"Wettlauf",zwickmoewe:"Gleich gedacht?",flutlichtpokal:"5 gegen 5",
 };
 const spielName=o=>SPIELE.find(s=>s.ordner===o)?.name||o;
 const knopf=(text,tun,art="")=>{const k=neu("button","knopf "+art,text);k.type="button";k.onclick=tun;return k};

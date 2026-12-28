@@ -126,6 +126,7 @@ details{border-top:1px solid var(--linie);margin-top:6px}summary{padding:12px 0;
   #oben{gap:6px}#stand:not(.liste){font-size:21px;min-height:42px}#stand:not(.liste)>span{padding:0 9px}#stand .z{font-size:25px;padding:0 9px}#stand.liste{min-width:150px}#knoepfe{flex-wrap:wrap;justify-content:flex-end;width:158px}#ansage{bottom:36%}.laeuft #ansage{top:27%}#knoepfe button{padding:0 10px}#msg .blatt{padding:22px 18px}#touch{--ou:max(26px,env(safe-area-inset-bottom))}#t_pass{bottom:calc(var(--ou) + 30px);right:calc(var(--or) + 92px)}#t_schuss,#t_hecht{width:86px;height:86px}#t_graetsche{bottom:calc(var(--ou) + 98px);width:76px;height:76px;right:calc(var(--or) + 4px)}#t_pass{width:76px;height:76px}#t_links,#t_rechts{width:84px;height:84px}#t_rechts{left:calc(var(--ol) + 92px)}}
 @media (max-width:380px) and (orientation:portrait){#stand:not(.liste){font-size:18px}#stand:not(.liste)>span{padding:0 7px}#stand .z{font-size:22px;padding:0 7px}#uhr{font-size:23px}#knoepfe{width:140px}#knoepfe button{padding:0 7px;font-size:15px}}
 @media (max-width:420px){#figuren svg{width:42px;height:49px}.reihe button{font-size:16px;padding:5px 4px}.haupt{padding:0 14px}}
+@media (max-width:420px),(max-width:900px) and (orientation:landscape){.fuss{gap:6px}.fuss>*{flex:0 1 auto;min-width:0;padding-left:9px;padding-right:9px;text-align:center}.fuss .haupt{flex:1 0 auto;font-size:21px}.fuss .neben{font-size:15px;line-height:1.1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,7 +166,7 @@ details{border-top:1px solid var(--linie);margin-top:6px}summary{padding:12px 0;
     <div class="wahl"><span>Sicht</span><div class="reihe" data-w="sicht"><button data-v="ich">Ich</button><button data-v="schulter">Verfolger</button><button data-v="klassisch">Klassisch</button></div></div>
     <details><summary>Steuerung und Regeln</summary><div id="hilfe"></div></details>
   </div>
-  <div class="fuss"><button class="haupt" id="los">Anpfiff</button><button class="neben" id="mTon"></button><a class="neben" href="../index.html">Alle Spiele</a></div>
+  <div class="fuss"><button class="haupt" id="los">Anpfiff</button><button class="neben" id="bZusammen" hidden>Mit Freunden spielen</button><button class="neben" id="mTon"></button><a class="neben" href="../index.html">Alle Spiele</a></div>
 </main>
 <section id="msg" class="tafel" hidden><div class="blatt" role="dialog" aria-labelledby="mTitel"></div></section>
 <div id="fehler" hidden><div><h2></h2><p></p><a class="neben" href="../index.html">Alle Spiele</a></div></div>
@@ -214,7 +215,8 @@ const imStrafraum=(x,z,torZ)=>abs(x)<STRAF.b&&abs(z-torZ)<STRAF.t;
 
 /* ============ SPIEL ANLEGEN ============
    modus: "mini" oder "fuenf". form (nur Mini-WM): "einzel" oder "paar".
-   menschen: [{fig, rolle:"feld"|"tor"}], höchstens zwei. zusammen: spielen zwei Menschen in einem Team? */
+   menschen: [{fig, rolle:"feld"|"tor", seite?}]. Am selben Gerät höchstens zwei, in einer Runde mit Freunden mehr, dann steht die Seite dabei.
+   zusammen: spielen zwei Menschen in einem Team? */
 function neu({modus="mini",form="einzel",menschen=[],zusammen=true,minuten=5,seed=1,flitzer=1,einlauf=true}={}){
   const S={modus,form,menschen:menschen.map(m=>({...m})),zusammen,minuten,flitzer,r:wuerfel(seed),t:0,ev:[],M:null,tafel:null,runde:-1,seiten:[],drin:[],raus:[],paraden:0,sieger:-1,torwartRaus:false};
   const r=S.r,ich=menschen.map(m=>m.fig),torMensch=menschen.findIndex(m=>m.rolle==="tor");
@@ -231,7 +233,7 @@ function neu({modus="mini",form="einzel",menschen=[],zusammen=true,minuten=5,see
     S.drin=S.seiten.map((_,i)=>i);naechsteRunde(S);
   }else{
     const rest=mischen(r,[...Array(10).keys()].filter(f=>!ich.includes(f))),A=[],Z=[];
-    menschen.forEach((m,i)=>(i===1&&!zusammen?Z:A).push(m.fig));
+    menschen.forEach((m,i)=>((m.seite??(i===1&&!zusammen?1:0))?Z:A).push(m.fig));
     while(A.length<5)A.push(rest.pop());while(Z.length<5)Z.push(rest.pop());
     S.seiten=[{nr:0,name:"Rot",fig:A},{nr:1,name:"Blau",fig:Z}];S.drin=[0,1];
     fuenfAnlegen(S,einlauf);
@@ -347,9 +349,9 @@ function feldspieler(S,M,p,e){
     p.alt=wink(p.alt+klemm(wink(w-p.alt),-6*DT,6*DT));if(abs(wink(w-p.alt))<.2)p.haken=true;
   }else p.alt=p.a;
   const elfer=hat&&M.schon&&M.schon.elfer;
-  let v=tempo(M,p);const g=M.besitzer;
+  let v=tempo(M,p);const g=M.besitzer,damals=sieht(S,M,p),B=damals?damals.b:b;
   if(p.mensch>=0&&g&&g.mensch<0&&g!==p&&g.seite!==p.seite&&!g.halten&&l>.3){ // Wer auf den Ballführenden zuläuft, kommt auch hin: etwas Tempo und ein wenig Lenkhilfe
-    const vor=.12,dx=b.x+g.vx*vor-p.x,dz=b.z+g.vz*vor-p.z,d=hypot(dx,dz)||1;
+    const vor=.12,dx=B.x+g.vx*vor-p.x,dz=B.z+g.vz*vor-p.z,d=hypot(dx,dz)||1;
     if(d<5&&(x*dx+z*dz)/(d*l)>.35){v*=1.18;if(d<3.2){const h=.85,n=hypot(x,z);x=mix(x,dx/d*n,h);z=mix(z,dz/d*n,h)}}
   }else if(hat&&p.mensch<0&&M.spieler.some(q=>q.mensch>=0&&q.rolle==="feld"&&q.seite!==p.seite&&abst(p,q)<2.2))v*=.76;
   laufe(p,elfer?0:x,elfer?0:z,v,hat?8.5:7);
@@ -362,9 +364,9 @@ function feldspieler(S,M,p,e){
     p.laedt=false;p.ladung=0;
     if(e.pass&&p.mensch>=0&&p.ruf<=0){p.ruf=1.6;S.ev.push(["ruf",p.fig])}
     if(e.graetsche&&p.pause<=0){p.zustand="graetsche";p.zt=0;p.pause=1.9;p.getroffen=false;p.traf=false;
-      const d=hypot(b.x-p.x,b.z-p.z);if(l<.2||d<3.2&&d>.3&&cos(wink(atan2(b.x-p.x,b.z-p.z)-atan2(x,z)))>.5){const v=p.mensch>=0?min(.4,d/8):.12;p.a=atan2(b.x+b.vx*v-p.x,b.z+b.vz*v-p.z)}else p.a=atan2(x,z);
+      const d=hypot(B.x-p.x,B.z-p.z);if(l<.2||d<3.2&&d>.3&&cos(wink(atan2(B.x-p.x,B.z-p.z)-atan2(x,z)))>.5){const v=p.mensch>=0?min(.4,d/8):.12;p.a=atan2(B.x+b.vx*v-p.x,B.z+b.vz*v-p.z)}else p.a=atan2(x,z);
       p.gv=max(6.4,hypot(p.vx,p.vz)+1.7);S.ev.push(["graetsche",p.fig]);return}
-    if(e.ab&&p.pause<=0){p.zustand="abnehmen";p.zt=0;p.pause=p.mensch>=0?.55:.95;p.getroffen=false;const d=hypot(b.x-p.x,b.z-p.z);if(d<2.4)p.a=atan2(b.x-p.x,b.z-p.z);S.ev.push(["stochern",p.fig]);return}
+    if(e.ab&&p.pause<=0){p.zustand="abnehmen";p.zt=0;p.pause=p.mensch>=0?.55:.95;p.getroffen=false;const d=hypot(B.x-p.x,B.z-p.z);if(d<2.4)p.a=atan2(B.x-p.x,B.z-p.z);S.ev.push(["stochern",p.fig]);return}
   }
 }
 function treten(S,M,p,art,x,z,l){p.zustand=art;p.zt=0;p.tritt=false;p.rx=l>.25?x/l:sin(p.a);p.rz=l>.25?z/l:cos(p.a);if(art==="pass"&&l>.25)p.a=atan2(x,z)}
@@ -376,7 +378,7 @@ function busy(S,M,p){
     if(!p.tritt&&t>(p.zustand==="schuss"?.15:.08)){p.tritt=true;if(M.besitzer===p&&M.stand==="spiel"){if(p.zustand==="schuss")schiessen(S,M,p);else passen(S,M,p)}}
     if(t>(p.zustand==="schuss"?.46:.3))frei();
   }else if(p.zustand==="abnehmen"){
-    const q=M.besitzer,ich=p.mensch>=0;if(ich&&!p.getroffen&&t<.3&&q&&q!==p)schaue(p,atan2(b.x-p.x,b.z-p.z),14);
+    const q=M.besitzer,ich=p.mensch>=0;if(ich&&!p.getroffen&&t<.3&&q&&q!==p){const B=sieht(S,M,p)?.b||b;schaue(p,atan2(B.x-p.x,B.z-p.z),14)}
     laufe(p,sin(p.a),cos(p.a),t<(ich?.3:.2)&&!(ich&&p.getroffen)?(ich?max(5.4,(q?hypot(q.vx,q.vz):0)+2.4):4.6):1.5,ich?14:9);
     if(!p.getroffen&&t>(ich?.03:.07)&&t<(ich?.34:.26)&&M.stand==="spiel")stochern(S,M,p);
     if(t>.42)frei();
@@ -402,10 +404,11 @@ function nimm(S,M,p,wie){
 }
 /* Ball sauber vom Fuß spitzeln. Es zählt, ob der Fuß den Ball erreicht: Wer den Körper dazwischenstellt, schützt ihn. */
 function stochern(S,M,p){
-  const q=M.besitzer,b=M.ball,f=spitze(p),d=hypot(f.x-b.x,f.z-b.z),mensch=p.mensch>=0;
+  if(S.schatten)return;
+  const q=M.besitzer,b=M.ball,f=spitze(p),damals=sieht(S,M,p),B=damals?damals.b:b,Q=damals&&damals.q||q,d=hypot(f.x-B.x,f.z-B.z),mensch=p.mensch>=0;
   if(!q||q===p||q.halten||q.schutz>(mensch?.2:0)||M.schon&&M.schon.seite===q.seite||q.seite===p.seite)return;
   if(b.y>.8||d>(mensch?.9:.56))return;
-  const naeher=hypot(p.x-q.x,p.z-q.z)<hypot(p.x-b.x,p.z-b.z)-.12; // Gegner steht zwischen mir und dem Ball
+  const naeher=hypot(p.x-Q.x,p.z-Q.z)<hypot(p.x-B.x,p.z-B.z)-.12; // Gegner steht zwischen mir und dem Ball
   p.getroffen=true;
   const chance=(naeher?(mensch?.6:.3):mensch?1.15:M.art==="mini"?.5:.62)*FIGUREN[p.fig].kampf/FIGUREN[q.fig].kampf*(q.antritt>0?.55:1);
   if(S.r()<chance){nimm(S,M,p,"abnahme");q.zustand="stolpern";q.zt=0;S.ev.push(["zweikampf",p.fig,q.fig])}
@@ -418,8 +421,8 @@ function anlaufen(S,M){
     if(p.mensch<0||p.rolle!=="feld")continue;
     let an=0;
     if(q&&q!==p&&q.rolle==="feld"&&!q.halten&&q.seite!==p.seite&&p.zustand==="frei"&&p.sperre<=0&&b.y<.8&&!(M.schon&&M.schon.seite===q.seite)){
-      const f=spitze(p),dx=b.x-p.x,dz=b.z-p.z,d=hypot(dx,dz),v=hypot(p.vx,p.vz);
-      if((d<1.15||hypot(f.x-b.x,f.z-b.z)<.75)&&v>1&&(p.vx*dx+p.vz*dz)/(v*(d||1))>.2)an=(hypot(p.x-q.x,p.z-q.z)<d-.12?.4:1)*(q.antritt>0?.5:1);
+      const damals=sieht(S,M,p),B=damals?damals.b:b,Q=damals&&damals.q||q,f=spitze(p),dx=B.x-p.x,dz=B.z-p.z,d=hypot(dx,dz),v=hypot(p.vx,p.vz);
+      if((d<1.15||hypot(f.x-B.x,f.z-B.z)<.75)&&v>1&&(p.vx*dx+p.vz*dz)/(v*(d||1))>.2)an=(hypot(p.x-Q.x,p.z-Q.z)<d-.12?.4:1)*(q.antritt>0?.5:1);
     }
     p.druck=an?(p.druck||0)+DT*an:max(0,(p.druck||0)-DT);
     if(p.druck>.1&&an&&q.schutz<=.2){p.druck=0;nimm(S,M,p,"abnahme");p.schutz=.8;q.zustand="stolpern";q.zt=0;S.ev.push(["zweikampf",p.fig,q.fig]);return}
@@ -427,9 +430,10 @@ function anlaufen(S,M){
 }
 /* Grätsche: Erst der Ball ist sauber. Erst der Mann ist ein Foul, und je härter, desto eher gibt es eine Karte. */
 function rutschen(S,M,p){
-  const b=M.ball,sx=sin(p.a),sz=cos(p.a),fx=p.x+sx*.95,fz=p.z+sz*.95,q=M.besitzer;
+  if(S.schatten)return;
+  const b=M.ball,damals=sieht(S,M,p),B=damals?damals.b:b,sx=sin(p.a),sz=cos(p.a),fx=p.x+sx*.95,fz=p.z+sz*.95,q=M.besitzer;
   if(!p.traf&&b.y<.7&&!(q&&(q.halten||q===p))&&!(q&&q.seite===p.seite)&&!(M.schon&&q&&M.schon.seite===q.seite)){
-    const u=klemm((b.x-p.x)*sx+(b.z-p.z)*sz,0,1.3),d=hypot(p.x+sx*u-b.x,p.z+sz*u-b.z);
+    const u=klemm((B.x-p.x)*sx+(B.z-p.z)*sz,0,1.3),d=hypot(p.x+sx*u-B.x,p.z+sz*u-B.z);
     if(d<(p.mensch>=0?.68:.42)&&!(q&&q.schutz>0&&p.mensch<0)){
       p.traf=true;if(q){q.sperre=.5;verlier(M,q);q.zustand=S.r()<.4?"faellt":"stolpern";q.lang=.9;q.zt=0;S.ev.push(["sauber",p.fig,q.fig])}
       M.letzter=p;M.passZiel=null;const v=6+S.r()*4,w=p.a+(S.r()-.5)*1.1;Object.assign(b,{vx:sin(w)*v,vz:cos(w)*v,vy:.8});p.sperre=.35;
@@ -447,6 +451,7 @@ function rutschen(S,M,p){
 /* ---------- Schießen und Passen ---------- */
 function weg(M,p,vx,vy,vz){const b=M.ball;M.besitzer=null;M.letzter=p;p.halten=false;p.sperre=.42;M.leer=0;b.vx=vx;b.vy=vy;b.vz=vz;if(b.y<BR)b.y=BR;M.schon=null}
 function schiessen(S,M,p){
+  if(S.schatten)return;
   const r=S.r,b=M.ball,gz=zielZ(M,p),k=p.ladung,f=FIGUREN[p.fig].schuss,dz=gz-b.z,vor=p.rz*sign(dz);
   const v=17+12*k*f,d=hypot(b.x,dz);let zx,dirz;
   if(vor>-.35&&d<34){ // aufs Tor: Die Richtungstaste wählt die Ecke, ein wenig Zielhilfe ist dabei
@@ -463,6 +468,7 @@ function passZiel(M,p,x,z,eng){
   let best=null,bw=eng;for(const q of mitspieler(M,p)){const dx=q.x-p.x,dz=q.z-p.z,d=hypot(dx,dz);if(d<1.6||d>38)continue;const c=(dx*x+dz*z)/d,w=c-d*.009;if(w>bw){bw=w;best=q}}return best;
 }
 function passen(S,M,p){
+  if(S.schatten)return;
   const b=M.ball,r=S.r,q=p.passAn&&M.spieler.includes(p.passAn)?p.passAn:passZiel(M,p,p.rx,p.rz,.45);p.passAn=null;let zx,zz,an=null;
   if(q){const d=abst(p,q),t=d/13;zx=q.x+q.vx*t*.75;zz=q.z+q.vz*t*.75;an=q}
   else{const w=mitspieler(M,p).length?13:7.5;zx=b.x+p.rx*w;zz=b.z+p.rz*w}                    // allein: Ball in den Lauf vorlegen
@@ -477,6 +483,7 @@ function ballFuehren(S,M){
   if(p.halten){const hoch=p.zustand==="wurf"&&p.zt<.2?1.75:p.zustand==="abschlag"?1:1.12;b.x=p.x+sin(p.a)*.34;b.z=p.z+cos(p.a)*.34;b.y+=(hoch-b.y)*.3;b.vx=p.vx;b.vz=p.vz;b.vy=0;return}
   const v=hypot(p.vx,p.vz),w=.46+min(1,v/6)*(.12+.3*abs(sin(p.lauf*1.02))),x0=b.x,z0=b.z,u=min(1,DT*15),tx=p.x+sin(p.a)*w,tz=p.z+cos(p.a)*w;
   b.x+=(tx-b.x)*u+p.vx*DT*.75;b.z+=(tz-b.z)*u+p.vz*DT*.75;b.y+=(BR-b.y)*.4;b.vx=(b.x-x0)/DT;b.vz=(b.z-z0)/DT;b.vy=0;
+  if(S.schatten)return;
   if(p.zustand==="faellt"||p.zustand==="graetsche"){verlier(M,p);return}
   linien(S,M);
 }
@@ -500,7 +507,7 @@ function ballFrei(S,M,tot){
   for(const p of M.spieler){
     if(p.rolle==="tor"||p.sperre>0||p.zustand!=="frei"&&p.zustand!=="abnehmen"&&p.zustand!=="pass")continue;
     if(M.schon&&M.schon.seite!==p.seite)continue;
-    const d=hypot(p.x-b.x,p.z-b.z),f=spitze(p),e=min(d,hypot(f.x-b.x,f.z-b.z)),nah=M.passZiel===p?1.05:p.mensch>=0?.86:.74;
+    const B=p.lag>0&&s<12?sieht(S,M,p)?.b:null,d=hypot(p.x-b.x,p.z-b.z),f=spitze(p),e=min(d,hypot(f.x-b.x,f.z-b.z),B?hypot(p.x-B.x,p.z-B.z):9),nah=M.passZiel===p?1.05:p.mensch>=0?.86:.74;
     if(b.y<1.15&&s<(M.passZiel===p?24:14.5)&&e<nah&&e<bd){bd=e;best=p}
     else if(s>=14.5&&d<.36&&b.y<1.75&&S.t-M.schussAb>.05&&M.letzter!==p){ // angeschossen: Ball prallt ab
       const w=atan2(b.x-p.x,b.z-p.z)+glocke(S.r)*.8,v=s*.42;b.vx=sin(w)*v;b.vz=cos(w)*v;b.vy=1.5+S.r()*2;b.dreh=0;p.sperre=.2;M.letzter=p;S.ev.push(["block",p.fig]);return}
@@ -872,7 +879,176 @@ const menschDran=S=>!!S.M&&S.M.spieler.some(p=>p.mensch>=0);
 const eigeneSeite=(S,m)=>{const f=S.menschen[m];return f?S.seiten.findIndex(s=>s.fig.includes(f.fig)):-1};
 /* Ist dieser Mensch im Turnier ausgeschieden? */
 function draussen(S,m){const f=S.menschen[m];if(S.modus!=="mini")return false;if(f.rolle==="tor")return S.torwartRaus;return S.raus.includes(eigeneSeite(S,m))}
-return{FIGUREN,LUIGI,RUNDEN,PARADEN,DT,HB,HL,TOR,TORH,BR,STRAF,FUENFER,PUNKT,KREIS,G,TEMPO_MENSCH,neu,schritt,weiter,menschDran,eigeneSeite,draussen,angriff,zielZ,raus,torRechts,klemm,mix,wink,wuerfel,glocke,mischen,passZiel,vorhersage};
+/* ============ RUNDE MIT FREUNDEN ============
+   Ein Gerät rechnet das ganze Spiel (der Wirt), die anderen (die Gäste) schicken ihre Tasten und malen den Stand, den der Wirt schickt.
+   Eine Lage ist eine Liste aus Zahlen: vorn die laufende Nummer und die Tasten, beim Wirt dahinter der ganze Spielstand.
+   Damit sich das beim Gast nicht zäh anfühlt, läuft die eigene Figur dort sofort los und wird sanft an den Wirt angeglichen.
+   Und der Wirt beurteilt einen Zweikampf danach, wo der Gegner auf dem Bildschirm des Gasts gerade war. */
+const ZUSTAND=["frei","schuss","pass","abnehmen","graetsche","stolpern","faellt","hecht","wurf","abschlag","jubel","einwerfen"],STAND=["anpfiff","spiel","einwurf","aus","tor","foul","ende"],
+  EREIGNIS=["pfiff","schuss","pass","annahme","abnahme","anstoss","freistoss","elfmeter","zweikampf","sauber","pressball","stochern","graetsche","ruf","block","pfosten","parade","gefangen","abgewehrt","hecht","wurf","abschlag","einwurf","abstoss","tor","foul","karte","uebernahme","golden","schluss","neuerball"],
+  LANG=[.9,1.5,2.6],KARTE=[null,"gelb","rot"],
+  L_ZEIT=10,L_FEST=11,L_ECHO=36,L_BALL=60,L_LEUTE=74,L_ENDE=114,    // Stellen in der Lage
+  STUFEN=[...Array(L_ENDE+8).keys()].filter(i=>!(i===L_ZEIT||i>=L_BALL&&i<L_ENDE&&(i<L_LEUTE||(i-L_LEUTE)%4<3))),WINKEL=[L_BALL+5,...Array(10).keys()].map((v,i)=>i?L_LEUTE+4*v+2:v); // was man nicht mischen darf, und was ein Winkel ist
+function netzAn(S){S.netz={platz:[...S.M.spieler],spur:[],evN:0,ev:Array(8).fill(0),bruch:0,echo:S.menschen.map(()=>[0,0,0,0]),ein:S.menschen.map(()=>null),weg:S.menschen.map(()=>false)};return S}
+const stelle=(S,p)=>p?S.netz.platz.indexOf(p):-1;
+const EINGABE0=[0,0,0,0,0,0,0,0,0]; // gezeigte Zeit, x, z, Schuss gehalten, dann Zähler: abnehmen, passen, grätschen, geschossen, dazu die Ladung
+
+/* ---------- Beim Wirt ---------- */
+/* Eine neue Lage von Mensch i. Einmaliges Drücken kommt als Zähler, so geht nichts verloren und nichts doppelt. */
+function netzEmpfang(S,i,d){
+  const N=S.netz,a=N.ein[i];if(!d||a&&a.d[0]===d[0])return;
+  const neu={d:d.slice(0,L_ZEIT),t:S.t,m:a?a.m:{},seit:S.t,lag:a?a.lag:0};
+  ["ab","pass","graetsche","los"].forEach((n,k)=>{const u=a?d[5+k]-a.d[5+k]:0;if(u>0&&u<4){neu.m[n]=S.t;if(n==="los")neu.kraft=d[9]}}); // die erste Lage ist nur die Grundlinie
+  if(d[1]>0){const g=klemm(S.t-d[1],0,.35);neu.lag=a?mix(a.lag,g,.3):g}
+  N.ein[i]=neu;N.echo[i]=[d[0],0,0,0];
+}
+/* Ist ein Mensch weg, spielt der Computer für ihn weiter, bis er zurückkommt. */
+function netzDa(S,i,da){
+  const N=S.netz,M=S.M;if(N.weg[i]===!da)return;N.weg[i]=!da;const p=N.platz.find(q=>q.mensch===i);
+  if(!da){if(p){p.mensch=-1;N.weg[i]=p}return}
+  const frei=q=>M.spieler.includes(q)&&q.mensch<0&&q.rolle==="feld",m=S.menschen[i],alt=N.alt&&N.alt[i],n=frei(alt)?alt:M.spieler.find(q=>frei(q)&&q.fig===m.fig)||M.spieler.find(q=>frei(q)&&q.seite===m.seite);
+  if(n){n.mensch=i;n.laedt=false}
+}
+function netzEingabe(S,i){
+  const e=S.netz.ein[i],p=S.M.spieler.find(q=>q.mensch===i);if(!e||!p)return LEER;p.lag=e.lag;
+  if(S.t-e.t>.5){p.laedt=false;p.ladung=0;e.m={};return LEER}
+  const d=e.d,aus={x:d[2],z:d[3],schuss:!!d[4]},hat=S.M.besitzer===p,frei=p.zustand==="frei";
+  for(const n of ["ab","pass","graetsche","los"])if(e.m[n]!==undefined){
+    const alt=S.t-e.m[n]>.15;if(!frei&&!alt)continue;delete e.m[n];if(!frei)continue;
+    if(n==="los"){if(hat){p.laedt=true;p.ladung=klemm(e.kraft||0,0,1);aus.schuss=false}}else if(n!=="ab"||!hat)aus[n]=true; // „Abnehmen“ mit dem Ball am Fuß darf ihn nicht wegspielen
+  }
+  return aus;
+}
+/* Ein Zeitschritt beim Wirt. ich: Nummer des Menschen an diesem Gerät, e: seine Eingabe. Gibt zurück, was passiert ist. */
+function netzSchritt(S,ich,e){
+  const N=S.netz,M=S.M,vor=N.platz.map(p=>[p.x,p.z]),bx=M.ball.x,bz=M.ball.z;
+  schritt(S,S.menschen.map((_,i)=>i===ich?{...e,weiter:false}:netzEingabe(S,i)));
+  if(hypot(M.ball.x-bx,M.ball.z-bz)>2||N.platz.some((p,k)=>abs(p.x-vor[k][0])+abs(p.z-vor[k][1])>1))N.bruch=(N.bruch+1)%1000;
+  N.spur.push({t:S.t,q:M.besitzer,b:{x:M.ball.x,y:M.ball.y,z:M.ball.z},p:N.platz.map(p=>({x:p.x,z:p.z}))});if(N.spur.length>26)N.spur.shift();
+  S.menschen.forEach((_,i)=>{const c=N.echo[i],p=N.platz.find(q=>q.mensch===i);if(i===ich||!N.ein[i])return;c[1]++;if(p){c[2]=p.x;c[3]=p.z}});
+  const ev=S.ev.splice(0);
+  for(const [art,a,b,c] of ev){const k=EREIGNIS.indexOf(art);if(k<0)continue;
+    const w=art==="schuss"?floor(b*50):art==="tor"?(b.eigen?1:0)+2*b.seite:art==="karte"?(b==="rot"?1:0)+(c?2:0):typeof b==="number"?b+1:0;N.ev[N.evN%8]=k*2000+((a??-1)+1)*100+w;N.evN=(N.evN+1)%100000}
+  return ev;
+}
+/* Wo der Gast den Ball und den Ballführenden sieht, wenn er zugreift. Ohne Verzögerung oder nach einem Ballwechsel gilt die Gegenwart. */
+function sieht(S,M,p){
+  if(!S.netz||S.schatten||!(p.lag>.03)||p.mensch<0)return null;
+  const N=S.netz,t=S.t-p.lag;let r=null;for(let i=N.spur.length-1;i>=0;i--)if(N.spur[i].t<=t){r=N.spur[i];break}
+  return r&&r.q===M.besitzer?{b:r.b,q:r.q?r.p[N.platz.indexOf(r.q)]:null}:null;
+}
+/* Die Lage zum Verschicken. ein: die eigenen Tasten wie EINGABE0, S nur beim Wirt */
+function netzLage(nr,ein,S){
+  const d=[nr,...(ein||EINGABE0)];if(!S)return d;
+  const N=S.netz,M=S.M,b=M.ball,s=M.schiri,T=M.torInfo,F=M.foul,D=M.std,tw=N.platz.filter(p=>p.rolle==="tor"),n=p=>stelle(S,p);
+  d.push(S.t,N.bruch,STAND.indexOf(M.stand),M.uhr||0,M.dauer||0,M.zeit,M.golden||0,M.tore[0],M.tore[1],n(M.besitzer),D?n(D.p):-1,D&&D.da?1:0,M.schon?n(M.schon.p):-1,T?n(T.p):-1,T&&T.eigen?1:0,
+    F?n(F.t):-1,F?n(F.o):-1,F?F.stufe:0,max(0,KARTE.indexOf(s.karte)),n(M.passZiel),S.sieger,M.netzX||0,M.netzY||0,M.netzZ||0,N.evN);
+  while(d.length<L_ECHO)d.push(0);
+  for(let i=0;i<6;i++)d.push(...(N.echo[i]||[0,0,0,0]));
+  d.push(b.x,b.y,b.z,s.x,s.z,s.a,M.netz||0,...tw.flatMap(p=>[p.hd,p.hoch]));while(d.length<L_LEUTE)d.push(0);
+  for(const p of N.platz)d.push(p.x,p.z,p.a,ZUSTAND.indexOf(p.zustand)+16*(p.mensch+1)+128*(p.halten?1:0)+256*(p.laedt?1:0)+512*(p.gelb?1:0)+1024*(M.spieler.includes(p)?0:1)+2048*(p.einwurf?1:0)+4096*(p.ruf>.5?1:0)+8192*max(0,LANG.indexOf(p.lang)));
+  return[...d,...N.ev];
+}
+
+/* ---------- Beim Gast ---------- */
+/* Überträgt eine Lage des Wirts in das Schattenspiel S. ich: Nummer des eigenen Menschen. Gibt neue Ereignisse zurück. */
+function netzStand(S,d,dt,ich){
+  if(!d||d.length<L_ENDE+8)return[];
+  const N=S.netz,M=S.M,f=d.slice(L_FEST,L_ECHO),P=k=>N.platz[k]||null,neu=N.br!==f[0],eigen=N.eigen;N.br=f[0];S.t=d[L_ZEIT];S.schatten=true;
+  const vorher=M.stand;M.stand=STAND[f[1]]||"spiel";M.uhr=f[2];M.dauer=f[3];M.zeit=f[4];M.golden=f[5];M.tore=[f[6],f[7]];const war=M.besitzer;M.besitzer=P(f[8]);
+  if(M.besitzer!==war&&M.besitzer){const p=M.besitzer;Object.assign(p,{hatSeit:0,laedt:false,ladung:0,haken:true,alt:p.a,erobert:!!war&&war.seite!==p.seite})}
+  M.std=f[9]>=0||M.stand==="einwurf"?{p:P(f[9]),da:!!f[10]}:null;M.schon=f[11]>=0?{p:P(f[11]),seite:P(f[11]).seite}:null;
+  M.torInfo=f[12]>=0?{p:P(f[12]),eigen:!!f[13]}:null;M.foul=f[14]>=0?{t:P(f[14]),o:P(f[15]),stufe:f[16]}:null;M.schiri.karte=KARTE[f[17]];M.passZiel=P(f[18]);S.sieger=f[19];
+  M.netzX=f[20];M.netzY=f[21];M.netzZ=f[22];
+  if(M.stand==="tor"&&!M.torInfo||M.stand==="foul"&&!M.foul)M.stand="aus";
+  const bew=(p,x,z)=>{const u=min(1,dt*14);if(neu||!(dt>0)){if(neu)p.vx=p.vz=0}else{p.vx+=((x-p.nx)/dt-p.vx)*u;p.vz+=((z-p.nz)/dt-p.vz)*u}p.nx=x;p.nz=z};
+  let k=L_BALL;const b=[d[k],d[k+1],d[k+2]],s=M.schiri;if(s.nx===undefined){s.nx=d[k+3];s.nz=d[k+4]}bew(s,d[k+3],d[k+4]);s.x=s.nx;s.z=s.nz;s.a=d[k+5];M.netz=d[k+6];
+  const tw=N.platz.filter(p=>p.rolle==="tor");tw.forEach((p,i)=>{p.hd=d[k+7+2*i]>.3?1:d[k+7+2*i]<-.3?-1:0;p.hoch=d[k+8+2*i]});
+  let weg=false;
+  N.platz.forEach((p,i)=>{
+    const o=L_LEUTE+4*i,c=d[o+3],z=ZUSTAND[c&15]||"frei",x=d[o],y=d[o+1];if(p.nx===undefined){p.nx=x;p.nz=y}
+    p.mensch=(c>>4&7)-1;p.halten=!!(c&128);p.gelb=c&512?1:0;p.einwurf=!!(c&2048);const fort=!!(c&1024);if(fort!==!!p.fort){p.fort=fort;weg=true}
+    const ichs=p===eigen&&p.mensch===ich&&!fort,war=p.hz;p.hz=z;
+    if(!ichs||!N.lauf){bew(p,x,y);p.a=d[o+2];p.ruf=c&4096?1:0;if(p.zustand!==z){p.zustand=z;p.zt=0}else p.zt+=dt;p.lang=LANG[c>>13&3]}
+    else{p.nx=x;p.nz=y;if(war!==z&&["stolpern","faellt","jubel","hecht"].includes(z)){p.zustand=z;p.zt=0;p.laedt=false;p.ladung=0;p.lang=LANG[c>>13&3]}} // hingefallen: das bestimmt der Wirt
+    p.tritt=p.zt>({schuss:.15,pass:.08,wurf:.2,abschlag:.2}[z]??9);if(p.rolle==="tor")p.hy=z==="hecht"?max(0,p.hoch*sin(min(PI,p.zt/.72*PI))):0;
+  });
+  if(weg){M.spieler=N.platz.filter(p=>!p.fort);M.weg=N.platz.filter(p=>p.fort).map(p=>({p}))}
+  eigeneFigur(S,d,dt,ich,b,neu,vorher);
+  const ev=[],n=f[23];if(N.evN===undefined||!N.los){N.los=true;N.evN=n}
+  while(N.evN!==n){if((n-N.evN+100000)%100000>8)N.evN=(n+100000-8)%100000;const v=d[L_ENDE+N.evN%8],a=floor(v%2000/100)-1,w=v%100,art=EREIGNIS[floor(v/2000)];N.evN=(N.evN+1)%100000;
+    if(!art||N.eigen&&a===N.eigen.fig&&["stochern","graetsche","ruf"].includes(art))continue; // das hat man selbst schon gehört
+    const e=[art,a];if(art==="schuss")e.push(w/50);else if(art==="tor"){const p=N.platz.find(q=>q.fig===a);e.push({eigen:!!(w&1),seite:w>>1});if(p&&!(w&1))p.tore++}else if(art==="karte")e.push(w&1?"rot":"gelb",!!(w&2));else e.push(w-1);ev.push(e)}
+  return ev;
+}
+/* Eigene Figur und Ball: laufen beim Gast selbst, werden aber mit dem verglichen, was der Wirt zur selben Eingabe ausgerechnet hat. */
+function eigeneFigur(S,d,dt,ich,b,neu,vorher){
+  const N=S.netz,M=S.M,p=M.spieler.find(q=>q.mensch===ich)||null,B=M.ball;
+  if(p!==N.eigen){N.eigen=p;N.lauf=false;N.off=null}
+  const geht=!!p&&(M.stand==="spiel"||M.stand==="einwurf")&&!(M.std&&M.std.p===p)&&!["einwerfen","jubel"].includes(p.zustand);
+  if(!geht||neu){ // Hier stellt der Wirt die Figur hin. Ein kleiner Unterschied wird weich ausgeglichen, ein großer sofort
+    if(p){if(N.lauf&&!neu)N.off=[p.x+(p.ausX||0)-p.nx,p.z+(p.ausZ||0)-p.nz];p.ausX=p.ausZ=0;if(neu)N.off=null;if(N.off){const g=Math.exp(-9*dt);N.off[0]*=g;N.off[1]*=g}p.x=p.nx+(N.off?N.off[0]:0);p.z=p.nz+(N.off?N.off[1]:0);if(N.lauf||neu){p.zustand=p.hz;p.laedt=false;p.ladung=0}}
+    N.lauf=false;N.weg_=[];
+  }
+  if(geht&&!neu&&!N.lauf){N.lauf=true;N.weg_=[];p.ausX=p.ausZ=0;N.letztesEcho="";p.vx=p.vx||0;p.vz=p.vz||0}
+  for(const q of N.platz)if(q!==p||!p){q.x=q.nx;q.z=q.nz}
+  if(N.lauf){
+    const g=Math.exp(-9*dt);p.ausX*=g;p.ausZ*=g; // Die Korrektur sieht man nicht als Ruck, sie wird über einen Augenblick verteilt
+    const o=L_ECHO+4*ich,n=d[o],a=d[o+1],s=n+"/"+a;
+    if(s!==N.letztesEcho){N.letztesEcho=s;const h=N.weg_.find(w=>w[0]===n&&w[1]===a);
+      if(h){let ex=d[o+2]-h[2],ez=d[o+3]-h[3];const l=hypot(ex,ez);if(l<2.2){const u=l<.04?0:.4;ex*=u;ez*=u;p.ausX-=ex;p.ausZ-=ez}else p.ausX=p.ausZ=0;p.x+=ex;p.z+=ez;for(const w of N.weg_){w[2]+=ex;w[3]+=ez}}}
+  }
+  // Der Ball klebt am eigenen Fuß, sonst liegt er dort, wo der Wirt ihn sieht
+  N.fuss=!!p&&N.lauf&&M.besitzer===p&&!p.halten;
+  if(N.fuss)N.bo=[B.x-b[0],B.z-b[2]];
+  else{if(neu||!N.bo)N.bo=[0,0];const g=Math.exp(-9*dt);N.bo[0]*=g;N.bo[1]*=g;if(dt>0&&!neu){const u=min(1,dt*14);B.vx+=((b[0]-(N.b0?N.b0[0]:b[0]))/dt-B.vx)*u;B.vz+=((b[2]-(N.b0?N.b0[2]:b[2]))/dt-B.vz)*u}B.x=b[0]+N.bo[0];B.y=b[1];B.z=b[2]+N.bo[1]}
+  N.b0=b;
+}
+/* Ein Zeitschritt der eigenen Figur beim Gast. nr: Nummer der Eingabe, die zuletzt abgeschickt wurde, alt: Schritte seitdem.
+   Gibt zurück, ob dabei geschossen wurde, und mit wie viel Kraft. */
+function netzVoraus(S,e,nr,alt){
+  const N=S.netz,M=S.M,p=N.eigen;if(!p||!N.lauf)return null;let los=null;
+  p.zt+=DT;for(const k of ["sperre","pause","schutz","antritt","ruf","warte"])if(p[k]>0)p[k]=max(0,p[k]-DT);
+  if(p.zustand!=="frei")busy(S,M,p);
+  else{const l=p.laedt;feldspieler(S,M,p,p.warte>0?{...e,schuss:false,pass:false}:e);if(p.zustand==="schuss"&&l)los=p.ladung;if(p.zustand==="schuss"||p.zustand==="pass")p.warte=.6}
+  for(const q of M.spieler){if(q===p||p.zustand==="graetsche"||q.zustand==="graetsche"||p.zustand==="faellt"||q.zustand==="faellt")continue;const w=abst(p,q);if(w<.86&&w>.01){const s=(.86-w)*.3;p.x-=(q.x-p.x)/w*s;p.z-=(q.z-p.z)/w*s}}
+  p.x=klemm(p.x,-HB-1.6,HB+1.6);p.z=klemm(p.z,-HL-(abs(p.x)<TOR+.4?0:1.5),HL+(abs(p.x)<TOR+.4?0:1.5));
+  if(N.fuss)ballFuehren(S,M);
+  N.weg_.push([nr,alt,p.x,p.z]);if(N.weg_.length>90)N.weg_.shift();
+  return los;
+}
+/* Fällt der Wirt aus, rechnet ein Gast weiter: gleicher Stand, gleiche Uhr, neuer Anstoß. */
+function netzUebernehmen(S){
+  const N=S.netz,M=S.M,seite=M.besitzer?M.besitzer.seite:M.torInfo?1-M.torInfo.p.seite:S.r()<.5?0:1;S.schatten=false;
+  M.anstoss=seite;M.std=M.foul=M.torInfo=M.schon=null;M.letzter=M.schuetze=M.passZiel=null;M.netz=0;M.ohneTor=0;for(const w of M.weg)Object.assign(w,{x:-29,z:2,...w});
+  for(const p of N.platz)Object.assign(p,{sperre:0,pause:0,schutz:0,ruf:0,druck:0,plan:null,denk:0,hy:0,einwurf:false,hatSeit:0,lag:0,ausX:0,ausZ:0,rot:!!p.fort});
+  Object.assign(N,{spur:[],echo:S.menschen.map(()=>[0,0,0,0]),ein:S.menschen.map(()=>null),bruch:((N.br||0)+1)%1000,lauf:false,off:null,los:false});
+  N.weg=S.menschen.map((_,i)=>!N.platz.some(p=>p.mensch===i));
+  if(M.golden&&M.tore[0]!==M.tore[1]||!M.golden&&M.zeit<=0)schlusspfiff(S,M);else aufstellen(S,M);
+}
+
+/* ---------- Ein Gerät in der Runde ----------
+   Wirt oder Gast, je nachdem, was der Server sagt. Hier steht alles, was kein Bild und keinen Ton braucht, darum lässt es sich auch ohne Browser prüfen. */
+function netzGeraet(S,ich,wirt){
+  netzAn(S);
+  const G={S,ich,wirt,nr:0,alt:0,ein:[...EINGABE0],eilt:false,letzte:null,da:false,
+    /* Wer Wirt ist, kann wechseln. Der neue rechnet vom letzten Stand aus weiter, den er gesehen hat. */
+    rolle(w){if(w===G.wirt)return false;G.wirt=w;if(w){if(G.letzte){netzStand(S,G.letzte,0,ich);netzUebernehmen(S)}else S.schatten=false}else{Object.assign(S.netz,{lauf:false,off:null,los:false,br:undefined,eigen:null,ein:S.menschen.map(()=>null)});S.schatten=true;G.da=false}return true},
+    /* Beim Gast einmal pro Bild: der geglättete Stand des Wirts */
+    stand(d,dt){if(G.wirt||!d||d.length<L_ENDE+8)return[];G.letzte=d;G.da=true;G.ein[0]=d[L_ZEIT];return netzStand(S,d,dt,ich)},
+    /* Ein fester Zeitschritt mit den Tasten von hier. Gibt zurück, was dabei passiert ist */
+    schritt(e){
+      if(G.wirt)return netzSchritt(S,ich,e);
+      const a=G.ein,x=+e.x||0,z=+e.z||0;if(hypot(x-a[1],z-a[2])>.35||!!e.schuss!==!!a[3]||e.ab||e.pass||e.graetsche)G.eilt=true;
+      a[1]=x;a[2]=z;a[3]=e.schuss?1:0;if(e.ab)a[4]++;if(e.pass)a[5]++;if(e.graetsche)a[6]++;
+      G.alt++;const l=G.da?netzVoraus(S,e,G.nr,G.alt):null;if(l!==null){a[7]++;a[8]=l;a[3]=0;G.eilt=true}
+      return S.ev.splice(0);
+    },
+    lage(){G.nr++;G.alt=0;G.eilt=false;return netzLage(G.nr,G.ein,G.wirt?S:null)}};
+  if(!wirt)S.schatten=true;return G;
+}
+
+return{netzGeraet,netzEmpfang,netzDa,NETZ:{stufen:STUFEN,winkel:WINKEL,bruch:L_FEST,laenge:L_ENDE+8},FIGUREN,LUIGI,RUNDEN,PARADEN,DT,HB,HL,TOR,TORH,BR,STRAF,FUENFER,PUNKT,KREIS,G,TEMPO_MENSCH,neu,schritt,weiter,menschDran,eigeneSeite,draussen,angriff,zielZ,raus,torRechts,klemm,mix,wink,wuerfel,glocke,mischen,passZiel,vorhersage};
 })();
 if(typeof module!=="undefined")module.exports=SPIEL;
 /* ===== LOGIK-ENDE ===== */
@@ -1070,7 +1246,7 @@ uniform int uArt; // 0 Trikot, 1 Alltagskleidung, 2 Kopf, 3 Haare
 uniform vec3 uHaut,uHemd,uHemd2,uHose,uStutzen,uSchuh,uHaar,uHandschuh,uDruck;uniform float uSelbst,uAermel,uBart,uStoppel,uMuster,uOben,uIris;uniform vec4 uFeld;uniform sampler2D uTrikot;
 void main(){
  vec2 dX=dFdx(vR.xy),dY=dFdy(vR.xy);
- if(uSelbst>0.&&length(uAuge-vP)<uSelbst)discard; // eigener Oberkörper direkt unter den Augen
+ if(uSelbst>0.&&length(uAuge-vP)<uSelbst*(1.+.4*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))))discard; // was direkt vor den Augen ist, löst sich weich auf
  vec3 N=normalize(vN),Vv=normalize(uAuge-vP),alb=uHaut;float glanz=.32,st=.045,ist=0.,ao=1.;vec3 r=vR;float s=abs(r.x),nah=clamp(1.6-length(uAuge-vP)*.07,0.,1.);
  float stoff=0.;
  if(uArt==3){ // Haare: feine Strähnen
@@ -1376,8 +1552,10 @@ const K_SCHIRI=extra({hemd:GELB,hemd2:farbe("#e0c800"),hose:GELB,stutzen:GELB,sc
 
 /* ---------- Glätten zwischen zwei Rechenschritten ---------- */
 const alleLeute=M=>[...M.spieler,...M.weg.map(w=>w.p),M.schiri,...(M.flitz?[M.flitz,...M.flitz.ordner]:[])];
-function merken(S){const M=S.M;if(!M)return;B.vor.clear();for(const p of alleLeute(M))B.vor.set(p,[p.x,p.z,p.hy||0]);const b=M.ball;B.vor.set(b,[b.x,b.y,b.z])}
-function lage(p,al){const v=B.vor.get(p);if(!v||Math.abs(p.x-v[0])+Math.abs(p.z-v[1])>1)return[p.x,p.z,p.hy||0];return[v[0]+(p.x-v[0])*al,v[1]+(p.z-v[1])*al,v[2]+((p.hy||0)-v[2])*al]}
+function merken(S){const M=S.M;if(!M)return;B.vor.clear();
+  if(S.schatten){const N=S.netz,p=N.lauf&&N.eigen;if(p){B.vor.set(p,[p.x+p.ausX,p.z+p.ausZ,0]);if(N.fuss)B.vor.set(M.ball,[M.ball.x+p.ausX,M.ball.y,M.ball.z+p.ausZ])}return} // als Gast in einer Runde: Alles andere kommt schon geglättet
+  for(const p of alleLeute(M))B.vor.set(p,[p.x,p.z,p.hy||0]);const b=M.ball;B.vor.set(b,[b.x,b.y,b.z])}
+function lage(p,al){const v=B.vor.get(p),x=p.x+(p.ausX||0),z=p.z+(p.ausZ||0);if(!v||Math.abs(x-v[0])+Math.abs(z-v[1])>1)return[x,z,p.hy||0];return[v[0]+(x-v[0])*al,v[1]+(z-v[1])*al,v[2]+((p.hy||0)-v[2])*al]}
 
 /* ---------- Alles bewegen, was lebt ---------- */
 function belebe(S,dt,al){
@@ -1399,7 +1577,7 @@ function belebe(S,dt,al){
     t.vz+=(v-t.vz)*Math.min(1,dt*4);t.z+=t.vz*dt;const w=Math.abs(t.vz)>.7?t.vz>0?.35:2.8:Math.atan2(b.x-t.x,b.z-t.z);t.a=SPIEL.wink(t.a+SPIEL.klemm(SPIEL.wink(w-t.a),-4*dt,4*dt));
     const T=M.stand==="tor"&&!M.torInfo.eigen?M.torInfo.p.seite:-1;leib(t,K_TRAINER[i],{kopf:blick(t),haltung:GESTEN[T===i?5:T>=0?2:M.stand==="foul"?4:Math.abs(t.vz)>.7?0:t.g]})});
   // Ball
-  const v=B.vor.get(b),sprung=!v||Math.hypot(b.x-v[0],b.z-v[2])>1.5;let P=sprung?[b.x,b.y,b.z]:[v[0]+(b.x-v[0])*al,v[1]+(b.y-v[1])*al,v[2]+(b.z-v[2])*al];
+  const fuss=S.netz&&S.netz.fuss&&S.netz.eigen,bx=b.x+(fuss&&fuss.ausX||0),bz=b.z+(fuss&&fuss.ausZ||0),v=B.vor.get(b),sprung=!v||Math.hypot(bx-v[0],bz-v[2])>1.5;let P=sprung?[bx,b.y,bz]:[v[0]+(bx-v[0])*al,v[1]+(b.y-v[1])*al,v[2]+(bz-v[2])*al];
   const hand=M.besitzer&&M.besitzer.halten?M.besitzer:M.std&&M.std.p&&M.std.p.einwurf?M.std.p:M.std&&M.std.da?M.std.p:M.stand==="einlauf"&&M.uhr>5.7?s:null;
   if(hand){const F=B.leib.get(hand);if(F){const l=punktAn(F.k,6,.365,.8,.02),r=punktAn(F.k,9,-.365,.8,.02),zu=hand.zustand==="hecht"&&hand.zt<.12;P=[0,1,2].map(i=>(l[i]+r[i])/2);if(!hand.einwurf&&hand.zustand!=="einwerfen"){P[0]+=Math.sin(F.a)*.07;P[2]+=Math.cos(F.a)*.07}if(hand.einwurf)P[1]+=.03;P[1]=Math.max(P[1],.12)}}
   const dx=P[0]-B.ball[0],dz=P[2]-B.ball[2],w=Math.hypot(dx,dz);if(w>1e-4&&w<1.5&&!hand){const n=[dz/w,0,-dx/w],a=w/.115,c=Math.cos(a),q=Math.sin(a),t=1-c,[x,y,z]=n,R=[t*x*x+c,t*x*y-q*z,t*x*z+q*y,t*x*y+q*z,t*y*y+c,t*y*z-q*x,t*x*z-q*y,t*y*z+q*x,t*z*z+c],D=B.dreh,O=[];
@@ -1439,7 +1617,7 @@ function blickPunkt(S,M,p){
   return[b[0],b[2],SPIEL.klemm(hy(b[0]-p.x,b[2]-p.z)*.5-.6,0,1)];
 }
 function kamera(S,i,sicht,dt,asp){
-  const M=S.M,p=M.spieler.find(q=>q.mensch===i),K=B.kam[i];if(!p)return null;
+  const M=S.M,p=M.spieler.find(q=>q.mensch===i),K=B.kam[i]||(B.kam[i]={});if(!p)return null;
   const F=B.leib.get(p),L=B.leute.find(l=>l.p===p),tor=p.rolle==="tor",o=tor?SPIEL.raus(p):0,heim=o>0?0:PI_,[zx,zz,nah]=blickPunkt(S,M,p);
   if(K.p!==p||K.M!==M){Object.assign(K,{p,M,yaw:tor?heim:at2(zx-p.x,zz-p.z),neig:-.15,x:L.x,z:L.z,y:1.68})}
   let w=at2(zx-L.x,zz-L.z);if(tor)w=heim+SPIEL.klemm(SPIEL.wink(w-heim),-1,1);const dw=SPIEL.wink(w-K.yaw),max=B.ruhig?1.8:3.2;K.yaw=SPIEL.wink(K.yaw+SPIEL.klemm(dw*(B.ruhig?2.4:5),-max,max)*nah*dt);
@@ -1462,7 +1640,7 @@ function kamera(S,i,sicht,dt,asp){
 }
 const k_gross=p=>FIG[p.fig].gross;
 function fernsehen(S,dt,asp){ // die klassische Seitenkamera wie im Fernsehen
-  const M=S.M,T=B.tv,ich=M.spieler.filter(p=>p.mensch>=0&&p.rolle!=="tor");let x=B.ball[0],z=B.ball[2];if(ich.length){x=x*.6+ich.reduce((a,p)=>a+p.x,0)/ich.length*.4;z=z*.6+ich.reduce((a,p)=>a+p.z,0)/ich.length*.4}
+  const M=S.M,T=B.tv,ich=M.spieler.filter(p=>vonHier(p)&&p.rolle!=="tor");let x=B.ball[0],z=B.ball[2];if(ich.length){x=x*.6+ich.reduce((a,p)=>a+p.x,0)/ich.length*.4;z=z*.6+ich.reduce((a,p)=>a+p.z,0)/ich.length*.4}
   T.x=weich(T.x,SPIEL.klemm(x,-15,15),3,dt);T.z=weich(T.z,SPIEL.klemm(z,-24,24),3,dt);return{auge:[34.5,13.4,T.z*.92],ziel:[T.x*.72-1.5,0,T.z],fov:breitFov(asp,.5,.7),yaw:-PI_/2,sicht:"klassisch"};
 }
 /* Regie: In den Pausen zeigt die Kamera Gesichter, Jubel, Karten und den Einlauf */
@@ -1484,12 +1662,12 @@ function regie(S,asp,frei){
 }
 /* ---------- Zeichnen ---------- */
 function gemein(P,A){gl.useProgram(P.p);gl.uniformMatrix4fv(P.u("uVP"),false,A.vp);gl.uniform3fv(P.u("uAuge"),A.auge);gl.uniformMatrix4fv(P.u("uSM"),false,B.smM);tex(P,"uSchatten",1,B.sm);gl.uniform4fv(P.u("uFackel"),B.fackelU);gl.uniform1f(P.u("uT"),B.t);gl.uniform1f(P.u("uJubel"),B.jubel);return P}
-function menschMalen(P,l,netze,kopf,tiefe){
+function menschMalen(P,l,netze,kopf,tiefe,nah){
   const k=l.k;gl.uniform4fv(P.u("uK"),l.F.k);gl.uniform1f(P.u("uWehen"),.011*Math.min(1,l.F.v/6));
   if(tiefe){male(k.art?netze.zivil:netze.sport);male(netze.kopf);return}
   const c=(n,f)=>gl.uniform3f(P.u(n),f[0],f[1],f[2]);c("uHaut",k.haut);c("uHemd",k.hemd);c("uHemd2",k.hemd2);c("uHose",k.hose);c("uStutzen",k.stutzen);c("uSchuh",k.schuh);c("uHaar",k.haarfarbe);c("uDruck",k.druck);c("uHandschuh",k.handschuh||[-1,0,0]);
   gl.uniform1f(P.u("uAermel"),k.aermel);gl.uniform1f(P.u("uOben"),k.oben);gl.uniform1f(P.u("uBart"),k.bart);gl.uniform1f(P.u("uStoppel"),k.haar==="glatze"?.35:1);gl.uniform1f(P.u("uMuster"),k.muster);gl.uniform1f(P.u("uIris"),k.haut===HAUTTON[0]?1:0);gl.uniform4fv(P.u("uFeld"),k.feld);
-  gl.uniform1f(P.u("uSelbst"),kopf?0:.6);gl.uniform1i(P.u("uArt"),k.art);male(k.art?netze.zivil:netze.sport);if(!kopf)return;gl.uniform1i(P.u("uArt"),2);male(netze.kopf);const h=netze["haar_"+k.haar];if(h){gl.uniform1i(P.u("uArt"),3);male(h)}
+  gl.uniform1f(P.u("uSelbst"),kopf?nah||0:.6);gl.uniform1i(P.u("uArt"),k.art);male(k.art?netze.zivil:netze.sport);if(!kopf)return;gl.uniform1i(P.u("uArt"),2);male(netze.kopf);const h=netze["haar_"+k.haar];if(h){gl.uniform1i(P.u("uArt"),3);male(h)}
 }
 function schattenMalen(A){
   const v=V.norm(V.minus(A.ziel,A.auge)),weit=A.sicht==="klassisch"?24:A.regie?15:17,d=A.sicht==="klassisch"?hy(...V.minus(A.ziel,A.auge)):weit*.72;let x=A.auge[0]+v[0]*d,z=A.auge[2]+v[2]*d;const r=weit*2/2048*8;x=Math.round(x/r)*r;z=Math.round(z/r)*r;
@@ -1509,7 +1687,7 @@ function ansichtZeichnen(S,A,x,y,b,h){
   const W=Welt;let P;
   // Menschen zuerst, sie verdecken am meisten
   P=gemein(WP.mensch,A);tex(P,"uTrikot",2,B.trikot);gl.enable(gl.CULL_FACE);
-  for(const l of B.leute){if(!sichtbar(A.vp,l.x,.9,l.z,1.3))continue;const d=hy(l.x-A.auge[0],l.z-A.auge[2]);menschMalen(P,l,d*A.fov<(B.fein?11:0)?M_FEIN:M_GROB,l.p!==A.ohneKopf)}
+  for(const l of B.leute){if(!sichtbar(A.vp,l.x,.9,l.z,1.3))continue;const d=hy(l.x-A.auge[0],l.z-A.auge[2]);menschMalen(P,l,d*A.fov<(B.fein?11:0)?M_FEIN:M_GROB,l.p!==A.ohneKopf,false,A.ohneKopf?.42:0)}
   gl.disable(gl.CULL_FACE);
   if(!B.ohneBall){P=gemein(WP.ball,A);gl.uniformMatrix3fv(P.u("uD"),true,B.dreh);gl.uniform3fv(P.u("uO"),B.ball);gl.uniform1f(P.u("uRad"),.115);male(W.kugel)}
   if(M&&M.schiri.karte){const l=B.leute.find(q=>q.p===M.schiri);if(l){P=gemein(WP.fest,A);const o=punktAn(l.F.k,9,-.355,.765,.02),a=l.F.a;gl.uniform3fv(P.u("uO"),o);gl.uniform3f(P.u("uA"),cs(a)*.085,0,-sn(a)*.085);gl.uniform3f(P.u("uB"),0,.125,0);gl.uniform3f(P.u("uC"),sn(a)*.006,0,cs(a)*.006);gl.uniform3fv(P.u("uFarbe"),M.schiri.karte==="rot"?[.85,.01,.02]:[.95,.72,0]);male(W.klotz)}}
@@ -1616,8 +1794,10 @@ return{an,sage,torschuetze,pfiff,jubel,raunen,klatschen,ding,piep,zisch,trommel,
 })();
 /* ============ OBERFLÄCHE ============ */
 const koerper=document.body,klasse=(n,an)=>koerper.classList.toggle(n,!!an);
-let merk={pokale:{},wahl:null,stumm:false};try{Object.assign(merk,JSON.parse(localStorage.getItem("flutlichtpokal"))||{})}catch(e){}
+let merk={pokale:{},solo:0,wahl:null,stumm:false};try{Object.assign(merk,JSON.parse(localStorage.getItem("flutlichtpokal"))||{})}catch(e){}
+if(!(merk.solo>0))merk.solo=0; // allein gewonnene Pokale, für die Rangliste mit Freunden
 const speichern=()=>{try{localStorage.setItem("flutlichtpokal",JSON.stringify(merk))}catch(e){}};
+const melden=()=>window.Rangliste?.runde("flutlichtpokal",merk.solo,blatt());
 const SICHTEN={ich:"Ich",schulter:"Verfolger",klassisch:"Klassisch"};
 let sicht="ich";try{const s=localStorage.getItem("flutlichtpokal-sicht");if(s in SICHTEN)sicht=s}catch(e){}
 const W=Object.assign({modus:"mini",form:"einzel",minuten:5,zwei:false,zusammen:true,dran:0,fig:[0,1],rolle:["feld","feld"]},merk.wahl);W.dran=0;
@@ -1706,15 +1886,15 @@ function radar(S,p,yaw,mx,my,k){ // kleiner Plan des Platzes, oben ist dort, woh
 }
 function hudMalen(S,sichten,spielt){
   hg.setTransform(hudF,0,0,hudF,0,0);hg.clearRect(0,0,innerWidth,innerHeight);if(!spielt)return;const M=S.M;hg.textAlign="center";hg.textBaseline="middle";
-  schilder=[];const gleich=sichten.length===1&&S.menschen.length>1;let radarDa=false;
+  schilder=[];const gleich=sichten.length===1&&S.menschen.length>1&&!netz;let radarDa=false;
   for(const v of sichten){
     const A=v.A;if(A.regie)continue;const [x0,y0,b,h]=v.css,mx=x0+b/2,unten=y0+h,drin=q=>q&&q[0]>x0+8&&q[0]<x0+b-8&&q[1]>y0+8&&q[1]<y0+h-8,wer=v.wer;
     hg.save();hg.beginPath();hg.rect(x0,y0,b,h);hg.clip();
     const ziel=wer.length===1&&M.besitzer===wer[0]&&wer[0].rolle==="feld"&&M.stand==="spiel"?SPIEL.passZiel(M,wer[0],Math.sin(wer[0].a),Math.cos(wer[0].a),.45):null;
     for(const l of B.leute){const q=l.p;if(q.fig===undefined||!M.spieler.includes(q)||q===A.ohneKopf)continue;const ich=wer.includes(q),frd=wer.some(p=>p!==q&&q.seite===p.seite&&q.seite>=0);
-      if(!ich&&!frd&&M.besitzer!==q)continue;const s=aufSchirm(A,l.x,(q.zustand==="faellt"||q.zustand==="graetsche"?1:2.12)*SPIEL.FIGUREN[q.fig].gross,l.z);if(!drin(s))continue;
+      const wer_=netz&&q.mensch>=0?netz.namen[q.mensch]:null;if(!ich&&!frd&&!wer_&&M.besitzer!==q)continue;const s=aufSchirm(A,l.x,(q.zustand==="faellt"||q.zustand==="graetsche"?1:2.12)*SPIEL.FIGUREN[q.fig].gross,l.z);if(!drin(s))continue;
       if(ich){hg.fillStyle="#d4ff3a";hg.strokeStyle="#06101c";hg.lineWidth=2;hg.beginPath();hg.moveTo(s[0]-9,s[1]-15);hg.lineTo(s[0]+9,s[1]-15);hg.lineTo(s[0],s[1]-3);hg.closePath();hg.stroke();hg.fill();if(gleich)schild(String(q.mensch+1),s[0],s[1]-28,"#d4ff3a")}
-      else{schild(SPIEL.FIGUREN[q.fig].name,s[0],s[1]-9,frd?"#d4ff3a":"#ffffff90",s[2]>22?13:15);if(q===ziel){hg.strokeStyle="#d4ff3a";hg.lineWidth=3;const u=aufSchirm(A,l.x,.02,l.z);if(u){hg.beginPath();hg.ellipse(u[0],u[1],Math.max(10,560/u[2]),Math.max(4,150/u[2]),0,0,7);hg.stroke()}}}
+      else{schild(wer_||SPIEL.FIGUREN[q.fig].name,s[0],s[1]-9,frd?"#d4ff3a":"#ffffff90",s[2]>22?13:15);if(q===ziel){hg.strokeStyle="#d4ff3a";hg.lineWidth=3;const u=aufSchirm(A,l.x,.02,l.z);if(u){hg.beginPath();hg.ellipse(u[0],u[1],Math.max(10,560/u[2]),Math.max(4,150/u[2]),0,0,7);hg.stroke()}}}
     }
     wer.forEach((p,n)=>{
       const f=SPIEL.FIGUREN[p.fig],px=gleich?mx+(p.mensch?1:-1)*Math.min(210,b*.3):mx;
@@ -1737,28 +1917,28 @@ function hudMalen(S,sichten,spielt){
 let knopfAb=0,offen="menu";
 const blatt=()=>$("msg").firstChild;
 function tafelAuf(art,kinder,knoepfe){
-  const b=blatt();b.innerHTML="";const tun=neuEl("div","tun");knoepfe.forEach(([t,f,haupt])=>{const k=neuEl("button",haupt?"haupt":"neben",t);if(f==="ton"){k.classList.add("ton");k.onclick=tonSchalten}else k.onclick=()=>{if(performance.now()>=knopfAb)f()};tun.append(k)});const a=neuEl("a","neben","Alle Spiele");a.href="../index.html";tun.append(a);b.append(...kinder,tun);
+  window.Rangliste?.weg();const b=blatt();b.innerHTML="";const tun=neuEl("div","tun");knoepfe.forEach(([t,f,haupt])=>{const k=neuEl("button",haupt?"haupt":"neben",t);if(f==="ton"){k.classList.add("ton");k.onclick=tonSchalten}else k.onclick=()=>{if(performance.now()>=knopfAb)f()};tun.append(k)});const a=neuEl("a","neben","Alle Spiele");a.href="../index.html";tun.append(a);b.append(...kinder,tun);
   offen=art;ansageBis=0;$("ansage").classList.remove("da");rufZeigen("",0);$("msg").hidden=false;$("msg").scrollTop=0;knopfAb=performance.now()+(art==="pause"?120:550);tonKnoepfe();loslassen();$("touch").style.visibility="hidden";const h=b.querySelector(".haupt");if(h&&!tipp)h.focus({preventScroll:true});
 }
-function tafelZu(){$("msg").hidden=true;$("touch").style.visibility="";offen="";loslassen();if(document.activeElement)document.activeElement.blur()}
+function tafelZu(){window.Rangliste?.weg();$("msg").hidden=true;$("touch").style.visibility="";offen="";loslassen();if(document.activeElement)document.activeElement.blur()}
 const titel=t=>{const h=neuEl("h2","",t);h.id="mTitel";return h};
 function sichtReihe(){const r=neuEl("div","reihe");for(const k in SICHTEN){const b=neuEl("button","","Sicht: "+SICHTEN[k]);b.setAttribute("aria-pressed",String(k===sicht));b.onclick=()=>{sichtSetzen(k);for(const q of r.children)q.setAttribute("aria-pressed",String(q===b))};r.append(b)}return r}
 const POKAL=`<svg id="pokal" viewBox="0 0 96 110" aria-hidden="true"><path d="M22 6h52v24c0 20-11 34-26 34S22 50 22 30z" fill="#ffd23b"/><path d="M22 12H6c0 22 7 32 22 34M74 12h16c0 22-7 32-22 34" fill="none" stroke="#ffd23b" stroke-width="7"/><path d="M42 62h12v18H42z" fill="#d79a12"/><path d="M28 80h40l5 22H23z" fill="#f3f6f1"/><path d="M32 12h9v22c0 9 3 16 7 21-10-3-16-13-16-25z" fill="#fff" opacity=".55"/></svg>`;
 function listeSeiten(S,seiten,raus,tore){const u=neuEl("ul"),wir=unsere(S);for(const s of [...seiten,...raus]){const weg=raus.includes(s),l=neuEl("li",(wir.includes(s)?"ich ":"")+(weg?"weg":"")),i=neuEl("i");i.style.background=farbeSeite(S,s);l.append(i,neuEl("span","",S.seiten[s].name));if(tore)l.append(neuEl("b","",tore[s]));u.append(l)}return u}
 function tafelSpiel(S,{nochmal,weiter,menue}){
-  const T=S.tafel,wir=unsere(S),n=S.menschen.length,wort=n>1&&(S.modus==="fuenf"?S.zusammen:wir[0]===wir[1])?"ihr":"du",p=t=>neuEl("p","",t),pokal=f=>{merk.pokale[SPIEL.FIGUREN[f].id]=(merk.pokale[SPIEL.FIGUREN[f].id]||0)+1;speichern()},ende=[["Nochmal",nochmal,1],["Hauptmenü",menue]];
+  const T=S.tafel,wir=unsere(S),n=S.menschen.length,wort=n>1&&(S.modus==="fuenf"?S.zusammen:wir[0]===wir[1])?"ihr":"du",p=t=>neuEl("p","",t),allein=n===1,pokal=f=>{merk.pokale[SPIEL.FIGUREN[f].id]=(merk.pokale[SPIEL.FIGUREN[f].id]||0)+1;if(allein)merk.solo++;speichern()},ende=[["Nochmal",nochmal,1],["Hauptmenü",menue]];
   if(T.art==="ende"){
     const s=T.sieger,wer=wir.map((q,i)=>q===s?i:-1).filter(i=>i>=0),ich=wer.length>0,erg=neuEl("div","ergebnis");erg.innerHTML=`<span style="background:var(--rot)">${T.tore[0]}<small>Rot</small></span><span style="background:var(--blau)">${T.tore[1]}<small>Blau</small></span>`;
     if(ich)wer.forEach(i=>pokal(S.menschen[i].fig));const gegen=n>1&&!S.zusammen,t=s<0?"Unentschieden":gegen?`${SPIEL.FIGUREN[S.menschen[wer[0]].fig].name} gewinnt`:ich?"Sieg":"Niederlage",k=[titel(t),erg];if(ich)k.unshift(Object.assign(neuEl("div"),{innerHTML:POKAL}));
     if(T.schuetzen.length){const u=neuEl("ul");for(const [f,a,q] of T.schuetzen.sort((a,b)=>b[1]-a[1])){const l=neuEl("li",S.menschen.some(m=>m.fig===f)?"ich":""),i=neuEl("i");i.style.background=TEAM[q].hemd;l.append(i,neuEl("span","",SPIEL.FIGUREN[f].name),neuEl("b","",a===1?"1 Tor":a+" Tore"));u.append(l)}k.push(u)}
-    tafelAuf("ende",k,ende);return ich?"sieg":s<0?"remis":"niederlage";
+    tafelAuf("ende",k,ende);if(ich&&allein)melden();return ich?"sieg":s<0?"remis":"niederlage";
   }
   const lebt=S.menschen.map((m,i)=>!SPIEL.draussen(S,i)),tw=S.menschen.findIndex(m=>m.rolle==="tor"),k=[],name=i=>SPIEL.FIGUREN[S.menschen[i].fig].name,wm=n>1;
   const H=T.torwart,twt=H?p(H.ok?`${H.paraden} von ${H.ziel} nötigen Bällen gehalten, stark!`:`Nur ${H.paraden} von ${H.ziel} nötigen Bällen gehalten. Ab jetzt steht Luigi im Tor.`):null;
   if(T.art==="sieg"){
     const s=S.sieger,sg=wir.indexOf(s),gold=tw>=0&&!S.torwartRaus;if(sg>=0)wir.forEach((q,i)=>{if(q===s)pokal(S.menschen[i].fig)});if(gold)pokal(S.menschen[tw].fig);
     if(sg>=0||gold)k.push(Object.assign(neuEl("div"),{innerHTML:POKAL}));k.push(titel(sg>=0?(wm&&wir[0]!==wir[1]?name(sg)+" ist Weltmeister":wort==="ihr"?"Weltmeister! Ihr zwei!":"Weltmeister"):gold?"Goldener Handschuh":S.seiten[s].name+(S.seiten[s].fig.length>1?" holen den Pokal":" holt den Pokal")));
-    if(sg>=0)k.push(p(`${T.tore[s]} Tore im Finale. Der Flutlichtpokal gehört ${wort==="ihr"?"euch":wm&&wir[0]!==wir[1]?name(sg):"dir"}.`));if(twt)k.push(twt);if(gold)k.push(p("Bis zum Schluss im Tor geblieben. Das Stadion steht auf."));k.push(listeSeiten(S,T.weiter,T.raus,T.tore));tafelAuf("ende",k,ende);return sg>=0||gold?"sieg":"niederlage";
+    if(sg>=0)k.push(p(`${T.tore[s]} Tore im Finale. Der Flutlichtpokal gehört ${wort==="ihr"?"euch":wm&&wir[0]!==wir[1]?name(sg):"dir"}.`));if(twt)k.push(twt);if(gold)k.push(p("Bis zum Schluss im Tor geblieben. Das Stadion steht auf."));k.push(listeSeiten(S,T.weiter,T.raus,T.tore));tafelAuf("ende",k,ende);if((sg>=0||gold)&&allein)melden();return sg>=0||gold?"sieg":"niederlage";
   }
   const alle=lebt.every(x=>!x),eben=wir.some((s,i)=>T.raus.includes(s)&&S.menschen[i].rolle!=="tor")||H&&!H.ok;
   k.push(titel(alle?(eben?"Ausgeschieden":T.name+" vorbei"):wm&&lebt.includes(false)?name(lebt.indexOf(true))+" ist weiter":wort==="ihr"?"Ihr seid weiter":"Du bist weiter"));
@@ -1770,17 +1950,20 @@ function tafelSpiel(S,{nochmal,weiter,menue}){
 let S=null,demo=null,pause=false,spulen=false,verloren=false,zeitRest=0,letzt=0,skala=1,stufe=0,messZeit=0,messN=0,tastatur=!tipp,jetzt=0;
 const yaw=[Math.PI,Math.PI],tasten=new Set(),moment=[{},{}],hechtSeit=[0,0],hechtAus=[false,false],stick={id:null,x:0,y:0},finger=new Map(),mFig=[null,null];
 B.ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let netz=null,bildZeit=0; // netz: eine Runde mit Freunden, siehe unten
 const zug=()=>offen==="menu"?demo:S;
+/* Wer spielt an diesem Gerät? In einer Runde nur einer, sonst alle Menschen */
+const vonHier=p=>p.mensch>=0&&(!netz||p.mensch===netz.ich),figurVon=(M,i)=>M.spieler.find(q=>q.mensch===(netz?netz.ich:i));
 
 /* ---------- Eingabe ---------- */
 const BELEGUNG={
   eins:[{hoch:["KeyW","ArrowUp"],runter:["KeyS","ArrowDown"],links:["KeyA","ArrowLeft"],rechts:["KeyD","ArrowRight"],schuss:["Space","KeyL"],pass:["KeyE","KeyK"],graetsche:["KeyQ","KeyJ"]}],
   zwei:[{hoch:["KeyW"],runter:["KeyS"],links:["KeyA"],rechts:["KeyD"],schuss:["Space"],pass:["KeyE"],graetsche:["KeyQ"]},{hoch:["ArrowUp"],runter:["ArrowDown"],links:["ArrowLeft"],rechts:["ArrowRight"],schuss:["KeyL","Enter"],pass:["KeyK"],graetsche:["KeyJ"]}]};
-const belegung=()=>S&&S.menschen.length>1?BELEGUNG.zwei:BELEGUNG.eins;
+const belegung=()=>S&&S.menschen.length>1&&!netz?BELEGUNG.zwei:BELEGUNG.eins;
 const druck=(i,n)=>(belegung()[i][n]||[]).some(k=>tasten.has(k))||i===0&&(tasten.has("t:"+n)||n==="schuss"&&tasten.has("t:hecht"));
 function loslassen(){tasten.clear();finger.clear();stick.id=null;stick.x=stick.y=0;moment[0]={};moment[1]={};for(const t of document.querySelectorAll(".taste.an"))t.classList.remove("an");stockMalen(null)}
 function eingabe(i){
-  const M=S.M,p=M.spieler.find(q=>q.mensch===i),m=moment[i];moment[i]={};if(!p)return{x:0,z:0,weiter:m.weiter};
+  const M=S.M,p=figurVon(M,i),m=moment[i];moment[i]={};if(!p)return{x:0,z:0,weiter:m.weiter};
   let r=(druck(i,"rechts")?1:0)-(druck(i,"links")?1:0),v=(druck(i,"hoch")?1:0)-(druck(i,"runter")?1:0);if(i===0&&stick.id!==null){r+=stick.x;v-=stick.y}
   const l=Math.hypot(r,v);if(l>1){r/=l;v/=l}const tor=p.rolle==="tor",halt=p.halten,sy=Math.sin(yaw[i]),cy=Math.cos(yaw[i]);
   const e={weiter:m.weiter},feuer=druck(i,"schuss");
@@ -1825,8 +2008,8 @@ feld.addEventListener("pointerdown",e=>{e.preventDefault();if(stick.id!==null)re
 function stickZug(e){if(e.pointerId!==stick.id)return;let x=(e.clientX-stick.ox)/50,y=(e.clientY-stick.oy)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;if(l>1.7){stick.ox+=(l-1.7)*50*x;stick.oy+=(l-1.7)*50*y}}if(l<.16)x=y=0;stick.x=x;stick.y=y;stockMalen([stick.ox,stick.oy])}
 feld.addEventListener("pointermove",stickZug);
 for(const a of ["pointerup","pointercancel","lostpointercapture"])feld.addEventListener(a,e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;stockMalen(null)}});
-addEventListener("blur",()=>{loslassen();pausieren()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();pausieren()}else letzt=0});
+addEventListener("blur",()=>{loslassen();if(!netz)pausieren()}); // Runden mit Freunden laufen weiter
+document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();if(!netz)pausieren()}else letzt=0});
 for(const a of ["gesturestart","dblclick"])addEventListener(a,e=>e.preventDefault(),{passive:false});
 $("bPause").onclick=()=>{$("bPause").blur();pausieren()};$("bTon").onclick=()=>{$("bTon").blur();tonSchalten()};$("mTon").onclick=tonSchalten;
 for(const b of document.querySelectorAll(".sicht"))b.onclick=()=>{b.blur();sichtWeiter()};
@@ -1836,23 +2019,27 @@ $("los").onclick=()=>anpfiff();
 /* ---------- Spielstart, Pause, Ende ---------- */
 function frisch(){B.kam=[{},{}];B.vor.clear();B.frW=undefined;B.tafelText="";altStand="";zeitRest=0;spulen=false;text($("vor"),"Vorspulen");$("ruf").innerHTML=""}
 function anpfiff(){
-  TON.an();TON.pause(false);const n=W.zwei&&!(tipp&&!tastatur)?2:1,menschen=[];for(let i=0;i<n;i++)menschen.push({fig:W.fig[i],rolle:W.rolle[i]});
+  TON.an();TON.pause(false);netz=null;const n=W.zwei&&!(tipp&&!tastatur)?2:1,menschen=[];for(let i=0;i<n;i++)menschen.push({fig:W.fig[i],rolle:W.rolle[i]});
   if(n>1&&menschen[0].fig===menschen[1].fig)menschen[1].fig=(menschen[0].fig+1)%10;
   S=SPIEL.neu({modus:W.modus,form:W.form,menschen,zusammen:W.zusammen,minuten:W.minuten,seed:(Math.random()*2**31)|0,...(window.flutlichtTest||{}).opt});
-  pause=false;frisch();$("menu").hidden=true;tafelZu();klasse("imMenue",false);klasse("spielt",true);klasse("tipp",tipp);$("oben").hidden=false;sichtKnoepfe();tonKnoepfe();
+  aufsPlatz();
+  if(S.modus==="fuenf"){ansage("Rot gegen Blau",`${W.minuten} Minuten, 5 gegen 5`,3.4);begruessen()}
+}
+const begruessen=()=>{TON.sage("Herzlich willkommen zum Flutlichtpokal! Begrüßen Sie mit mir: beide Mannschaften!");zuenden(1,2,14);zuenden(-1,1,14)};
+function aufsPlatz(){
+  pause=false;frisch();$("menu").hidden=true;tafelZu();text($("bPause"),netz?"Menü":"Pause");klasse("imMenue",false);klasse("spielt",true);klasse("tipp",tipp);$("oben").hidden=false;sichtKnoepfe();tonKnoepfe();
   TON.vorbereiten([...new Set(S.modus==="mini"?S.seiten.flatMap(s=>s.fig):S.M.spieler.map(p=>p.fig))].map(f=>SPIEL.FIGUREN[f].id));
-  if(S.modus==="fuenf"){ansage("Rot gegen Blau",`${W.minuten} Minuten, 5 gegen 5`,3.4);TON.sage("Herzlich willkommen zum Flutlichtpokal! Begrüßen Sie mit mir: beide Mannschaften!");zuenden(1,2,14);zuenden(-1,1,14)}
 }
 function pausieren(){
-  if(offen||!S)return;pause=true;TON.pause(true);
+  if(offen||!S)return;if(netz){loslassen();Runde.menue();return}pause=true;TON.pause(true);
   tafelAuf("pause",[titel("Pause"),sichtReihe()],[["Weiterspielen",weiterspielen,1],["","ton"],["Neu starten",()=>anpfiff()],["Hauptmenü",insMenue]]);
 }
 function weiterspielen(){pause=false;TON.pause(false);TON.an();tafelZu();letzt=0}
-function insMenue(){S=null;pause=false;TON.pause(false);TON.ruhe();tafelZu();frisch();offen="menu";$("menu").hidden=false;$("oben").hidden=true;$("vor").hidden=true;$("ansage").classList.remove("da");klasse("imMenue",true);klasse("spielt",false);neueDemo();menueZeigen();if(!tipp)$("los").focus({preventScroll:true})}
+function insMenue(){S=netz=null;pause=false;TON.pause(false);TON.ruhe();tafelZu();frisch();offen="menu";$("menu").hidden=false;$("oben").hidden=true;$("vor").hidden=true;$("ansage").classList.remove("da");klasse("imMenue",true);klasse("spielt",false);neueDemo();menueZeigen();if(!tipp)$("los").focus({preventScroll:true})}
 const neueDemo=()=>{demo=SPIEL.neu({modus:"fuenf",menschen:[],minuten:8,einlauf:false,flitzer:0,seed:(Math.random()*1e9)|0});B.vor.clear()};
 
 /* ---------- Was im Spiel passiert, hört und sieht man hier ---------- */
-const NAME=f=>SPIEL.FIGUREN[f].name,BIN=f=>S.menschen.some(m=>m.fig===f);
+const NAME=f=>SPIEL.FIGUREN[f].name,BIN=f=>netz?figurVon(S.M,0)?.fig===f:S.menschen.some(m=>m.fig===f);
 function ereignis(e){
   const M=S.M,[art,a,b,c]=e,ball=M.ball,schnell=spulen;
   switch(art){
@@ -1871,7 +2058,7 @@ function ereignis(e){
     case"parade":TON.zisch(420,1,.12,.3);TON.piep("sine",125,70,.12,.4);TON.raunen(.28);TON.klatschen(34,.05,1.6);ansage("Parade",NAME(a),1.3);break;
     case"gefangen":TON.piep("sine",130,75,.1,.35);TON.zisch(500,1.2,.05,.2);break;case"abgewehrt":TON.piep("sine",135,70,.12,.38);break;
     case"hecht":TON.zisch(700,1.2,.2,.12);break;case"wurf":ansageBis=0;TON.zisch(700,1.4,.12,.1);break;case"abschlag":TON.piep("sine",160,50,.15,.5);break;
-    case"einwurf":if(M.std&&M.std.p&&M.std.p.mensch>=0)ansage("Einwurf",tipp?"Richtung zeigen, dann Passen":"Richtung zeigen, dann "+(M.std.p.mensch?"K":"E")+" drücken",2);else ansage("Einwurf",a>=0?NAME(a):"",1.1);break;
+    case"einwurf":if(M.std&&M.std.p&&vonHier(M.std.p))ansage("Einwurf",tipp?"Richtung zeigen, dann Passen":"Richtung zeigen, dann "+(!netz&&M.std.p.mensch?"K":"E")+" drücken",2);else ansage("Einwurf",a>=0?NAME(a):"",1.1);break;
     case"abstoss":ansage("Torwartball","",1);break;
     case"tor":{const f=SPIEL.FIGUREN[a];TON.zisch(1300,.7,.35,.22);TON.jubel(.5,5);TON.klatschen(50,.05,3.5);if(M.art==="fuenf")TON.pfiff(.7,.35);
       if(!B.ruhig||1)zuenden(M.art==="fuenf"?(b.seite?-1:1)*(b.eigen?-1:1):Math.random()<.5?1:-1,3,15);
@@ -1881,7 +2068,7 @@ function ereignis(e){
     case"karte":{const rot=b==="rot";ansage(rot?(c?"Gelb-Rot":"Rote Karte"):"Gelbe Karte",NAME(a),2.6,rot?"#e0121f":"#ffcf1a");TON.jubel(.16,1.6);if(!schnell)TON.sage(`${rot?(c?"Gelb-Rote":"Rote"):"Gelbe"} Karte für ${NAME(a)}.`);break}
     case"freistoss":if($("ansage").firstChild.textContent!=="Rot für dich"||performance.now()>ansageBis)ansage("Freistoß",a>=0?NAME(a):"",1.2);TON.pfiff(.22);break;
     case"elfmeter":ansage("Elfmeter",M.besitzer?NAME(M.besitzer.fig):"",2);TON.pfiff(.35);TON.raunen(.3);break;
-    case"uebernahme":ansage("Rot für dich","Du spielst weiter als "+NAME(a),2.6,"#e0121f");break;
+    case"uebernahme":if(!netz||BIN(a))ansage("Rot für dich","Du spielst weiter als "+NAME(a),2.6,"#e0121f");break;
     case"flitzer":TON.pfiff(.5);TON.jubel(.35,6);ansage("Spiel unterbrochen","Ein Flitzer ist auf dem Platz",3);if(!schnell)TON.sage("Bitte verlassen Sie sofort das Spielfeld!");break;
     case"gefasst":ansage("Die Ordner haben den Flitzer","Gleich geht es weiter",2);TON.klatschen(60,.05,2.4);break;
     case"weiter":TON.pfiff(.4);break;
@@ -1889,7 +2076,7 @@ function ereignis(e){
     case"rundeende":TON.pfiff(.35);TON.pfiff(.7,.5);ansage(M.name+" vorbei","",1.2);break;
     case"schluss":TON.pfiff(.3);TON.pfiff(.3,.42);TON.pfiff(1,.84);TON.jubel(.45,6);ansage("Abpfiff",a<0?"Unentschieden":(a?"Blau":"Rot")+" gewinnt",2.6,a<0?undefined:TEAM[a].hemd);if(!schnell)TON.sage(`Schluss! Endstand ${M.tore[0]} zu ${M.tore[1]}.`);break;
     case"neuerball":ansage("Neuer Ball","",1);break;
-    case"tafel":{spulen=false;text($("vor"),"Vorspulen");const w=tafelSpiel(S,{nochmal:anpfiff,weiter:()=>{SPIEL.weiter(S);tafelZu();frisch()},menue:insMenue});if(w==="sieg"){TON.jubel(.5,7);TON.ding();zuenden(1,3,20);zuenden(-1,2,20)}break}
+    case"tafel":{if(netz)break;spulen=false;text($("vor"),"Vorspulen");const w=tafelSpiel(S,{nochmal:anpfiff,weiter:()=>{SPIEL.weiter(S);tafelZu();frisch()},menue:insMenue});if(w==="sieg"){TON.jubel(.5,7);TON.ding();zuenden(1,3,20);zuenden(-1,2,20)}break}
   }
 }
 
@@ -1901,12 +2088,12 @@ function ansichten(Z,dt){
     return[{A:{auge:[x+(zwei?4.4:3.9),1.3,t],ziel:[x,hoch?1.22:1,0],fov:hoch?.98:.56,yaw:0,regie:true,schub:hoch?[0,.63]:[b>900?.42:.52,0]},css:voll,wer:[]}];
   }
   const R=regie(Z,asp,false);if(R)return[{A:R,css:voll,wer:[]}];
-  const da=[];for(let i=0;i<Z.menschen.length;i++){const p=M.spieler.find(q=>q.mensch===i);if(p)da.push([i,p])}
+  const da=[];for(let i=0;i<(netz?1:Z.menschen.length);i++){const p=figurVon(M,i);if(p)da.push([i,p])}
   if(!da.length)return[{A:regie(Z,asp,true),css:voll,wer:[]}];
   const tv=sicht==="klassisch",imFeld=da.filter(([,p])=>p.rolle!=="tor"),teile=[];
   if(tv&&imFeld.length)teile.push({wer:imFeld,tv:true});for(const d of da)if(!tv||d[1].rolle==="tor")teile.push({wer:[d]});
   teile.sort((a,c)=>a.wer[0][0]-c.wer[0][0]);const quer=b>=h;
-  return teile.map((t,k)=>{const css=teile.length<2?voll:quer?[k*b/2,0,b/2,h]:[0,k*h/2,b,h/2],a=css[2]/css[3],A=t.tv?fernsehen(Z,dt,a):kamera(Z,t.wer[0][0],sicht,dt,a);for(const [i] of t.wer)yaw[i]=A.yaw;return{A,css,wer:t.wer.map(d=>d[1])}});
+  return teile.map((t,k)=>{const css=teile.length<2?voll:quer?[k*b/2,0,b/2,h]:[0,k*h/2,b,h/2],a=css[2]/css[3],A=t.tv?fernsehen(Z,dt,a):kamera(Z,t.wer[0][1].mensch,sicht,dt,a);for(const [i] of t.wer)yaw[i]=A.yaw;return{A,css,wer:t.wer.map(d=>d[1])}});
 }
 function menueFiguren(dt){
   B.leute=B.leute.filter(l=>l.x<SPIEL.HB-3.2||Math.abs(l.z)>3); // wer der Auswahl zu nahe kommt, bleibt unsichtbar
@@ -1923,7 +2110,7 @@ const STUFEN=[1,.85,.7,.55];
 function anpassen(){const d=Math.min(2,devicePixelRatio||1)*STUFEN[stufe],b=Math.max(2,Math.round(innerWidth*d)),h=Math.max(2,Math.round(innerHeight*d));if(canvas.width!==b||canvas.height!==h){canvas.width=b;canvas.height=h}hudGroesse()}
 addEventListener("resize",anpassen);
 function rechnen(dt){ // feste Schritte, damit das Spiel auf jedem Gerät gleich schnell läuft
-  const Z=zug();if(!Z||pause||Z.tafel&&offen!=="menu")return 1;
+  if(netz)return netzRechnen(dt);const Z=zug();if(!Z||pause||Z.tafel&&offen!=="menu")return 1;
   zeitRest=Math.min(zeitRest+dt*(spulen&&offen!=="menu"?6:1),spulen?.5:.1);
   while(zeitRest>=SPIEL.DT){zeitRest-=SPIEL.DT;merken(Z);
     if(Z===demo){SPIEL.schritt(demo,[]);demo.ev.length=0;if(demo.tafel){neueDemo();return 1}}
@@ -1937,15 +2124,15 @@ function bild(dt){
   for(const v of s){const [x,y,b,h]=v.css;ansichtMalen(Z,v.A,Math.round(x*f),Math.round(canvas.height-(y+h)*f),Math.round(b*f),Math.round(h*f))}
   hudMalen(Z,s,offen!=="menu"&&!Z.tafel);
   if(Z===S){
-    standZeigen(S);const p=M.spieler.find(q=>q.mensch===0),tor=p?p.rolle==="tor":S.menschen[0].rolle==="tor";
+    standZeigen(S);const p=figurVon(M,0),tor=p?p.rolle==="tor":S.menschen[0].rolle==="tor";
     klasse("laeuft",M.stand==="spiel"||M.stand==="einwurf"||M.stand==="anpfiff");klasse("torwart",tor);klasse("feld",!tor);klasse("haelt",p&&p.halten);if(tipp&&p){const g=M.besitzer;text($("t_pass"),M.std&&M.std.p===p?"Einwurf":tor?"Abwurf":g===p?"Passen":g&&g.seite!==p.seite&&!g.halten&&Math.hypot(g.x-p.x,g.z-p.z)<3.1?"Abnehmen":"Fordern");text($("t_schuss"),tor?"Abschlag":"Schuss")}
-    const zu=!SPIEL.menschDran(S)&&!offen;$("vor").hidden=!zu;if(!zu&&spulen){spulen=false;text($("vor"),"Vorspulen")}$("touch").hidden=zu||s[0].A.regie;
+    const zu=netz?!p:!SPIEL.menschDran(S)&&!offen;$("vor").hidden=!zu||!!netz;if(!zu&&spulen){spulen=false;text($("vor"),"Vorspulen")}$("touch").hidden=zu||s[0].A.regie;
   }
   if(!pause)TON.bett(offen==="menu"?.02:B.jubel,dt,offen!=="menu");
   if(performance.now()>ansageBis)$("ansage").classList.remove("da");
 }
 function lauf(t){
-  requestAnimationFrame(lauf);if(verloren||!B.bereit||document.hidden)return;const roh=letzt?t-letzt:16;letzt=t;if(window.flutlichtTest&&flutlichtTest.halt)return;
+  requestAnimationFrame(lauf);if(verloren||!B.bereit||document.hidden)return;const roh=letzt?t-letzt:16;letzt=t;if(window.flutlichtTest&&flutlichtTest.halt)return;bildZeit=performance.now();
   bild(Math.min(.1,roh/1000));
   // Schafft das Gerät keine flüssigen Bilder, wird mit weniger Bildpunkten gemalt
   if(roh<200&&!pause){messZeit+=roh;if(++messN>=50){const m=messZeit/messN;messZeit=messN=0;if(m>23&&stufe<3){stufe++;anpassen()}}}
@@ -1957,9 +2144,69 @@ function losgehts(){
   try{grafikBauen(fein())}catch(e){console.error(e);fehler("Das Stadion bleibt dunkel","Beim Aufbauen ist etwas schiefgegangen. Lade die Seite bitte neu.");return}
   if(merk.stumm)TON.stummschalten(true);anpassen();klasse("tipp",tipp);neueDemo();menueZeigen();$("lade").hidden=true;requestAnimationFrame(lauf);
 }
-canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();verloren=true;pausieren();fehler("Kurz gestolpert","Die Grafikkarte macht eine kleine Pause. Meist geht es gleich von selbst weiter, sonst lade die Seite neu.")});
+canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();verloren=true;if(!netz)pausieren();fehler("Kurz gestolpert","Die Grafikkarte macht eine kleine Pause. Meist geht es gleich von selbst weiter, sonst lade die Seite neu.")});
 canvas.addEventListener("webglcontextrestored",()=>{Welt.schirm=null;grafikBauen(fein());verloren=false;letzt=0;fehler("")});
 setTimeout(losgehts,40); // erst die Ladetafel zeigen, dann bauen
+/* ============ RUNDE MIT FREUNDEN ============
+   Ein Gerät rechnet das ganze Spiel, die anderen schicken ihm ihre Tasten und malen, was es zurückschickt. Wer rechnet, steht in Runde.raum.sp.wirt.
+   Warteraum, Leitung und Ergebnis macht ../runde.js, die Rechnerei steht oben im Spiel bei „RUNDE MIT FREUNDEN“. */
+const LANGE=SPIEL.NETZ.laenge,nameVon=nr=>Runde.raum?.plaetze.find(p=>p.nr===nr)?.name||"Jemand";
+function netzStart(l){
+  const sp=Runde.raum.sp,nr=Runde.raum.ich,ich=sp.leute.findIndex(q=>q.nr===nr);if(ich<0)return;
+  TON.an();TON.pause(false);
+  S=SPIEL.neu({modus:"fuenf",menschen:sp.leute.map(q=>({fig:q.fig,rolle:"feld",seite:q.seite})),zusammen:sp.zusammen,minuten:sp.minuten,einlauf:false,flitzer:0,seed:l.seed});
+  const G=SPIEL.netzGeraet(S,ich,false),alt=l.letzte;netz={G,ich,leute:sp.leute,wirt:sp.wirt,namen:sp.leute.map(q=>nameVon(q.nr)),gehoert:sp.leute.map(()=>null),seit:performance.now(),gemeldet:false,tore:sp.leute.map(()=>0)};
+  if(alt?.length>9){G.nr=alt[0];G.ein=[0,0,0,0,...alt.slice(5,10)];if(alt.length>=LANGE&&sp.wirt===nr)G.stand(alt,0)} // nach dem Neuladen geht es dort weiter, wo man war
+  aufsPlatz();
+  const m=sp.leute[ich],mit=netz.namen.filter((_,i)=>i!==ich&&sp.leute[i].seite===m.seite);
+  ansage(m.seite?"Du spielst für Blau":"Du spielst für Rot",mit.length?"zusammen mit "+mit.join(", "):`als ${NAME(m.fig)}`,l.schon?2.5:6,TEAM[m.seite].hemd);if(!l.schon)begruessen();
+}
+/* Der Server bestimmt, wer rechnet. Wer das neu übernimmt, macht vom letzten Stand aus weiter, den er gesehen hat. */
+function netzRolle(leute){
+  const G=netz.G,r=Runde.raum,soll=r?.sp?.wirt===r?.ich;if(!r?.sp)return;
+  if(r.sp.wirt!==netz.wirt){ansage("Neuer Anstoß",(netz.wirt===r.ich?"Dein Gerät":nameVon(netz.wirt))+" war kurz weg",2.4);netz.wirt=r.sp.wirt}
+  if(soll===G.wirt)return;
+  if(soll&&!G.letzte&&Runde.zeit()>2500){const q=leute.find(p=>p.d.length>=LANGE);if(q)G.stand(q.d,0);else if(performance.now()-netz.seit<3000)return}
+  G.rolle(soll);netz.seit=performance.now();netz.gehoert.fill(null);netz.gemeldet=false;B.vor.clear();
+}
+/* Die Tore zählt jedes Gerät mit, denn am Ende meldet sie, wer dann gerade rechnet */
+function netzEreignis(e){if(e[0]==="tor"&&!e[2].eigen){const p=S.M.spieler.find(q=>q.fig===e[1]);if(p&&p.mensch>=0)netz.tore[p.mensch]++}ereignis(e)}
+function netzRechnen(dt){
+  const G=netz.G,jetzt_=performance.now(),leute=Runde.leute();netzRolle(leute);if(!(Runde.zeit()>=0))return 1;
+  if(G.wirt){
+    if(S.tafel){netzAbpfiff();return 1}
+    SPIEL.netzDa(S,netz.ich,true);
+    netz.leute.forEach((l,i)=>{ // Tasten der anderen. Von wem nichts mehr kommt, für den spielt der Computer
+      if(i===netz.ich)return;const q=leute.find(p=>p.nr===l.nr),p=Runde.raum.plaetze.find(p=>p.nr===l.nr);
+      if(q&&netz.gehoert[i]?.nr!==q.d[0]){netz.gehoert[i]={nr:q.d[0],um:jetzt_};SPIEL.netzEmpfang(S,i,q.d)}
+      SPIEL.netzDa(S,i,!!p&&p.da&&!p.aus&&(jetzt_-(netz.gehoert[i]?.um??netz.seit)<3000||Runde.zeit()<5000));
+    });
+  }else{
+    const q=leute.find(p=>p.nr===netz.wirt);
+    if(q&&q.d.length>=LANGE)for(const e of G.stand(q.d,dt))netzEreignis(e);
+    if(Runde.zeit()>2500&&(!q||q.alt||!G.da))ansage("Einen Moment","Warten auf "+nameVon(netz.wirt),.3);
+  }
+  zeitRest=Math.min(zeitRest+dt,.1);
+  while(zeitRest>=SPIEL.DT){zeitRest-=SPIEL.DT;merken(S);for(const e of G.schritt(eingabe(0)))netzEreignis(e);if(S.tafel)break}
+  if(G.eilt)Runde.eilig();
+  return Math.min(1,zeitRest/SPIEL.DT);
+}
+function netzAbpfiff(){
+  if(netz.gemeldet)return;netz.gemeldet=true;
+  Runde.melde({a:"ende",tore:[...S.M.tore],eigene:netz.tore},r=>r.sp?.wirt===r.ich);
+}
+function netzEnde(e){if(!netz)return;const sieg=e&&[e.sieger].flat().includes(Runde.raum?.ich);insMenue();if(sieg){TON.jubel(.5,5);TON.ding()}}
+const stand_=e=>`${e.stand[0]} : ${e.stand[1]}`;
+const RUNDENSPIEL=()=>({id:"flutlichtpokal",knopf:$("bZusammen"),so:"5 gegen 5 im Flutlicht: Ihr steht alle im Feld, den Rest übernimmt der Computer. Wer beim Abpfiff vorn liegt, gewinnt.",
+  wahl:{teams:{titel:"Wer gegen wen?",namen:["Gegeneinander","Alle gegen den Computer (bis 4)"]},dauer:{titel:"Wie lange?",namen:["3 min","5 min","8 min"]}},
+  stufen:SPIEL.NETZ.stufen,winkel:SPIEL.NETZ.winkel,bruch:SPIEL.NETZ.bruch,
+  get verzug(){return netz?.G.wirt?-2000:170}, // wer rechnet, braucht von den anderen immer das Neueste
+  start:netzStart,lage:()=>netz&&performance.now()-bildZeit<1000?netz.G.lage():null, // ein verdecktes Fenster rechnet nicht, dann übernimmt jemand anders
+  raum(){if(!netz&&S&&!offen)pausieren()},ende:netzEnde,heim(){netzEnde(null)},piep:los=>TON.piep("triangle",los?880:440,los?880:440,los?.4:.14,.2),
+  titel:(e,ich)=>!e.stand?e.grund==="abbruch"?"Spiel abgebrochen":"":e.seite<0?"Unentschieden, "+stand_(e):e.gemeinsam?e.sieger?"Ihr gewinnt "+stand_(e):"Verloren, "+stand_(e):(e.seite?"Blau":"Rot")+" gewinnt "+stand_(e),
+  zeile:(z,e)=>z.aus?"aufgegeben":(e.gemeinsam?"":(z.seite?"Blau":"Rot")+", ")+(z.tore===1?"1 Tor":z.tore+" Tore")});
 </script>
+<!-- Rangliste und Runden mit Freunden: nur online, das Spiel läuft auch ohne -->
+<script>if(gl&&location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{Rangliste.merke("flutlichtpokal",merk.solo);const r=document.createElement("script");r.src="../runde.js";r.onload=()=>Runde.spiel(RUNDENSPIEL());document.head.append(r)};document.head.append(s)}</script>
 </body>
 </html>

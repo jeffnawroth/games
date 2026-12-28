@@ -18,6 +18,8 @@ export const WERTUNGEN = [
     erklaerung:"Je schneller du bei Oma E bist, desto heißer ist der Eintopf noch." },
   { id:"pupspokal", spiel:"pupspokal", titel:"Pupspokal", name:"Gewonnene Pokale", einheit:["Pokal","Pokale"], teiler:1, min:1, max:9999,
     erklaerung:"Jeder Pupspokal, den du allein gegen den Computer holst, zählt. Spiele zu zweit zählen nicht mit." },
+  { id:"flutlichtpokal", spiel:"flutlichtpokal", titel:"Flutlichtpokal", name:"Gewonnene Pokale", einheit:["Pokal","Pokale"], teiler:1, min:1, max:9999,
+    erklaerung:"Jeder Pokal, den du allein gegen den Computer holst, zählt, in der Mini-WM und bei 5 gegen 5. Spiele zu zweit und mit Freunden zählen nicht mit." },
   { id:"happsahoi-frei", spiel:"happsahoi", titel:"Happs ahoi", wo:"Happs ahoi im Freien Spiel", name:"Freies Spiel", einheit:["Punkt","Punkte"], teiler:1, min:1, max:999999,
     erklaerung:"Deine beste Fahrt mit dem Boot. Gerettete Badegäste und schlafende Haie bringen Punkte." },
   { id:"happsahoi-hai", spiel:"happsahoi", titel:"Happs ahoi", wo:"Happs ahoi als Hai", name:"Hai sein", einheit:["Punkt","Punkte"], teiler:1, min:1, max:999999,

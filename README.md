@@ -69,6 +69,7 @@ Auf der Übersicht gründet man eine Gruppe und verschickt den Einladungslink. W
 | Kometenhüpfer | Punkte einer Reise: 1.000 je Planet, 20 je Kristall, bis zu 300 fürs Tempo |
 | Gurkenblitz | Temperatur des Eintopfs im Ziel |
 | Pupspokal | Allein gewonnene Pokale |
+| Flutlichtpokal | Allein gewonnene Pokale, in der Mini-WM und im 5 gegen 5 |
 | Happs ahoi | Punkte im Freien Spiel und als Hai, zwei Listen, zusammen so viel wert wie ein Spiel |
 | Klotzmos | 100 Punkte je geschafftes Kapitel, 10 je Sternschnipsel |
 | Gurkalender, Zwickmöwe | Nichts. Türchen öffnen und Fragen beantworten ist kein Wettkampf |
@@ -128,6 +129,7 @@ Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf �
 | Klotzmos | Wettlauf durch dasselbe Kapitel, jeder mit eigenen Gegnern | 2 bis 6 |
 | Pupspokal | Elfmeterschießen reihum, einer schießt, einer steht im Tor | 2 bis 4 |
 | Happs ahoi | Reihum ist einer der Hai, die anderen halten ihn mit Booten auf | 2 bis 5 |
+| Flutlichtpokal | 5 gegen 5, gegeneinander oder alle zusammen gegen den Computer | 2 bis 6 |
 | Zwickmöwe | Gleichzeitig antworten und zählen, wer gleich denkt. Hier gewinnt niemand | 2 bis 6 |
 | Gurkalender | Nichts. Türchen öffnet jeder für sich | |
 
@@ -144,7 +146,7 @@ Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf �
 
 ### Ein Spiel an die Runden anschließen
 
-1. In `server/runden.js` das Spiel in `SPIELE` eintragen. `art` sagt, wie gespielt wird: `rennen` (jeder für sich, der Erste gewinnt), `fragen`, `elfer` oder `jagd`. Für einen Wettlauf reicht `rennen`. Passt nichts, dort eine neue Art schreiben.
+1. In `server/runden.js` das Spiel in `SPIELE` eintragen. `art` sagt, wie gespielt wird: `rennen` (jeder für sich, der Erste gewinnt), `fragen`, `elfer`, `jagd` oder `anpfiff` (ein Gerät rechnet das Spiel für alle, wie beim Flutlichtpokal). Für einen Wettlauf reicht `rennen`. Passt nichts, dort eine neue Art schreiben.
 2. In `runde.js` den Namen in `NAMEN` ergänzen, in `index.html` das Spiel in `ZUSAMMEN`.
 3. Einen versteckten Knopf ins Startmenü setzen: `<button id="bZusammen" hidden>Mit Freunden spielen</button>`. Er erscheint nur, wenn es einen Server gibt.
 4. Am Ende der Seite `../runde.js` nach `../rangliste.js` laden, nur bei http(s), und das Spiel anmelden:
@@ -158,7 +160,7 @@ Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf �
      zeile:z=>"…" });          // rechte Spalte im Ergebnis
    ```
 
-5. Im Spiel läuft die Zeit nach `Runde.zeit()`, in Millisekunden seit dem Start und auf allen Geräten gleich. `Runde.leute()` liefert die anderen zum Zeichnen, `Runde.melde(…)` meldet das Ziel, `Runde.menue()` ersetzt die Pause.
+5. Im Spiel läuft die Zeit nach `Runde.zeit()`, in Millisekunden seit dem Start und auf allen Geräten gleich. `Runde.leute()` liefert die anderen zum Zeichnen, `Runde.melde(…)` meldet das Ziel, `Runde.menue()` ersetzt die Pause. `Runde.eilig()` schickt die eigene Lage sofort statt erst beim nächsten Takt.
 6. In einer Runde nichts vom Einzelspiel speichern oder melden, auch keine Rekorde. Wegschauen darf die Runde nicht anhalten.
 
 Gurkenblitz ist die beste Vorlage.

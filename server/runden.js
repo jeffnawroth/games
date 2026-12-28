@@ -9,6 +9,7 @@ export const SPIELE = {
   klotzmos: { name:"Klotzmos", art:"rennen", max:6, zahlen:8, dauer:1500, mindest:20, nachlauf:120, wahl:{ kapitel:[5,0], stufe:[2,0] } },
   pupspokal: { name:"Pupspokal", art:"elfer", max:4, zahlen:1, dauer:1500, bedenken:15, zeigen:3.8, anzahl:[3,5], stechen:5, wahl:{ laenge:[2,1] } },
   happsahoi: { name:"Happs ahoi", art:"jagd", max:5, zahlen:160, zeichen:1800, dauer:300, spielzeit:240, mindest:40, still:20, wahl:{ hai:[4,0] } },
+  flutlichtpokal: { name:"Flutlichtpokal", art:"anpfiff", max:6, zahlen:130, zeichen:1500, dauer:1020, minuten:[3,5,8], still:6, mindest:60, wahl:{ teams:[2,0], dauer:[3,1] } },
   zwickmoewe: { name:"Zwickmöwe", art:"fragen", max:6, zahlen:1, dauer:1200, bedenken:30, zeigen:4.5, anzahl:[10,20], wahl:{ ort:[3,2], laenge:[2,0] } },
 };
 export const RAUM = {
@@ -168,6 +169,47 @@ export const ARTEN = {
       const sieger = !s.ende && !lang ? [] : satt ? [hai.nr] : noch.map(p => p.nr);
       const zeile = p => ({ nr:p.nr, platz:sieger.includes(p.nr)||!sieger.length ? 1 : 2, hai:p===hai, punkte:Math.round(p.strecke||0), ...(p.aus ? { aus:true } : {}) });
       return { zeilen:[hai, ...boote].map(zeile).sort((a,b) => a.platz-b.platz || b.punkte-a.punkte), sieger:sieger.length ? sieger : null, grund };
+    },
+  },
+  /* 5 gegen 5: Ein Gerät, der Wirt, rechnet das ganze Spiel und meldet den Endstand, die anderen schicken ihm ihre Tasten.
+     Der Server verteilt Figuren und Mannschaften. Rührt sich der Wirt nicht mehr, rechnet jemand anders vom letzten Stand aus weiter. */
+  anpfiff: {
+    start(r){
+      const alle = dabei(r), s = SPIELE[r.spiel], minuten = s.minuten[r.wahl.dauer], zusammen = r.wahl.teams===1 && alle.length<5; // je Mannschaft vier Feldspieler
+      const misch = n => { const a = [...Array(n).keys()]; for(let i=n-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+      const fig = misch(10), los = misch(alle.length), dreh = Math.random()<.5 ? 1 : 0;
+      r.sp = { wirt:(alle.find(p => p.nr===r.chef && p.da) || alle.find(p => p.da) || alle[0]).nr, seit:r.um, minuten, zusammen,
+        leute:alle.map((p,i) => ({ nr:p.nr, fig:fig[i], seite:zusammen ? 0 : (los[i]+dreh)%2 })), bis:r.um+(minuten*90+240)*1000 };
+    },
+    melde(r, p, m, t){
+      const s = r.sp, n = s.leute.length;
+      if(p.aus || s.ende) return false;
+      if(m.a==="fertig" && m.ziel===false){ p.aus = true; return true; }
+      if(m.a!=="ende" || p.nr!==s.wirt || t-r.um<s.minuten*60e3-5000) return false; // die Uhr im Spiel läuft nie schneller als die echte
+      if(!Array.isArray(m.tore) || m.tore.length!==2 || !m.tore.every(x => ganz(x,0,99))) return false;
+      const eigene = Array.isArray(m.eigene) && m.eigene.length===n && m.eigene.every(x => ganz(x,0,99)) ? m.eigene : Array(n).fill(0);
+      Object.assign(s, { ende:true, tore:[...m.tore], eigene:[...eigene] });
+      return true;
+    },
+    lebt: (r, p) => Math.max(r.sp.seit, p.zuletzt||0)+SPIELE[r.spiel].still*1000,
+    frist(r){
+      const s = r.sp, w = r.plaetze.find(p => p.nr===s.wirt); if(s.ende) return null;
+      return Math.min(s.bis, !w || w.aus ? r.um : this.lebt(r, w));
+    },
+    weiter(r, t){
+      const s = r.sp; if(t>=s.bis){ s.ende = true; return; }
+      // Den Nächsten nehmen, von dem zuletzt etwas kam. Ist gerade niemand wach, bekommt der bisherige noch eine Frist
+      const neu = offen(r).filter(p => p.nr!==s.wirt && p.da && t-(p.zuletzt||0)<3000).sort((a,b) => (b.zuletzt||0)-(a.zuletzt||0))[0];
+      if(neu) s.wirt = neu.nr; s.seit = t;
+    },
+    fertig: r => !!r.sp.ende || offen(r).length<2,
+    ergebnis(r){
+      const s = r.sp, da = s.leute.map((l,i) => ({ ...l, i, p:r.plaetze.find(p => p.nr===l.nr) })).filter(l => l.p?.dabei), noch = da.filter(l => !l.p.aus);
+      let seite = -1; if(s.tore) seite = s.tore[0]>s.tore[1] ? 0 : s.tore[1]>s.tore[0] ? 1 : -1;
+      const weg = !s.tore && !s.zusammen && noch.length===1 && Date.now()-r.um>=SPIELE[r.spiel].mindest*1000; // die anderen haben aufgegeben
+      const sieger = weg ? [noch[0].nr] : s.tore ? noch.filter(l => l.seite===seite).map(l => l.nr) : [];
+      const zeile = l => ({ nr:l.nr, platz:sieger.includes(l.nr) || seite<0 && !weg ? 1 : 2, seite:l.seite, fig:l.fig, tore:s.eigene?.[l.i]||0, ...(l.p.aus ? { aus:true } : {}) });
+      return { zeilen:da.map(zeile).sort((a,b) => a.platz-b.platz || b.tore-a.tore), sieger:sieger.length ? sieger : null, stand:s.tore||null, seite, gemeinsam:s.zusammen, grund:s.tore ? "schluss" : weg ? "aufgegeben" : "abbruch" };
     },
   },
   /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben

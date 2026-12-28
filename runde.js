@@ -92,7 +92,8 @@ const loescheHash=()=>{if(/^#(runde|zusammen)/.test(location.hash))history.repla
 function verlasse(){sende({a:"weg"});schluss("",true)}
 function betritt(c,wer){code=c;ich=wer||ich;ende=false;versuch=0;raum=null;lauf=0;grund="";history.replaceState(null,"","#runde="+c);verbinde();male()}
 
-/* Lage der anderen, etwas verzögert und zwischen zwei Meldungen geglättet. stufen: Stellen, die man nicht mischen darf. */
+/* Lage der anderen, etwas verzögert und zwischen zwei Meldungen geglättet. stufen: Stellen, die man nicht mischen darf.
+   bruch: eine Stelle, die sich ändert, wenn etwas gesprungen ist. Dann wird zwischen den beiden Meldungen gar nicht gemischt. */
 function leute(){
   if(raum?.phase!=="lauf")return [];
   const t=zeit()-(spiel.verzug||260),erg=[];
@@ -100,17 +101,20 @@ function leute(){
     const s=spuren.get(p.nr);if(p.nr===raum.ich||!p.dabei||!s?.length)continue;
     let i=s.length-1;while(i>0&&s[i].t>t)i--;
     const a=s[i],b=s[i+1];let d=a.d;
-    if(b&&b.t>a.t&&t>a.t){const k=(t-a.t)/(b.t-a.t);d=a.d.map((v,j)=>{if(spiel.stufen?.includes(j)||b.d[j]===undefined)return v;let w=b.d[j]-v;if(spiel.winkel?.includes(j))w=Math.atan2(Math.sin(w),Math.cos(w));return v+w*k})}
-    else if(!b&&s.length>1&&!p.fertig&&!p.aus&&p.da){const v=s[i-1],k=Math.min(.25,Math.max(0,(t-a.t)/1000)),dt=(a.t-v.t)/1000;if(k&&dt>.02&&dt<.5)d=a.d.map((x,j)=>spiel.stufen?.includes(j)||spiel.winkel?.includes(j)?x:x+(x-(v.d[j]??x))/dt*k)}
+    if(b&&b.t>a.t&&t>a.t&&(spiel.bruch===undefined||a.d[spiel.bruch]===b.d[spiel.bruch])){const k=(t-a.t)/(b.t-a.t);d=a.d.map((v,j)=>{if(spiel.stufen?.includes(j)||b.d[j]===undefined)return v;let w=b.d[j]-v;if(spiel.winkel?.includes(j))w=Math.atan2(Math.sin(w),Math.cos(w));return v+w*k})}
+    else if(!b&&s.length>1&&!p.fertig&&!p.aus&&p.da&&(spiel.bruch===undefined||a.d[spiel.bruch]===s[i-1]?.d[spiel.bruch])){const v=s[i-1],k=Math.min(.25,Math.max(0,(t-a.t)/1000)),dt=(a.t-v.t)/1000;if(k&&dt>.02&&dt<.5)d=a.d.map((x,j)=>spiel.stufen?.includes(j)||spiel.winkel?.includes(j)?x:x+(x-(v.d[j]??x))/dt*k)}
     erg.push({nr:p.nr,name:p.name,figur:p.figur,farbe:farbe(p.nr),d,alt:t-s.at(-1).t>1500,da:p.da,fertig:p.fertig,aus:p.aus});
   }
   return erg;
 }
-setInterval(()=>{
+let gesendet=0;
+function schickeLage(){
   if(!verbunden||raum?.phase!=="lauf"||!spiel.lage)return;
   const p=ichPlatz(),t=zeit();if(!p?.dabei||p.fertig||p.aus||t<0||ws.bufferedAmount>4000)return; // bei Stau lieber auslassen
-  const d=spiel.lage();if(d)sende({a:"z",t:Math.round(t),d:d.map(x=>Math.round(x*100)/100)});
-},100);
+  const d=spiel.lage(true);if(d){gesendet=performance.now();sende({a:"z",t:Math.round(t),d:d.map(x=>Math.round(x*100)/100)})}
+}
+setInterval(schickeLage,100);
+const eilig=()=>{if(performance.now()-gesendet>=70)schickeLage()}; // für Tasten, die nicht auf den nächsten Takt warten sollen
 /* Etwas Wichtiges melden. Es wird wiederholt, bis gilt(raum) nein sagt, geht also auch bei Verbindungsabbruch nicht verloren. */
 function melde(m,gilt=r=>{const p=r.plaetze.find(x=>x.nr===r.ich);return p&&!p.fertig&&!p.aus}){
   m={...m,lauf};meldungen=meldungen.filter(x=>x.m.a!==m.a);meldungen.push({m,gilt});sende(m);male();
@@ -189,7 +193,7 @@ function anfang(){
     zeigeKarte(kopf,so,l,neu("p","klein","Für „"+g.name+"“. Alle aus der Gruppe sehen deine Runde, andere kommen über den Link dazu. Siege zählen in der Gruppe."),fehler,reihe(k,knopf("Ohne Gruppe",()=>{gruppeWahl=false;anfang()}),knopf("Zurück",zu,"weg")),offene.length?neu("h3","","Schon offen"):null,offene.length?lo:null);
   }else{gruppeWahl=true;zeigeKarte(kopf,so,neu("p","klein","Du bekommst einen Link zum Verschicken. Ein Konto braucht niemand."),ausweis("Runde öffnen",wer=>oeffne(wer,null)))}
 }
-const NAMEN={gurkenblitz:"Gurkenblitz",kometenhuepfer:"Kometenhüpfer",pupspokal:"Pupspokal",happsahoi:"Happs ahoi",klotzmos:"Klotzmos",zwickmoewe:"Zwickmöwe"};
+const NAMEN={gurkenblitz:"Gurkenblitz",kometenhuepfer:"Kometenhüpfer",pupspokal:"Pupspokal",happsahoi:"Happs ahoi",klotzmos:"Klotzmos",zwickmoewe:"Zwickmöwe",flutlichtpokal:"Flutlichtpokal"};
 const HOECHSTENS={pupspokal:4,happsahoi:5}; // sonst 6, wie in server/runden.js
 const titel=id=>NAMEN[id]||id;
 /* Hinter einem Einladungslink */
@@ -244,7 +248,7 @@ function male(){
   const fuss=[grund?neu("p","fehler",grund):null,getrennt?neu("p","fehler","Verbindung weg. Ich versuche es wieder …"):null];
   const einst=[];
   for(const [id,w] of Object.entries(spiel.wahl||{})){
-    const r=neu("div","wahl");w.namen.forEach((n,i)=>{const k=knopf(n,()=>sende({a:"wahl",wahl:{...raum.wahl,[id]:i}}));k.setAttribute("aria-pressed",raum.wahl[id]===i);k.disabled=!chef;r.append(k)});
+    const r=neu("div","wahl");w.namen.forEach((n,i)=>{const k=knopf(n,()=>{raum.wahl={...raum.wahl,[id]:i};sende({a:"wahl",wahl:raum.wahl});male()});k.setAttribute("aria-pressed",raum.wahl[id]===i);k.disabled=!chef;r.append(k)});
     einst.push(neu("h3","",w.titel),r);
   }
   const los=t=>chef?Object.assign(knopf(t,()=>{sende({a:"los"})},"haupt"),{disabled:da.length<2||getrennt}):null;
@@ -295,7 +299,7 @@ window.Runde={
   get laeuft(){return raum?.phase==="lauf"&&!!ichPlatz()?.dabei},
   get offen(){return !decke.hidden},
   get raum(){return raum},
-  zeit,leute,melde,farbe,titel,bild,
+  zeit,leute,melde,eilig,farbe,titel,bild,
   serverzeit:()=>zeit()+(raum?.um||0),                        // für Fristen, die der Server als Zeitpunkt nennt
   menue(){if(raum?.phase==="lauf"){offenMenue=true;male()}}, // statt Pause
 };
