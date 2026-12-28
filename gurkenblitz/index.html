@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .uhr.not{outline:3px solid var(--rot);animation:not .5s infinite alternate}
 @keyframes not{to{outline-color:transparent}}
 #knoepfe{display:flex;gap:8px;grid-column:4}
+#knoepfe button[data-sicht]{min-width:10.4em}
 #knoepfe button{pointer-events:auto;font-size:15px;background:#0c1f1ad9;border:2px solid #ffffff40;border-radius:10px;padding:8px 12px}
 #weg{grid-column:1/3;position:relative;height:22px;background:#0c1f1ad9;border-radius:11px}
 #weg::before{content:"";position:absolute;left:12px;right:12px;top:10px;height:3px;border-radius:2px;background:#ffffff4d}
@@ -31,6 +32,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #blase{position:relative;max-width:min(260px,42vw);background:#fffbe9;color:#17352b;border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.25;transition:opacity .15s,transform .15s}
 #blase::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fffbe9;border-left:0}
 #blase.weg{opacity:0;transform:scale(.8)}
+/* Ich-Sicht: Akku und Eintopf stehen im Armaturenbrett, Gurkhild sitzt rechts und spricht dort */
+.ich .uhr,.ich #cock{display:none}
+.ich #weg{grid-column:1;grid-row:1}
+.ich #funk{left:auto;right:max(14px,env(safe-area-inset-right));top:var(--blase,50%);transform:translateY(-100%)}
+.ich #blase{max-width:min(240px,56vw)}
+.ich #blase::before{left:auto;right:42px;top:auto;bottom:-18px;margin:0;border:9px solid transparent;border-top-color:#fffbe9}
+.ich #ort{top:19%}
 #ort{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;padding:0 16px;opacity:0;transition:opacity .4s}
 #ort.da{opacity:1}
 #ort b{display:block;font-size:clamp(30px,6vw,62px);line-height:1.05;color:var(--gelb);-webkit-text-stroke:9px #17352b;paint-order:stroke fill;font-weight:900}
@@ -57,17 +65,20 @@ kbd{font:inherit;color:var(--ink);background:#2c5a45;border-radius:6px;padding:2
 #mWerte{font-size:17px!important;color:var(--dim)}
 @media (max-width:640px){
   #hud{grid-template-columns:1fr 1fr;gap:6px 8px}
-  #weg{grid-column:1;grid-row:2}#knoepfe{grid-column:2;grid-row:2;justify-content:flex-end}#knoepfe button{font-size:13px;padding:6px 9px}
+  #knoepfe{grid-column:1/3;grid-row:2;justify-content:flex-end}#knoepfe button{font-size:13px;padding:6px 9px}#weg{grid-column:1/3;grid-row:3}
+  .ich #knoepfe{grid-row:1}.ich #weg{grid-column:1/3;grid-row:2}
   .uhr div{font-size:13px}
-  #funk{top:calc(max(10px,env(safe-area-inset-top)) + 104px);gap:12px}
+  #funk{top:calc(max(10px,env(safe-area-inset-top)) + 126px);gap:12px}
   #cock{width:140px;height:90px}#blase{font-size:15px;max-width:48vw;padding:8px 11px}
-  #ort{top:32%}#ort span{font-size:15px}
+  #ort,.ich #ort{top:32%}#ort span{font-size:15px}
   .box p{font-size:16px}.tasten{font-size:15px;gap:5px 18px}
 }
 @media (max-height:460px){
   #funk{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}#cock{width:120px;height:77px}#blase{font-size:14px}
   #lenk span,#fuss button{width:66px;height:66px}#fuss button[data-k=t]{width:78px;height:78px}
+  #knoepfe button{font-size:13px;padding:6px 9px}
   .bild{width:240px}
+  .ich #ort{right:236px}.ich #ort b{font-size:26px}.ich #ort span{font-size:14px}
 }
 </style>
 </head>
@@ -76,7 +87,7 @@ kbd{font:inherit;color:var(--ink);background:#2c5a45;border-radius:6px;padding:2
 <div id="hud" hidden>
   <div class="uhr" id="uAkku"><div><span>Akku</span><b id="tAkku"></b></div><i></i></div>
   <div class="uhr" id="uTopf"><div><span>Omas Eintopf</span><b id="tTopf"></b></div><i></i></div>
-  <div id="knoepfe"><button id="bTon">Ton an</button><button id="bPause">Pause</button></div>
+  <div id="knoepfe"><button data-sicht>Sicht: Ich</button><button id="bTon">Ton an</button><button id="bPause">Pause</button></div>
   <div id="weg"></div>
 </div>
 <div id="funk" hidden><canvas id="cock" width="380" height="244"></canvas><div id="blase" class="weg"></div></div>
@@ -89,12 +100,13 @@ kbd{font:inherit;color:var(--ink);background:#2c5a45;border-radius:6px;padding:2
   <h1>Gurkenblitz</h1>
   <p>Oma E hat Bohneneintopf gekocht! Farn Farnold fährt, Gurke Gurkhild quatscht. Bringt die beiden quer durch die Riesenstadt, bevor das Essen kalt wird.</p>
   <canvas class="bild" id="mBild" width="920" height="400"></canvas>
-  <p><button class="go" id="bStart">Losfahren</button></p>
+  <p><button class="go" id="bStart">Losfahren</button><button class="alt" data-sicht>Sicht: Ich</button></p>
   <ul class="tasten">
     <li><kbd>← →</kbd> oder <kbd>A D</kbd> lenken</li>
     <li><kbd>↑</kbd> oder <kbd>W</kbd> Gas geben</li>
     <li><kbd>↓</kbd> oder <kbd>S</kbd> bremsen</li>
     <li><kbd>Leertaste</kbd> Pupsturbo</li>
+    <li><kbd>V</kbd> Sicht wechseln</li>
     <li><kbd>P</kbd> Pause, <kbd>M</kbd> Ton</li>
     <li>Handy: Gas geht von selbst</li>
   </ul>
@@ -104,7 +116,7 @@ kbd{font:inherit;color:var(--ink);background:#2c5a45;border-radius:6px;padding:2
   <h1 id="mT"></h1>
   <canvas class="bild" id="mArt" width="920" height="400"></canvas>
   <p id="mP"></p><p id="mWerte"></p>
-  <button class="go" id="mGo"></button><button class="alt" id="mMenu">Zum Startbild</button>
+  <button class="go" id="mGo"></button><button class="alt" data-sicht>Sicht: Ich</button><button class="alt" id="mMenu">Zum Startbild</button>
 </div></div>
 
 <script>
@@ -673,14 +685,42 @@ function baueDeko(T){
 /* ============ DARSTELLUNG ============ */
 const cv=$("c"), g=cv.getContext("2d"), ck=$("cock").getContext("2d");
 const ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const R=2000, SEG=200, ABST=1800; // halbe Straßenbreite, Länge eines Meters, Kamera hinter dem Auto
-let W=960,H=540,HZ=250,F=400,CH=1100,DPR=1;
+const R=2000, SEG=200; // halbe Straßenbreite, Länge eines Meters
+let W=960,H=540,HZ=250,F=400,CH=1100,DPR=1,ABST=1800; // ABST: Kamera hinter dem Auto
+let ich=true;try{ich=localStorage.getItem("gurkenblitz-sicht")!=="klassisch"}catch(e){}
+let IC=null; // Maße des Cockpits in der Ich-Sicht
 function groesse(){
   W=Math.max(200,innerWidth);H=Math.max(200,innerHeight);DPR=Math.min(2,devicePixelRatio||1,Math.max(1,2200/W));
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px";
-  const hoch=H>W,halb=Math.min(W*.7,H*.76),fall=H*(hoch?.34:.49);
-  HZ=H*(hoch?.42:.42);F=halb*ABST/R;CH=R*fall/halb;
+  kamera();
 }
+/* Kamera je Sicht. Hier wird nur die Anzeige eingestellt, die Fahrt selbst weiß nichts davon. */
+function kamera(){
+  if(!ich){
+    const halb=Math.min(W*.7,H*.76),fall=H*(H>W?.34:.49);
+    ABST=1800;HZ=H*.42;F=halb*ABST/R;CH=R*fall/halb;return;
+  }
+  // Augenhöhe so, dass auch ein flaches Auto beim Auffahren noch über das Armaturenbrett ragt
+  const rand=(id,k)=>parseFloat(getComputedStyle($(id))[k])||12;
+  const hoch=W<H*1.25,oben=rand("hud","top"),unten=rand("touch","bottom");
+  ABST=500;CH=760;HZ=H*(hoch?.4:.42);F=Math.min(H*.95,W*.8);
+  const k=hoch?Math.min(H*.72,H-210-unten):H*.735,r=hoch?Math.min(W*.27,H*.15):H*.2,m=W/2,tief=W<=(H>460?760:700),sy=tief?oben+(W>640&&H<=460?46:72):oben-2,
+    sb=tief?Math.max(60,Math.min(170,W*.4,(HZ-24-sy)/.31)):klemm(2*(m-rand("hud","right")-(H>460?325:270)),90,Math.min(230,W*.2)); // Rückspiegel zwischen Wegleiste und Knöpfen, schmal darunter, aber über dem Horizont
+  // Anzeigen links und rechts vom Lenkrad. Reicht der Platz neben Touch-Knöpfen und Gurkhild nicht, nebeneinander darüber
+  const gs=hoch?klemm(H*.0017,1,1.6):H*.0043,kn=H>460?78:66,tippt=$("touch").classList.contains("an"),
+    li=tippt?rand("touch","left")+2*kn+14:14,re=W-Math.max(gs*69+10,tippt?rand("touch","right")+kn*2+(H>460?32:30):0),
+    seite=Math.min(230,m-r*1.5-li,re-m-r*1.5),ueber=hoch||seite<120;
+  const b=hoch?Math.min(210,(W-112)/2):ueber?klemm((re-li-8)/2,60,170):seite,h=ueber?(hoch?46:Math.min(46,(H-k)*.42)):Math.min(90,H-k-44);
+  const x0=hoch?Math.min(m-b-4,W-100-2*b):ueber?klemm(m-b-4,li,Math.max(li,re-2*b-8)):m-r*1.5-b,y0=k+(hoch?16:ueber?12:30);
+  IC={k,hoch,oben,m,r,ry:(ueber?y0+h+(hoch?14:8):k+12)+r,b,h,y0,xa:x0,xt:ueber?x0+b+8:m+r*1.5,gs,gx:W-(hoch?30:36)*gs,gy:hoch?k+116:H+18,
+    sb,sh:sb*.31,sy};
+  document.body.style.setProperty("--blase",Math.round(hoch?HZ-66:Math.min(HZ-26,IC.gy-116*gs-20))+"px");
+}
+function setzeSicht(neu){
+  ich=neu;wolken=[];kamera();zeigeSicht();
+  try{localStorage.setItem("gurkenblitz-sicht",ich?"ich":"klassisch")}catch(e){}
+}
+function zeigeSicht(){document.body.classList.toggle("ich",ich);document.querySelectorAll("[data-sicht]").forEach(b=>b.textContent="Sicht: "+(ich?"Ich":"Klassisch"))}
 let S,DEKO,uhr=0,himmel=0,wolken=[],ruettel=0,cap={y:0,v:0,w:0},laune="froh",launeBis=0;
 const WX=new Float64Array(SICHT+3),WY=new Float64Array(SICHT+3),PX=new Float64Array(SICHT+3),PY=new Float64Array(SICHT+3),PS=new Float64Array(SICHT+3);
 const gestirn=[[.8,.3,.055,"#fff3b0"],[.24,.24,.05,"#fffbe0"],[.5,.8,.13,"#fff0a0"],[.76,.3,.07,"#f4ecff"],[.27,.7,.09,"#ffe9a8"]];
@@ -719,12 +759,14 @@ function zeichne(alpha){
   const i=S.T.teile.findIndex(t=>z<t.ende),ti=i<0?4:i,u=ti<4?klemm((z-T.teile[ti].ende+70)/70,0,1):0;
   const p=palette(ti,Math.min(4,ti+1),u);
   g.setTransform(DPR,0,0,DPR,0,0);
-  if(ruettel>.3&&!ruhig)g.translate(Math.round((Math.random()-.5)*ruettel*DPR)/DPR,Math.round((Math.random()-.5)*ruettel*DPR)/DPR);
+  const rt=ruettel*(ich?.35:1);if(rt>.3&&!ruhig)g.translate(Math.round((Math.random()-.5)*rt*DPR)/DPR,Math.round((Math.random()-.5)*rt*DPR)/DPR);
   malHimmel(p,ti,u);
   g.fillStyle=p.b1;g.fillRect(-20,HZ,W+40,H-HZ+20);
   // Straße berechnen
   const cz=z*SEG-ABST,basis=Math.max(0,Math.floor(cz/SEG)),fr=cz/SEG-basis,hz=Math.floor(z);
-  const cy=CH+mix(T.hoehe[hz],T.hoehe[hz+1],z-hz),cx=x*R*.86;
+  const cy=CH+mix(T.hoehe[hz],T.hoehe[hz+1],z-hz),cx=x*R*(ich?1:.86);
+  // Ich-Sicht: was neben oder hinter der Nase liegt, wird durchsichtig statt riesig
+  const nah=oz=>ich?klemm((oz*SEG-cz-250)/450,0,1):1;
   let wx=0,dx=-T.kurve[basis]*fr;
   for(let n=0;n<=SICHT+1;n++){
     const s=F/Math.max(45,(basis+n)*SEG-cz);
@@ -763,15 +805,15 @@ function zeichne(alpha){
       const dunst=(n/SICHT)**2.4*.85;if(dunst>.03){g.globalAlpha=dunst;g.fillStyle=p.h1;g.fillRect(-20,y2,W+40,y1-y2+1);g.globalAlpha=1}
     }
     const male=()=>{
-      if(n>0)for(const d of DEKO[m]){g.globalAlpha=klemm((SICHT-n)/30,0,1);malBild(d.k,PX[n]+d.x*d.s*R*PS[n],PY[n]+1,PS[n],d.s)}
+      if(n>0&&(!ich||PS[n]*300<F))for(const d of DEKO[m]){g.globalAlpha=klemm((SICHT-n)/30,0,1);malBild(d.k,PX[n]+d.x*d.s*R*PS[n],PY[n]+1,PS[n],d.s)}
       g.globalAlpha=1;
-      const l=fach.get(n);if(l){l.sort((a,b)=>b[0]-a[0]);for(const q of l)q[1]()}
+      const l=fach.get(n);if(l){l.sort((a,b)=>b[0]-a[0]);for(const q of l){g.globalAlpha=nah(q[0]);if(g.globalAlpha>0)q[1]()}g.globalAlpha=1}
     };
-    if(n>=autoN)male();else if(DEKO[m].length||fach.has(n))vorn.push(male);
+    if(ich||n>=autoN)male();else if(DEKO[m].length||fach.has(n))vorn.push(male);
   }
-  malSpieler(stelle(z,x,basis));
-  for(const f of vorn)f();
+  if(!ich){malSpieler(stelle(z,x,basis));for(const f of vorn)f()}
   if(S.turbo&&!ruhig){g.strokeStyle="#ffffff70";g.lineCap="round";for(let k=0;k<16;k++){const w=k/16*TAU+Math.floor(uhr*20)*1.7,r0=Math.max(W,H)*(.42+k%3*.05);g.lineWidth=2+k%3;g.beginPath();g.moveTo(W/2+Math.cos(w)*r0,HZ+Math.sin(w)*r0);g.lineTo(W/2+Math.cos(w)*r0*1.35,HZ+Math.sin(w)*r0*1.35);g.stroke()}}
+  if(ich)malIchSicht(p,z,x);
 }
 let autoPos={x:0,y:0,s:1};
 function malSpieler(e){
@@ -782,10 +824,118 @@ function malSpieler(e){
   if(S.neben&&S.v>8&&!ruhig)g.translate(0,Math.sin(uhr*50)*3);
   malAuto(g,{t:uhr,lenk:S.lenk,tempo:S.v/TEMPO,turbo:S.turbo,laune:launeJetzt(),cappy:cap.y,cappyW:cap.w,redet:uhr<redetBis,laedt:S.laedt,bremse:!!inp.d||S.stand==="ziel",leer:S.stand==="leer"});
   g.restore();
-  for(const q of wolken){g.globalAlpha=Math.min(1,q.l/q.m*1.2)*q.a;g.fillStyle=q.f;if(q.b)blitzForm(g,q.x,q.y,q.r);else ell(g,q.x,q.y,q.r)}
-  g.globalAlpha=1;
+  malWolken();
 }
-function puste(n,f,o={}){const {x,y,s}=autoPos;for(let i=0;i<n;i++){const m=.45+Math.random()*.5;wolken.push({x:x+(Math.random()-.5)*(o.breit||70)*s,y:y-(o.hoch||34)*s,vx:(Math.random()-.5)*(o.tempo||190)*s,vy:(o.auf||-30)*s*(.4+Math.random()),r:(o.r||13)*s*(.7+Math.random()*.6),w:o.w??46,l:m,m,f,a:o.a||.75,b:o.b})}}
+function malWolken(){for(const q of wolken){g.globalAlpha=Math.min(1,q.l/q.m*1.2)*q.a;g.fillStyle=q.f;if(q.b)blitzForm(g,q.x,q.y,q.r);else ell(g,q.x,q.y,q.r)}g.globalAlpha=1}
+
+/* ============ ICH-SICHT ============
+   Farnolds Blick durch die Scheibe. Alles hier liest den Spielstand nur. */
+function malSpiegel(p,z,x){
+  const {m,sb:b,sh:h,sy:y}=IC,hz=y+h*.4,f=b*.75,z0=Math.floor(z),hoehe=S.T.hoehe;
+  strich(g,"#22313c",6,m,-20,m,y+4);
+  g.fillStyle="#22313c";kiste(g,m-b/2-5,y-5,b+10,h+10,h*.36);
+  g.save();g.beginPath();g.roundRect(m-b/2,y,b,h,h*.3);g.clip();
+  g.fillStyle=verlauf(g,0,y,0,hz,p.h0,p.h1);g.fillRect(m-b/2,y,b,h);g.fillStyle=p.b1;g.fillRect(m-b/2,hz,b,h);
+  // Straße nach hinten, 70 Meter weit
+  const N=Math.min(70,z0),q=[];let wx=0,dx=0;
+  for(let n=0;n<=N;n++){const s=f/((n+z-z0)*SEG+700);q.push([m+(wx-x*R)*s,hz+(1000+hoehe[z0]-hoehe[z0-n])*s,s]);dx+=S.T.kurve[z0-n];wx+=dx}
+  for(let n=N-1;n>=0;n--){
+    const [x1,y1,s1]=q[n],[x2,y2,s2]=q[n+1],i=z0-n;
+    if(y1>y2){
+      g.fillStyle=(i>>2)&1?p.r0:p.r1;quad(x1,y1+.6,R*1.07*s1,x2,y2,R*1.07*s2);g.fillStyle=p.s1;quad(x1,y1+.6,R*s1,x2,y2,R*s2);
+      if(i%8<4){g.fillStyle=p.l;for(const k of [-.333,.333])quad(x1+k*R*s1,y1,R*s1*.016,x2+k*R*s2,y2,R*s2*.016)}
+    }
+    if(n>3)for(const d of DEKO[i])if(d.s&&!K.tafel.includes(d.k))malBild(d.k,x1+d.x*d.s*R*s1,y1,s1,d.s);
+    for(const o of S.T.reihen)if(o.weg<1&&Math.floor(o.z)===i&&n<39){
+      g.globalAlpha=klemm((39-n)/8,0,1);
+      for(const a of o.autos){ // Autos von vorn: Kasten, Scheibe, zwei Lampen
+        const ax=x1+autoX(o,a)*R*s1,w=K.auto[a.typ].w*s1,ah=K.auto[a.typ].h*s1;
+        g.fillStyle="#1c2229";kiste(g,ax-w*.45,y1-ah*.2,w*.9,ah*.2);g.fillStyle=["#3fa7d6","#ffcf4a","#48b06a","#8d6ad0","#ff7a59"][a.typ];kiste(g,ax-w/2,y1-ah,w,ah*.88,w*.16);
+        g.fillStyle="#d6f3ff";kiste(g,ax-w*.38,y1-ah*.86,w*.76,ah*.3,w*.08);g.fillStyle="#fff6cf";ell(g,ax-w*.3,y1-ah*.32,w*.11);ell(g,ax+w*.3,y1-ah*.32,w*.11);
+      }
+      g.globalAlpha=1;
+    }
+  }
+  if(S.turbo)for(let k=0;k<7;k++){const u=(uhr*1.7+k/7)%1;g.globalAlpha=.8*(1-u);g.fillStyle=k&1?"#a6e04c":"#c9f07c";ell(g,m+Math.sin(k*2.4)*b*.16*(1-u*.6),y+h*(1-.55*u),h*(.26-.16*u))}
+  g.globalAlpha=1;
+  malFarn(g,m-b*.37,y+h*1.12,h*.0098,{t:uhr,laune:launeJetzt(),blick:.8}); // Farnold sieht sich selbst
+  g.fillStyle="#ffffff2b";poly(g,m+b*.24,y,m+b*.34,y,m+b*.22,y+h,m+b*.12,y+h);
+  g.restore();
+}
+function malFeld(x,y,b,h,{name,wert,w,farbe,not,topf}){
+  const an=not&&(ruhig||uhr%.7<.42),l=Math.min(h*.86,b*.36),px=Math.min(h*.3,b*.088);
+  g.fillStyle=an?"#ff6b57":"#fff3d6";kiste(g,x-3,y-3,b+6,h+6,h*.2+3);g.fillStyle="#10242b";kiste(g,x,y,b,h,h*.2);
+  if(topf)malTopf(g,x+l*.54,y+h*.84,l*.0079,{t:uhr,dampf:klemm(w*1.15,0,1)});
+  else{g.fillStyle="#fffbe9";kiste(g,x+l*.38,y+h/2-l*.43,l*.28,l*.12,2);kiste(g,x+l*.2,y+h/2-l*.35,l*.64,l*.74,l*.1);g.fillStyle=farbe;blitzForm(g,x+l*.52,y+h/2+l*.02,l*.29)}
+  g.font="900 "+px+"px 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif";g.textBaseline="middle";g.textAlign="left";g.fillStyle="#cfdcc4";if(b>=110)g.fillText(name,x+l+2,y+h*.31);
+  g.font=g.font.replace(px+"px",px*1.4+"px");g.textAlign="right";g.fillStyle=an?"#ff9d8a":"#fffbe9";g.fillText(wert,x+b-h*.13,y+h*.31);
+  const n=8,bb=b-l-h*.13-2,z=bb/n;for(let i=0;i<n;i++){const u=klemm(w*n-i,0,1);g.fillStyle="#ffffff24";kiste(g,x+l+2+i*z,y+h*.58,z-3,h*.26,3);if(u>.04){g.fillStyle=farbe;kiste(g,x+l+2+i*z,y+h*.58,(z-3)*u,h*.26,3)}}
+}
+function malLenkrad(){
+  const {m,r,ry}=IC,w=S.lenk*(ruhig?.3:.55);
+  g.save();g.translate(m,ry);g.save();g.rotate(w);
+  g.lineCap="round";g.strokeStyle="#0c1a22";g.lineWidth=r*.2;g.beginPath();g.arc(0,0,r*.9,0,TAU);g.stroke();
+  strich(g,"#22313c",r*.17,-r*.85,0,r*.85,0);strich(g,"#22313c",r*.17,0,0,0,r*.85);
+  g.strokeStyle="#33495a";g.lineWidth=r*.13;g.beginPath();g.arc(0,0,r*.9,0,TAU);g.stroke();
+  g.strokeStyle="#ffd23f";g.lineWidth=r*.15;g.beginPath();g.arc(0,0,r*.9,-Math.PI/2-.09,-Math.PI/2+.09);g.stroke();
+  g.fillStyle="#ffc52e";ell(g,0,0,r*.27);g.fillStyle="#fff3d6";blitzForm(g,0,0,r*.17);
+  g.restore();
+  // Farnolds Blätter: Stiele von unten, die Spitzen greifen um den Kranz und wandern mit
+  for(const s of [-1,1]){
+    const a=-Math.PI/2+s*1.02+w,hx=Math.cos(a)*r*.9,hy=Math.sin(a)*r*.9,ux=s*r*1.0,uy=H+30-ry,kx=s*r*1.26,ky=(hy+uy)*.45;
+    const P=t=>[(1-t)*(1-t)*ux+2*t*(1-t)*kx+t*t*hx,(1-t)*(1-t)*uy+2*t*(1-t)*ky+t*t*hy];
+    const n=9;for(const hell of [false,true])for(let i=hell?1:0;i<=n;i++){
+      const t=i/n,[x,y]=P(t),[x2,y2]=P(Math.min(1.02,t+.03)),dreh=Math.atan2(y2-y,x2-x),l=r*(.23-.07*t);
+      g.fillStyle=hell?"#7bd63f":"#3f9f3a";for(const k of [-1,1]){const d=dreh+k*(hell?.95:1.25);ell(g,x+Math.cos(d)*l*.75,y+Math.sin(d)*l*.75,l*.8,l*.24,d)}
+    }
+    g.strokeStyle="#2b7a30";g.lineWidth=r*.055;g.beginPath();g.moveTo(ux,uy);g.quadraticCurveTo(kx,ky,hx,hy);g.stroke();
+    for(let i=-2;i<=2;i++){const d=a+Math.PI+i*.42;g.fillStyle=i&1?"#5fbf3a":"#7bd63f";ell(g,hx+Math.cos(d)*r*.1-Math.sin(a)*i*r*.075,hy+Math.sin(d)*r*.1+Math.cos(a)*i*r*.075,r*.17,r*.06,d)}
+  }
+  g.restore();
+}
+function malIchSicht(p,z,x){
+  const {k,hoch,m,oben}=IC,laune=launeJetzt(),eh=hoch?W/390:H/664;
+  autoPos={x:m,y:k,s:hoch?.8:H/620};
+  const zitter=S.neben&&S.v>8&&!ruhig?Math.sin(uhr*50)*2:0;
+  if(S.laedt){
+    g.fillStyle=verlauf(g,0,k-90*eh,0,k+10,"#22d3f500","#22d3f5b0");g.fillRect(-20,k-90*eh,W+40,100*eh+10);
+    g.fillStyle="#eaffff";for(let i=0;i<4;i++)blitzForm(g,m+(i-1.5)*W*.17+Math.sin(uhr*9+i*2)*6,k-10-((uhr*2.4+i*.29)%1)*80*eh,13*Math.max(.8,eh));
+  }
+  g.save();g.translate(0,zitter);
+  // Motorhaube mit dem grünen Streifen: zeigt genau, wohin das Auto fährt
+  const hh=H*(hoch?.026:.045),hb=Math.min(W*.6,H*.62);
+  if(S.schutz>0&&Math.floor(uhr*12)%2)g.globalAlpha=.55;
+  g.fillStyle=verlauf(g,0,k-hh,0,k+20,"#ffe36e","#ffc52e","#e89a12");g.beginPath();g.moveTo(m-hb,k+34);g.bezierCurveTo(m-hb*.8,k-hh*1.1,m-hb*.3,k-hh*1.35,m,k-hh*1.35);g.bezierCurveTo(m+hb*.3,k-hh*1.35,m+hb*.8,k-hh*1.1,m+hb,k+34);g.fill();
+  g.fillStyle="#4fae4b";poly(g,m-hb*.045,k-hh*1.33,m+hb*.045,k-hh*1.33,m+hb*.075,k+20,m-hb*.075,k+20);
+  g.globalAlpha=1;
+  malWolken();
+  // Armaturenbrett
+  const brett=d=>{g.beginPath();g.moveTo(-30,k+20+d);g.quadraticCurveTo(m,k-18+d,W+30,k+20+d);g.lineTo(W+30,H+40);g.lineTo(-30,H+40);g.fill()};
+  g.fillStyle="#fff3d6";brett(0);g.fillStyle=verlauf(g,0,k,0,H,"#3f6f7d","#2a4f5c","#16303a");brett(5);
+  const na=S.akku<22,w=(S.grad-KALT)/(HEISS-KALT);
+  if(S.laedt){g.fillStyle="#5ce6ff66";kiste(g,IC.xa-9,IC.y0-9,IC.b+18,IC.h+18,IC.h*.3)}
+  malFeld(IC.xa,IC.y0,IC.b,IC.h,{name:"Akku",wert:Math.ceil(S.akku)+" %",w:S.akku/100,farbe:farbeAkku(),not:na});
+  malFeld(IC.xt,IC.y0,IC.b,IC.h,{name:"Eintopf",wert:Math.round(S.grad)+"°",w,farbe:farbeTopf(w),not:w<.25,topf:true});
+  malLenkrad();
+  // Gurkhild auf dem Beifahrersitz
+  const {gx,gy,gs}=IC;
+  g.fillStyle="#5f2b1e";kiste(g,gx-33*gs,gy-74*gs,90*gs,H-gy+120*gs,15*gs);g.fillStyle="#7c3b2a";kiste(g,gx-29*gs,gy-70*gs,90*gs,H-gy+120*gs,13*gs);
+  malGurke(g,gx+S.lenk*-2*gs,gy,gs,{t:ruhig?0:uhr,laune,redet:uhr<redetBis,blick:uhr<redetBis?-1:-.45});
+  g.restore();
+  // Scheibenrahmen und darüber der Schirm der Cappy
+  const pf=hoch?9:14*eh;
+  for(const s of [-1,1]){const X=q=>m+s*(W/2-q);g.fillStyle="#e89a12";poly(g,X(-30),k+26,X(pf*.8),k+26,X(pf*2.4),-20,X(-30),-20);g.fillStyle="#ffd95a";poly(g,X(-30),k+26,X(pf*.2),k+26,X(pf*1.6),-20,X(-30),-20)}
+  const ct=hoch?oben+54:H*.105;
+  g.save();g.translate(m,-Math.min(ct*.6,cap.y*.3));g.rotate(cap.w*.06);
+  const schirm=(b,t)=>{g.beginPath();g.moveTo(-b,-60);g.bezierCurveTo(-b*.86,t*1.05,-b*.4,t*1.32,0,t*1.32);g.bezierCurveTo(b*.4,t*1.32,b*.86,t*1.05,b,-60)};
+  const cb=W*(hoch?.56:.44);
+  g.fillStyle="#26c4b0";schirm(cb,ct);g.fill();g.fillStyle="#169a8a";schirm(cb*.965,ct*.86);g.fill();
+  g.strokeStyle="#7fe6d8";g.lineWidth=2;g.setLineDash([9,7]);for(const u of [.68,.46]){schirm(cb*(.5+u*.5),ct*u);g.stroke()}g.setLineDash([]);
+  g.fillStyle="#7a45c9";schirm(cb*.6,ct*.2);g.fill();
+  g.restore();
+  malSpiegel(p,z,x);
+}
+function puste(n,f,o={}){if(ich&&o.hinten)return;const {x,y,s}=autoPos;for(let i=0;i<n;i++){const m=.45+Math.random()*.5;wolken.push({x:x+(Math.random()-.5)*(o.breit||70)*s,y:y-(o.hoch||34)*s,vx:(Math.random()-.5)*(o.tempo||190)*s,vy:(o.auf||-30)*s*(.4+Math.random()),r:(o.r||13)*s*(.7+Math.random()*.6),w:o.w??46,l:m,m,f,a:o.a||.75,b:o.b})}}
 const launeJetzt=()=>uhr<launeBis?laune:S.turbo?"turbo":S.stand==="fahrt"&&(S.akku<22||S.grad<40)?"sorge":"froh";
 const fuehle=(l,d)=>{laune=l;launeBis=uhr+d};
 
@@ -870,7 +1020,7 @@ const jetzt=()=>ac?ac.currentTime:0;
 
 function erlebe(ev){
   const [k,a]=ev;
-  if(k==="turbo"){pups(0,.55,105,.6,-.4);puste(12,"#a6e04c");if(Math.random()<.6)sprich("turbo")}
+  if(k==="turbo"){pups(0,.55,105,.6,-.4);puste(12,"#a6e04c",{hinten:1});if(Math.random()<.6)sprich("turbo")}
   else if(k==="burger"){ton(300,.12,"triangle",.2,620);pups(jetzt()+.12,.5,70,.55,.6);fuehle("satt",.7);sprich("burger",null,true)}
   else if(k==="blitz"){ton(700+S.blitze%4*110,.1,"triangle",.16,1000+S.blitze%4*110);puste(4,"#7ff0ff",{r:9,b:1,auf:-260,a:1,hoch:80,breit:150})}
   else if(k==="laden"){ton(180,.45,"sawtooth",.06,760);puste(8,"#7ff0ff",{r:11,b:1,auf:-300,a:1,hoch:60,breit:190});if(Math.random()<.5)sprich("laden")}
@@ -928,6 +1078,14 @@ $("mMenu").onclick=insMenue;
 $("bPause").onclick=pause;
 const tonUm=()=>{stumm=!stumm;if(ac)haupt.gain.setTargetAtTime(stumm?0:.8,ac.currentTime,.01);$("bTon").textContent=stumm?"Ton aus":"Ton an"};
 $("bTon").onclick=()=>{wecke();tonUm();$("bTon").blur()};
+/* Sicht wechseln: absichtlich ohne zeige(), damit gehaltene Tasten und der Spielstand bleiben, wie sie sind.
+   Bei Touch zählt das Loslassen, weil manche Handys bei einem zweiten Finger keinen Klick melden. */
+let tipp=-1e9;
+document.querySelectorAll("[data-sicht]").forEach(b=>{
+  const um=()=>{setzeSicht(!ich);b.blur();if(modus!=="fahrt")$(modus==="menu"?"bStart":"mGo").focus({preventScroll:true})};
+  b.addEventListener("pointerup",e=>{if(e.pointerType==="touch"){tipp=performance.now();um()}});
+  b.addEventListener("click",()=>{if(performance.now()-tipp>700)um()});
+});
 
 const TASTEN={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",Space:"t"};
 addEventListener("keydown",e=>{
@@ -940,6 +1098,7 @@ addEventListener("keydown",e=>{
     else if((e.code==="KeyP"||e.code==="Escape")&&!e.repeat)pause();
   }else if(modus==="pause"&&(e.code==="KeyP"||e.code==="Escape")&&!e.repeat){wecke();zeige("fahrt")}
   if(e.code==="KeyM"&&!e.repeat)tonUm();
+  if(e.code==="KeyV"&&!e.repeat)setzeSicht(!ich);
 });
 addEventListener("keyup",e=>{
   gehalten.delete(e.code);if(sperre.delete(e.code))e.preventDefault();
@@ -954,7 +1113,7 @@ addEventListener("resize",groesse);
 
 /* Touch: links ein Lenkfeld (Finger darf rutschen), rechts Bremse und Turbo */
 const grob=matchMedia("(pointer:coarse)");
-const touchAn=()=>{autoGas=true;$("touch").classList.add("an")};
+const touchAn=()=>{autoGas=true;$("touch").classList.add("an");kamera()};
 if(grob.matches)touchAn();
 addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&!autoGas)touchAn()},true);
 {
@@ -973,10 +1132,11 @@ addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&!autoGas)touchAn(
 /* ============ ANZEIGEN ============ */
 $("weg").innerHTML="<b></b>";
 function wegPunkte(){const T=S.T;for(let i=1;i<=5;i++){const s=document.createElement("span");s.style.left="calc(12px + (100% - 24px)*"+(i<5?T.teile[i].start/T.ziel:1)+")";if(i===5)s.className="oma";$("weg").insertBefore(s,$("weg").lastChild)}}
+const farbeAkku=()=>S.laedt?"#5ce6ff":S.akku>45?"#8ee04e":S.akku>22?"#ffd23f":"#ff6b57", farbeTopf=w=>w>.55?"#ff9a3d":w>.3?"#ffd23f":"#8fc4ff";
 function anzeige(){
   const a=S.akku,w=(S.grad-KALT)/(HEISS-KALT);
-  $("tAkku").textContent=Math.ceil(a)+" %";$("uAkku").style.setProperty("--w",a/100);$("uAkku").style.setProperty("--f",S.laedt?"#5ce6ff":a>45?"#8ee04e":a>22?"#ffd23f":"#ff6b57");$("uAkku").classList.toggle("not",a<22);
-  $("tTopf").textContent=Math.round(S.grad)+"°";$("uTopf").style.setProperty("--w",w);$("uTopf").style.setProperty("--f",w>.55?"#ff9a3d":w>.3?"#ffd23f":"#8fc4ff");$("uTopf").classList.toggle("not",w<.25);
+  $("tAkku").textContent=Math.ceil(a)+" %";$("uAkku").style.setProperty("--w",a/100);$("uAkku").style.setProperty("--f",farbeAkku());$("uAkku").classList.toggle("not",a<22);
+  $("tTopf").textContent=Math.round(S.grad)+"°";$("uTopf").style.setProperty("--w",w);$("uTopf").style.setProperty("--f",farbeTopf(w));$("uTopf").classList.toggle("not",w<.25);
   $("weg").lastChild.style.left="calc(12px + (100% - 24px)*"+klemm(S.z/S.T.ziel,0,1)+")";
 }
 function malKelle(c,x,y,s,voll){c.save();c.translate(x,y);c.rotate(.5);c.scale(s,s);strich(c,voll?"#dfe7ea":"#ffffff30",6,0,-4,0,-52);c.fillStyle=voll?"#dfe7ea":"#ffffff30";ell(c,0,8,19,14);if(voll){c.fillStyle="#e07b2e";ell(c,0,5,14,8)}c.restore()}
@@ -1020,7 +1180,7 @@ function bildlauf(jetztMs){
     alpha=rest/DT;
     if(S.stand==="fahrt"){
       musik();if(motor)motor.frequency.setTargetAtTime(85+S.v*4.6,ac.currentTime,.05);
-      if(S.turbo&&Math.random()<dt*26)puste(1,"#a6e04c");
+      if(S.turbo&&Math.random()<dt*26)puste(1,"#a6e04c",{hinten:1});
       if(S.turbo&&uhr>pupsAb){pupsAb=uhr+.34+Math.random()*.2;pups(0,.24,80+Math.random()*60,.3,Math.random()*.8-.4)}
       nebenZeit=S.neben?nebenZeit+dt:0;if(nebenZeit>.9){sprich("neben");nebenZeit=-4}
       if(!kuehlGesagt&&S.grad<45){kuehlGesagt=true;sprich("kuehl",null,true)}
@@ -1038,12 +1198,12 @@ function bildlauf(jetztMs){
     ruettel=ruettel>.5?ruettel*Math.pow(.004,dt):0;
   }
   zeichne(alpha);
-  if(modus==="fahrt")malCockpit(ck,380,244,{t:uhr,laune:launeJetzt(),redet:uhr<redetBis,lenk:S.lenk,tempo:S.v/TEMPO,himmel:S.teil===3?["#1b1650","#a33f97"]:S.teil===2?["#f08a7a","#ffdc9a"]:undefined});
+  if(modus==="fahrt"){if(!ich)malCockpit(ck,380,244,{t:uhr,laune:launeJetzt(),redet:uhr<redetBis,lenk:S.lenk,tempo:S.v/TEMPO,himmel:S.teil===3?["#1b1650","#a33f97"]:S.teil===2?["#f08a7a","#ffdc9a"]:undefined})}
   else if(modus==="menu")malMenue();else malErgebnis();
   requestAnimationFrame(bildlauf);
 }
 let pupsAb=0;
-maleKulissen();for(const k of [...K.turm])k.spiegel=true;maleHorizonte();groesse();insMenue();wegPunkte();
+maleKulissen();for(const k of [...K.turm])k.spiegel=true;maleHorizonte();zeigeSicht();groesse();insMenue();wegPunkte();
 requestAnimationFrame(bildlauf);
 </script>
 </body>
