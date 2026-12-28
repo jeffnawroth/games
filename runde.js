@@ -292,7 +292,8 @@ window.Runde={
   get laeuft(){return raum?.phase==="lauf"&&!!ichPlatz()?.dabei},
   get offen(){return !decke.hidden},
   get raum(){return raum},
-  zeit,leute,melde,farbe,titel,
+  zeit,leute,melde,farbe,titel,bild,
+  serverzeit:()=>zeit()+(raum?.um||0),                        // für Fristen, die der Server als Zeitpunkt nennt
   menue(){if(raum?.phase==="lauf"){offenMenue=true;male()}}, // statt Pause
 };
 })();

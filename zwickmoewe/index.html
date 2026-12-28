@@ -114,6 +114,9 @@ legend{padding:0 0 8px;font-size:19px}
 .schild .text span{min-width:0;max-width:100%}
 .marken{position:absolute;right:18px;bottom:-21px;display:flex;gap:4px;z-index:2}
 .marken canvas{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--tinte);animation:plopp .25s both}
+.marken .freund{display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:99px;background:#fff;color:#14202b;box-shadow:0 0 0 3px var(--tinte);font:800 16px/1 "Avenir Next","Trebuchet MS",system-ui,sans-serif;animation:plopp .25s both}
+.marken .freund .bild{width:30px;height:30px;background-size:800% 100%}
+.marken.viele{left:12px;flex-wrap:wrap;justify-content:flex-end}
 .marken canvas.tipp1{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--fokus)}
 @keyframes plopp{from{transform:scale(.2)}60%{transform:scale(1.18)}}
 #strecke{flex:none;display:block;width:100%;height:clamp(70px,14vh,150px);position:relative;z-index:1}
@@ -249,7 +252,7 @@ legend{padding:0 0 8px;font-size:19px}
       </fieldset>
     </div>
   </form>
-  <div id="los"><button class="neben" id="neu" hidden>Neue Reise</button><button class="gross" id="losfahren">Losfahren</button></div>
+  <div id="los"><button class="neben" id="neu" hidden>Neue Reise</button><button class="gross" id="losfahren">Losfahren</button><button class="neben" id="bZusammen" hidden>Jeder am eigenen Gerät</button></div>
 </section>
 
 <section class="schirm" id="spiel" hidden>
@@ -1004,8 +1007,9 @@ const $=id=>document.getElementById(id);
 const ruheFrage=matchMedia("(prefers-reduced-motion: reduce)"),ruhig=()=>ruheFrage.matches;
 const SPEICHER="zwickmoewe-stand";
 let S=(()=>{let t=null;try{t=localStorage.getItem(SPEICHER)}catch(e){}return leseStand(t)})();
-const sichern=()=>{try{localStorage.setItem(SPEICHER,schreibStand(S))}catch(e){}};
+const sichern=()=>{if(!netz)try{localStorage.setItem(SPEICHER,schreibStand(S))}catch(e){}};
 const wurfText=(s,r)=>s.text.replace("{wer}",S.namen[r.wer]);
+let netz=null; // Runde mit Freunden, jeder am eigenen Gerät (runde.js)
 let ansicht="start",wurfUhr=0,sperreBis=0,zeigP=0,schnabel=0;
 const sperre=(ms=350)=>{sperreBis=performance.now()+ms}, gesperrt=()=>performance.now()<sperreBis;
 
@@ -1061,7 +1065,7 @@ $("einst").addEventListener("change",e=>{
   klang.tipp();sichern();maleEinstellungen();malAlles();
 });
 $("einst").addEventListener("submit",e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur()});
-function zumMenue(){beendeWurf();still();zeige("start");maleEinstellungen();sichern()}
+function zumMenue(){if(netz)return window.Runde.menue();beendeWurf();still();zeige("start");maleEinstellungen();sichern()}
 function losfahren(){
   if(!S.reise)neueReise(S);
   if(passeRundeAn(S)){zeige("spiel");maleSpiel()}else naechsteFrage();
@@ -1085,24 +1089,28 @@ function beendeWurf(){
 }
 function nachWurf(){if(S.selbst)sprich()}
 function tippe(seite){
+  if(netz)return netzTipp(seite);
   if(ansicht!=="spiel"||gesperrt()||!waehle(S.reise,seite))return;
   sperre();still();
   if(fertig(S.reise)){ergebnis(S.reise,S.namen).gleich?klang.gleich():klang.anders();klang.tuckern()}else klang.tipp();
   sichern();maleSpiel();
 }
 function weiter(){
+  if(netz)return;
   if(ansicht!=="spiel"||gesperrt()||!fertig(S.reise))return;
   const R=S.reise;
   if(!R.angekommen&&R.verlauf.length>=R.ziel){R.angekommen=true;R.runde=null;sichern();still();zeigeEnde();klang.tusch();sperre(500)}
   else naechsteFrage();
 }
 function zurueck(){
+  if(netz)return;
   if(ansicht!=="spiel"||gesperrt())return;
   if(nimmZurueck(S.reise)){still();klang.zurueck();sperre();sichern();maleSpiel()}else naechsteFrage();
 }
 function marke(platz,wer,istTipp){const c=document.createElement("canvas");if(istTipp)c.className="tipp1";platz.append(c);malKopf(c,wer)}
 function malKopf(c,wer){male(c,(g,b)=>{const s=b/88;g.translate(b/2,b*.93);g.scale(s,s);FIGUREN[wer](g,1)})}
 function maleSpiel(){
+  if(netz)return maleNetz();
   const R=S.reise,r=R.runde,f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder),aus=fertig(R),eigen=!f;
   $("auftakt").textContent=eigen?"Sonderwurf!":"Würdest du eher …";
   $("sonder").hidden=!s;if(s)$("sonder").textContent=wurfText(s,r);
@@ -1163,6 +1171,78 @@ for(const b of document.querySelectorAll("[data-ton]"))b.onclick=wechsleTon;
 for(const b of document.querySelectorAll("[data-sicht-knopf]"))b.onclick=wechsleSicht;
 // Ein Tipp während des Wurfs überspringt ihn nur. Er darf nicht gleich eine Antwort auslösen.
 $("spiel").addEventListener("click",e=>{if(e.target.closest(".kopf"))return;if(beendeWurf()){e.stopPropagation();e.preventDefault()}},true);
+
+/* ---- Runde mit Freunden ---- Alle bekommen dieselben Fragen. Die Antworten deckt der Server gemeinsam auf.
+   S wird so lange durch eine Kopie ersetzt und nicht gespeichert, die eigene Reise bleibt also, wie sie war. */
+function mischeFragen(ort,seed){
+  let s=seed>>>0;const z=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,s|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296};
+  const l=[...topf(ort)];for(let i=l.length-1;i>0;i--){const j=Math.floor(z()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l;
+}
+function netzStart(l){
+  beendeWurf();const ort=BEREICHE[l.wahl.ort];
+  netz={alt:S,fragen:mischeFragen(ort,l.seed),nr:-1,auf:false};
+  S={...S,bereich:ort,modus:"beide",vorlesen:false,selbst:false,strecke:10,reise:null};neueReise(S);zeigP=0;
+}
+function netzEnde(){
+  if(!netz)return;
+  beendeWurf();still();const ton=S.ton;S=netz.alt;netz=null;S.ton=ton;
+  $("zurueck").hidden=false;zeige("start");maleEinstellungen();
+}
+function netzStand(r){
+  if(!netz||r.phase!=="lauf"||!r.sp)return;
+  const sp=r.sp,R=S.reise,neu=sp.nr!==netz.nr,auf=sp.auf&&!netz.auf;netz.sp=sp;netz.leute=r.plaetze.filter(p=>p.dabei);netz.ich=r.ich;
+  if(neu){netz.nr=sp.nr;R.runde={frage:netz.fragen[sp.nr%netz.fragen.length].id,sonder:null,wer:0,modus:"beide",vorlesen:false,handy:0,wahl:[]}}
+  netz.auf=sp.auf;R.ziel=sp.von;R.verlauf=Array(sp.nr+(sp.auf?1:0)).fill({});R.runde.wahl=sp.auf?[0,0]:[];
+  if(neu){
+    zeige("spiel");klang.kraeh();
+    if(!ruhig()&&!sp.auf&&!sp.schon.length){schnabel=1;$("spiel").classList.add("wurf");clearTimeout(wurfUhr);wurfUhr=setTimeout(beendeWurf,900)}
+  }
+  if(auf){const a=Object.values(sp.a);a.length>1&&a.every(x=>x===a[0])?klang.gleich():klang.anders()}
+  maleSpiel();
+}
+function netzTipp(seite){
+  const sp=netz.sp;if(ansicht!=="spiel"||gesperrt()||!sp||sp.auf||netz.getippt===sp.nr||sp.a[netz.ich]!==undefined||Runde.zeit()<0)return;
+  netz.getippt=sp.nr;netz.seite=seite;klang.tipp();
+  Runde.melde({a:"antwort",frage:sp.nr,seite},r=>r.phase==="lauf"&&r.sp?.nr===sp.nr&&!r.sp.auf&&r.sp.a[r.ich]===undefined);
+  maleSpiel();
+}
+function maleNetz(){
+  const {sp,leute,ich}=netz,f=frageMit(S.reise.runde.frage),meine=sp.a[ich]??(netz.getippt===sp.nr?netz.seite:undefined);
+  $("auftakt").textContent="Würdest du eher …";$("sonder").hidden=true;
+  [$("wahlA"),$("wahlB")].forEach((b,i)=>{
+    b.querySelector(".text span").textContent=[f.a,f.b+"?"][i];b.disabled=sp.auf||meine!==undefined;
+    const wer=leute.filter(p=>sp.auf?sp.a[p.nr]===i:p.nr===ich&&meine===i),m=b.querySelector(".marken");
+    b.classList.toggle("weg",sp.auf?!wer.length:meine===1-i);m.textContent="";m.classList.toggle("viele",wer.length>2);
+    for(const p of wer){const c=document.createElement("span");c.className="freund";c.append(Runde.bild(p.figur),p.nr===ich?"Du":p.name);m.append(c)}
+  });
+  const da=leute.filter(p=>!p.aus),noch=da.filter(p=>!sp.schon.includes(p.nr)&&p.nr!==ich).map(p=>p.name),a=Object.values(sp.a);
+  let titel,unter;
+  if(sp.auf){
+    const eins=a.filter(x=>x===0).length,gleich=a.length>1&&(!eins||eins===a.length);
+    titel=a.length<2?"Zu wenige Antworten!":gleich?GLEICH[sp.nr%GLEICH.length]:a.length===2?ANDERS[sp.nr%ANDERS.length]:Math.max(eins,a.length-eins)+" von "+a.length+" sind sich einig!";
+    unter=sp.nr+1<sp.von?"Gleich kommt die nächste Frage.":"Das war die letzte Frage.";
+  }else if(meine===undefined){titel="Was nimmst du?";unter="Die anderen sehen deine Antwort erst, wenn alle fertig sind."}
+  else{titel="Gemerkt!";unter=noch.length?"Es fehlt noch: "+noch.join(", ")+".":"Gleich wird aufgedeckt."}
+  $("titel").textContent=titel;$("unter").textContent=unter;$("dran").hidden=$("weiter").hidden=$("zurueck").hidden=true;
+  $("zaehler").hidden=false;$("zaehler").textContent=`Frage ${sp.nr+1} von ${sp.von}`;
+  $("strecke").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(fortschritt()*100)} Prozent`);
+  passeSchrift();malAlles();
+}
+setInterval(()=>{ // die letzten Sekunden der Bedenkzeit ansagen
+  const sp=netz&&netz.sp;if(!sp||sp.auf)return;const s=Math.ceil((sp.bis-Runde.serverzeit())/1000);
+  $("zaehler").textContent=`Frage ${sp.nr+1} von ${sp.von}`+(s<=10&&s>0?` · noch ${s} s`:"");
+},500);
+const netzPaare=(e,nr)=>(e.paare||[]).filter(p=>p[0]===nr||p[1]===nr).map(p=>({mit:e.zeilen.find(z=>z.nr===(p[0]===nr?p[1]:p[0]))?.name,k:p[2],n:p[3]})).sort((a,b)=>b.k/b.n-a.k/a.n);
+if(location.protocol.startsWith("http")){
+  const lade=(src,dann)=>{const s=document.createElement("script");s.src=src;s.onload=dann;s.onerror=dann;document.head.append(s)};
+  lade("../rangliste.js",()=>lade("../runde.js",()=>window.Runde?.spiel({
+    id:"zwickmoewe",knopf:$("bZusammen"),so:"Alle beantworten gleichzeitig dieselben Fragen. Wer tickt gleich?",
+    wahl:{ort:{titel:"Welche Fragen?",namen:["Auf der Fahrt","Auf Fehmarn","Alles gemischt"]},laenge:{titel:"Wie viele?",namen:["10 Fragen","20 Fragen"]}},
+    start:netzStart,raum:netzStand,ende:netzEnde,heim:netzEnde,
+    titel(e){const s=(e.paare||[]).reduce((s,p)=>[s[0]+p[2],s[1]+p[3]],[0,0]);return s[1]?`Ihr tickt zu ${Math.round(s[0]/s[1]*100)} % gleich`:"Die Reise ist vorbei"},
+    zeile(z,e){const [p]=netzPaare(e,z.nr);return !p?"keine Antwort":e.zeilen.length>2?`${p.k} von ${p.n} wie ${p.mit}`:`${p.k} von ${p.n} gleich`},
+  })));
+}
 
 /* ---- Tastatur ---- A/B, Pfeile, Leertaste, Z zurück, L vorlesen, V Sicht, M Ton, Esc Menü */
 addEventListener("keydown",e=>{

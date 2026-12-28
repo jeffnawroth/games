@@ -5,6 +5,7 @@
 export const SPIELE = {
   gurkenblitz: { name:"Gurkenblitz", art:"rennen", max:6, zahlen:8, dauer:420, mindest:40, wahl:{} },
   kometenhuepfer: { name:"Kometenhüpfer", art:"rennen", max:6, zahlen:8, dauer:420, mindest:15, wahl:{ planet:[3,0] } },
+  zwickmoewe: { name:"Zwickmöwe", art:"fragen", max:6, zahlen:1, dauer:1200, bedenken:30, zeigen:4.5, anzahl:[10,20], wahl:{ ort:[3,2], laenge:[2,0] } },
 };
 export const RAUM = {
   vorlauf:4500,          // vom Tippen auf „Los“ bis zum Start
@@ -60,6 +61,41 @@ export const ARTEN = {
     ergebnis(r){
       for(const p of dabei(r)) p.erg = p.fertig ? { zeit:p.zeit } : { strecke:Math.round(p.strecke||0), aus:true };
       return platziere(dabei(r), p => p.fertig ? 1e9-p.zeit : (p.strecke||0)-1e7, p => p.fertig);
+    },
+  },
+  /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben
+     oder die Bedenkzeit um ist. Es gewinnt niemand, gezählt wird, wie oft je zwei dasselbe sagen. */
+  fragen: {
+    start(r){
+      const { anzahl, bedenken } = SPIELE[r.spiel];
+      r.sp = { nr:0, von:anzahl[r.wahl.laenge], auf:false, bis:r.um+bedenken*1000, a:{}, paare:{} };
+    },
+    melde(r, p, m, t){
+      const s = r.sp;
+      if(m.a!=="antwort" || p.aus || s.auf || m.frage!==s.nr || (m.seite!==0 && m.seite!==1) || s.a[p.nr]!==undefined) return false;
+      s.a[p.nr] = m.seite;
+      if(offen(r).every(x => s.a[x.nr]!==undefined || !x.da)) this.auf(r, t);
+      return true;
+    },
+    auf(r, t){
+      const s = r.sp, wer = Object.keys(s.a).map(Number).sort((a,b) => a-b);
+      s.auf = true; s.bis = t+SPIELE[r.spiel].zeigen*1000;
+      wer.forEach((a,i) => { for(const b of wer.slice(i+1)){ const k = s.paare[a+"-"+b] ||= [0,0]; k[1]++; if(s.a[a]===s.a[b]) k[0]++; } });
+    },
+    frist: r => r.sp.bis,
+    weiter(r, t){
+      const s = r.sp;
+      if(!s.auf) return this.auf(r, t);
+      s.nr++; s.auf = false; s.a = {}; s.bis = t+SPIELE[r.spiel].bedenken*1000;
+    },
+    fertig: r => r.sp.nr>=r.sp.von || offen(r).length<2,
+    zeige(r, nr){
+      const { nr:frage, von, auf, bis, a } = r.sp;
+      return { nr:frage, von, auf, bis, schon:Object.keys(a).map(Number), a: auf ? a : a[nr]===undefined ? {} : { [nr]:a[nr] } };
+    },
+    ergebnis(r){
+      const paare = Object.entries(r.sp.paare).map(([k,[gleich,von]]) => [...k.split("-").map(Number), gleich, von]);
+      return { zeilen:dabei(r).map(p => ({ nr:p.nr, platz:1 })), sieger:null, zusammen:true, paare };
     },
   },
 };
