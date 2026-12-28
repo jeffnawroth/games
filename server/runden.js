@@ -5,6 +5,7 @@
 export const SPIELE = {
   gurkenblitz: { name:"Gurkenblitz", art:"rennen", max:6, zahlen:8, dauer:420, mindest:40, wahl:{} },
   kometenhuepfer: { name:"Kometenhüpfer", art:"rennen", max:6, zahlen:8, dauer:420, mindest:15, wahl:{ planet:[3,0] } },
+  pupspokal: { name:"Pupspokal", art:"elfer", max:4, zahlen:1, dauer:1500, bedenken:15, zeigen:3.8, anzahl:[3,5], stechen:5, wahl:{ laenge:[2,1] } },
   zwickmoewe: { name:"Zwickmöwe", art:"fragen", max:6, zahlen:1, dauer:1200, bedenken:30, zeigen:4.5, anzahl:[10,20], wahl:{ ort:[3,2], laenge:[2,0] } },
 };
 export const RAUM = {
@@ -32,6 +33,7 @@ export function pruefeLage(spiel, d){
   return Array.isArray(d) && d.length>0 && d.length<=n && d.every(x => zahl(x,-1e7,1e7)) ? d.map(x => Math.round(x*1000)/1000) : null;
 }
 
+const zufallSprung = () => Math.floor(Math.random()*3)-1;
 const dabei = r => r.plaetze.filter(p => p.dabei), offen = r => dabei(r).filter(p => !p.fertig && !p.aus);
 /* Plätze vergeben: Wer gleichauf ist, teilt sich den Platz. Einen Sieg gibt es nur, wenn genau eine Person vorn liegt. */
 function platziere(leute, wert, gilt=()=>true){
@@ -39,6 +41,16 @@ function platziere(leute, wert, gilt=()=>true){
   const zeilen = z.map(({ p,w }) => ({ nr:p.nr, platz:1+z.findIndex(x => x.w===w), ...p.erg }));
   const vorn = z.filter(x => x.w===z[0]?.w);
   return { zeilen, sieger: vorn.length===1 && gilt(vorn[0].p) ? vorn[0].p.nr : null };
+}
+
+/* Ein Elfmeter im Pupspokal: w Richtung (-1 bis 1), k Kraft (0 bis 1), l Sprung des Torwarts (-1, 0, 1). Dieselbe Rechnung wie dort
+   in bahn(), luigiHechtet() und flugSchritt(), Schritt für Schritt, damit alle denselben Ausgang sehen. Das Prüfskript vergleicht beide. */
+export function elfmeter(w, k, l){
+  const DT = 1/60, x = w*5.2, h = Math.max(.24, .3+2.95*k*k), T = 11/(13+15*k), a = Math.abs(x);
+  let L = 0, wartet = .1, t = 0;
+  do { t += DT; if(wartet>0) wartet -= DT; else L += Math.min(6*DT, Math.max(-6*DT, l*2.8-L)); } while(t<T);
+  if(a<4-.24*.6 && h<2.7-.24*.6) return Math.abs(x-L)<1.12-.3*Math.max(0,h-1.3) ? "gehalten" : "tor";
+  return a<4.24 && h<2.94 ? "pfosten" : h>=2.7 ? "drueber" : "vorbei";
 }
 
 /* Eine Art hat: start(r,t), melde(r,p,m,t) → hat sich etwas geändert?, frist(r) → Zeitpunkt oder null,
@@ -61,6 +73,69 @@ export const ARTEN = {
     ergebnis(r){
       for(const p of dabei(r)) p.erg = p.fertig ? { zeit:p.zeit } : { strecke:Math.round(p.strecke||0), aus:true };
       return platziere(dabei(r), p => p.fertig ? 1e9-p.zeit : (p.strecke||0)-1e7, p => p.fertig);
+    },
+  },
+  /* Elfmeterschießen reihum: Eine Person schießt, die nächste steht im Tor. Schuss und Sprung hält der Server zurück, bis beides
+     da ist, dann rechnet er den Ausgang aus. Liegen danach mehrere vorn, schießen nur diese weiter, bis jemand allein vorn ist. */
+  elfer: {
+    start(r){
+      const alle = dabei(r).map(p => p.nr), i = r.seed%alle.length;
+      r.sp = { nr:-1, runde:0, von:SPIELE[r.spiel].anzahl[r.wahl.laenge], reihe:[...alle.slice(i), ...alle.slice(0,i)], i:-1, tore:Object.fromEntries(alle.map(n => [n,[]])),
+        fig:Object.fromEntries(alle.map((n,j) => [n,j])), fest:[] };
+      this.naechster(r, r.um+1500);
+    },
+    naechster(r, t){
+      const s = r.sp, da = offen(r).map(p => p.nr), summe = n => s.tore[n].filter(Boolean).length;
+      do s.i++; while(s.i<s.reihe.length && !da.includes(s.reihe[s.i]));
+      if(s.i>=s.reihe.length){
+        s.runde++; s.i = 0; s.reihe = s.reihe.filter(n => da.includes(n));
+        if(s.runde>=s.von){
+          const best = Math.max(...da.map(summe)); s.reihe = s.reihe.filter(n => summe(n)===best);
+          if(s.reihe.length<2 || s.runde>=s.von+SPIELE[r.spiel].stechen){ s.ende = true; return; }
+        }
+      }
+      if(!s.reihe.length){ s.ende = true; return; }
+      const wer = s.reihe.filter(n => da.includes(n)), dran = s.reihe[s.i];
+      Object.assign(s, { nr:s.nr+1, dran, tor:wer[(wer.indexOf(dran)+1)%wer.length], auf:false, bis:t+SPIELE[r.spiel].bedenken*1000, w:null, k:null, l:null, erg:null });
+      if(s.tor===dran) s.tor = da.find(n => n!==dran) ?? null;
+    },
+    melde(r, p, m, t){
+      const s = r.sp;
+      if(p.aus || s.ende) return false;
+      if(m.a==="figur"){ // Wunschfigur, solange sie noch niemand fest hat
+        if(!ganz(m.i,0,6) || s.fest.includes(p.nr)) return false;
+        const wer = Object.keys(s.fig).map(Number).find(n => n!==p.nr && s.fig[n]===m.i);
+        s.fest.push(p.nr);
+        if(wer===undefined) s.fig[p.nr] = m.i; else if(!s.fest.includes(wer)){ s.fig[wer] = s.fig[p.nr]; s.fig[p.nr] = m.i; }
+        return true;
+      }
+      if(s.auf || m.nr!==s.nr) return false;
+      if(m.a==="schuss" && p.nr===s.dran && s.w===null && zahl(m.w,-1,1) && zahl(m.k,0,1)){
+        s.w = m.w; s.k = m.k; s.bis = Math.min(s.bis, t+4000);
+        if(!r.plaetze.some(x => x.nr===s.tor && x.da && !x.aus)) s.l ??= zufallSprung();
+      } else if(m.a==="sprung" && p.nr===s.tor && ganz(m.l,-1,1) && m.l!==s.l) s.l = m.l;
+      else return false;
+      if(s.w!==null && s.l!==null) this.auf(r, t);
+      return true;
+    },
+    auf(r, t){
+      const s = r.sp;
+      if(s.w===null){ s.w = Math.random()*2-1; s.k = Math.random(); s.allein = s.nr; } // zu lange überlegt
+      s.l ??= r.plaetze.some(x => x.nr===s.tor && x.da && !x.aus) ? 0 : zufallSprung();
+      s.erg = elfmeter(s.w, s.k, s.l); s.tore[s.dran].push(s.erg==="tor"?1:0);
+      s.auf = true; s.bis = t+SPIELE[r.spiel].zeigen*1000;
+    },
+    frist: r => r.sp.ende ? null : r.sp.bis,
+    weiter(r, t){ if(r.sp.auf) this.naechster(r, t); else this.auf(r, t); },
+    fertig: r => !!r.sp.ende || offen(r).length<2,
+    zeige(r, ich){
+      const { w, k, l, erg, reihe, i, fest, allein, ...s } = r.sp;
+      return { ...s, geschossen:w!==null, sprung:ich===s.tor ? l : null, fest:fest.includes(ich), ...(s.auf ? { w, k, l, erg, allein:allein===s.nr } : {}) };
+    },
+    ergebnis(r){
+      const s = r.sp, summe = p => s.tore[p.nr].filter(Boolean).length;
+      for(const p of dabei(r)) p.erg = { tore:summe(p), von:s.tore[p.nr].length, ...(p.aus ? { aus:true } : {}) };
+      return platziere(dabei(r), p => summe(p)-(p.aus?1000:0), p => !p.aus && s.runde>0);
     },
   },
   /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben

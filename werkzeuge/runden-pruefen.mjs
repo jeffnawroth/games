@@ -136,6 +136,49 @@ const FAELLE = {
     pruefe("Stille Leitung wird erkannt", await A.bis(() => A.raum().plaetze[1].da===false, 45e3) && A.raum().plaetze[0].da);
     A.sende({ a:"weg" });
   },
+  async fragen(){ // Zwickmöwe: Antworten bleiben verdeckt, bis alle geantwortet haben
+    const a = new Geraet("Fee"), b = new Geraet("Fin"), { code } = await a.ruf("runde/neu", { spiel:"zwickmoewe" }), A = await a.leitung(code), B = await b.leitung(code);
+    await losgehts(A, B);
+    const sag = (l, seite, frage=l.raum().sp.nr) => l.sende({ a:"antwort", lauf:l.raum().lauf, frage, seite });
+    sag(A,7); sag(A,1,5); sag(A,1); await B.bis(() => B.raum().sp.schon.length);
+    pruefe("Fremde Antwort bleibt verdeckt", !Object.keys(B.raum().sp.a).length && A.raum().sp.a[1]===1, B.raum().sp);
+    sag(A,0); await warte(200); sag(B,1); await A.bis(() => A.raum().sp.auf);
+    pruefe("Aufgedeckt, die erste Antwort gilt", A.raum().sp.a[1]===1 && A.raum().sp.a[2]===1, A.raum().sp);
+    pruefe("Nächste Frage kommt von allein", await A.bis(() => A.raum().sp.nr===1, 8e3));
+    B.sende({ a:"weg" }); pruefe("Allein endet das Fragen", await A.bis(phase("ergebnis")) && A.raum().ergebnis.paare[0].join()==="1,2,1,1", A.raum().ergebnis);
+    A.sende({ a:"weg" });
+  },
+  async elfer(){ // Pupspokal: Schuss und Sprung bleiben verdeckt, der Server rechnet, bei Gleichstand wird gestochen
+    const a = new Geraet("Ela"), b = new Geraet("Eli"), { code } = await a.ruf("runde/neu", { spiel:"pupspokal" }), A = await a.leitung(code), B = await b.leitung(code);
+    A.sende({ a:"wahl", wahl:{ laenge:0 } }); await losgehts(A, B);
+    const sp = l => l.raum().sp, von = nr => nr===1 ? A : B, schick = (l, m) => l.sende({ lauf:l.raum().lauf, nr:sp(l).nr, ...m });
+    schick(A, { a:"figur", i:4 }); schick(B, { a:"figur", i:4 }); await A.bis(() => sp(A).fest && sp(A).fig[2]!==4);
+    pruefe("Wunschfigur nur einmal", sp(A).fig[1]===4 && sp(A).fig[2]!==4, sp(A).fig);
+    for(let n=0; n<8; n++){ // 1 trifft immer; 2 trifft in den ersten drei Runden auch, danach nicht mehr
+      const s = sp(A), S = von(s.dran), T = von(s.tor), tor = s.dran===1 || s.runde<3;
+      if(!n){
+        schick(T, { a:"schuss", w:.5, k:.5 }); schick(S, { a:"sprung", l:1 }); schick(S, { a:"schuss", w:9, k:.5 }); schick(S, { a:"schuss", w:.5, k:.5, nr:3 }); await warte(200);
+        pruefe("Falsche Rolle, falsche Werte, falscher Schuss zählen nicht", !sp(A).geschossen && !sp(A).auf);
+      }
+      schick(T, { a:"sprung", l:-1 }); await T.bis(() => sp(T).sprung===-1);
+      if(!n) pruefe("Der Sprung bleibt verdeckt", sp(S).sprung===null && sp(S).l===undefined, sp(S));
+      schick(S, { a:"schuss", w:tor?.6:-.5, k:.5 }); schick(S, { a:"schuss", w:0, k:0 }); await A.bis(() => sp(A).auf);
+      if(!n) pruefe("Aufgedeckt mit Ausgang", sp(A).erg==="tor" && sp(A).l===-1 && sp(A).w===.6 && sp(A).tore[s.dran].join()==="1", sp(A));
+      const weiter = await A.bis(l => l.raum().phase==="ergebnis" || sp(l).nr>s.nr, 6e3); if(!weiter || A.raum().phase==="ergebnis") break;
+    }
+    const e = A.raum().ergebnis; pruefe("Nach dem Stechen gewinnt eine Person", e?.sieger===1 && e.zeilen[0].tore===4 && e.zeilen[1].tore===3 && e.zeilen[1].von===4, e);
+    await losgehts(A, B); const s = sp(A); // niemand rührt sich
+    pruefe("Ohne Eingabe schießt der Fuß von allein", await A.bis(() => sp(A).auf && sp(A).allein && sp(A).nr===s.nr, 20e3));
+    von(1).sende({ a:"weg" }); pruefe("Verlassen beendet das Schießen, ohne volle Runde kein Sieg", await B.bis(phase("ergebnis")) && B.raum().ergebnis.sieger===null, B.raum().ergebnis);
+    B.sende({ a:"weg" });
+  },
+  async rechnung(){ // Ausgang eines Elfmeters: Spiel und Server müssen immer dasselbe ausrechnen
+    const { elfmeter } = await import("../server/runden.js"), t = await (await import("node:fs/promises")).readFile(new URL("../pupspokal/index.html", import.meta.url), "utf8");
+    const imSpiel = new Function(t.slice(t.indexOf("/* ===== LOGIK-ANFANG"), t.indexOf("/* ===== LOGIK-ENDE"))+`;return (w,k,l) => {
+      const S = { r:wuerfel(1), spieler:[], ev:[], t:0, netz(){} }; neuerSchuss(S,0,"elfer",0); const K = S.schuss; netzSchuss(S,K,w,k,l); while(K.stufe==="flug") schussSchritt(S,null); return K.erg; }`)();
+    let anders = 0; for(let i=0; i<30000; i++){ const w = Math.random()*2-1, k = Math.random(), l = i%3-1; if(imSpiel(w,k,l)!==elfmeter(w,k,l)) anders++; }
+    pruefe("Elfmeter: Spiel und Server rechnen gleich", anders===0, anders);
+  },
 };
 const nur = process.argv.slice(3);
 await Promise.all(Object.entries(FAELLE).filter(([n]) => !nur.length || nur.includes(n)).map(([n,f]) => f().catch(e => pruefe(n+" läuft durch", false, e.stack))));
