@@ -23,7 +23,7 @@ h1{margin:0;font-size:clamp(36px,9cqw,60px);line-height:1;letter-spacing:-.03em;
 .knopf.leise{background:#ffffffc9;color:var(--tinte)}
 .knopf.leise:hover{background:#fff}
 #haus{--l:7px;--r:9px;--z:calc((min(100cqw,540px) - 2*var(--r) - 3*var(--l))/4);width:max-content;margin:10px auto 0}
-#dach{display:block;width:100%;height:96px;margin-bottom:-1px}
+#dach{display:block;width:0;min-width:100%;height:96px;margin-bottom:-1px}
 #raster{display:grid;gap:var(--l);padding:var(--r);background:var(--rahmen);grid-template-columns:repeat(4,var(--z));grid-auto-rows:var(--z);box-shadow:0 14px 0 -2px #ffffff}
 .tuer{position:relative;grid-area:var(--b);padding:0;border:0;border-radius:7px;background:radial-gradient(circle at 50% 75%,#ffe9a6,#e9a94a 45%,#7a3d24);perspective:1200px;perspective-origin:0 50%}
 .tuer:focus-visible{z-index:3;outline-color:#fff;box-shadow:0 0 0 10px var(--fokus)}
@@ -78,6 +78,49 @@ dialog::backdrop{background:#10272fb8}
 #frage h2{margin:0 0 8px;font-size:27px;line-height:1.1}
 #frage p{margin:0 0 18px;line-height:1.45}
 #frage .neben{color:var(--tinte)}
+/* ---- Ich-Sicht: dieselben Türchen, aber in einem Zimmer mit echter Tiefe ---- */
+.raum{display:none}
+html.ich,html.ich body{background:#2a1711;overflow:hidden}
+.ich #himmel,.ich #flocken{display:none}
+.ich #seite{position:fixed;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;padding:0;overflow:hidden;overflow:clip}
+.ich #kopf{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;color:#fff;gap:6px 18px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:linear-gradient(#1d0f0acc,#1d0f0a80 65%,#1d0f0a00)}
+.ich #kopf h1{font-size:clamp(28px,4cqw,44px)}
+.ich #kopf button,.ich #fuss label{pointer-events:auto}
+.ich #fuss{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;max-width:none;margin:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 20px;color:#fff;background:linear-gradient(#1d0f0a00,#1d0f0aa0)}
+.ich #fuss label{color:var(--tinte)}
+.ich #fuss kbd{color:var(--tinte)}
+.ich #zimmer{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;overflow:clip;touch-action:pinch-zoom;isolation:isolate;cursor:grab;user-select:none;-webkit-user-select:none}
+.ich #zimmer.zieht,.ich #zimmer.zieht *{cursor:grabbing}
+.ich #kamera{position:absolute;left:50%;top:var(--fy,50%);width:0;height:0}
+.ich .raum{display:block}
+#kamera .raum{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.ich #gaeste{width:0;height:0}
+.ich #zimmer>#diele{position:absolute;left:0;top:0}
+.ich #haus{position:absolute;left:0;top:0;margin:0;transform-origin:0 0}
+.ich #dach{height:var(--dh)}
+.ich #raster{box-shadow:0 14px 0 -2px #6d3f25}
+.ich .tuer,.ich .gast{touch-action:pinch-zoom}
+/* Offene Fächer zeigen nur noch ein Erinnerungsfoto, die Gurke selbst sitzt ja im Zimmer */
+.ich .tuer.offen .innen{background:#fffdf4;border:solid #fffdf4;border-width:2px 2px 7px;border-radius:3px;box-shadow:0 2px 5px #3a150080;transform:translateX(9%) rotate(-5deg) scale(.7)}
+.ich .tuer.offen:hover .innen{transform:translateX(9%) rotate(2deg) scale(.78)}
+.gast{position:absolute;left:0;top:0;padding:0;border:0;background:none;pointer-events:auto;transition:opacity .25s}
+.gast canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;transform-origin:50% 100%}
+.gast{transform-origin:0 0}
+.gast:hover canvas{transform:translateX(-50%) scale(1.06)}
+.gast.neu canvas{animation:plumps .8s both}
+@keyframes plumps{0%{transform:translate(-50%,-150%)}45%{transform:translate(-50%,0) scale(1.18,.78)}65%{transform:translate(-50%,-16%) scale(.95,1.06)}100%{transform:translate(-50%,0)}}
+#kamera .vorn{transition:opacity .25s}
+.heran .vorn{opacity:0;pointer-events:none!important}
+#handC{position:absolute;left:0;bottom:0;z-index:2;pointer-events:none;transition:transform .3s}
+.ich #kopf,.ich #fuss{transition:opacity .25s}
+.ich .heran #kopf,.ich .heran #fuss{opacity:0}
+.heran #handC{transform:translate(-40%,110%)}
+#blase{position:fixed;left:0;top:0;z-index:4;width:max-content;max-width:min(270px,calc(100% - 24px));background:#fffdf4;color:var(--tinte);border-radius:16px;padding:10px 15px;font-size:16px;line-height:1.3;text-align:center;pointer-events:none;box-shadow:0 5px 0 #0003;opacity:0;transition:opacity .15s}
+#blase.da{opacity:1}
+#blase b{display:block;font-size:14px;color:#8c3a22}
+.sichtecke{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2}
+.ich #buehne,.ich #buehne::backdrop{background:none}
+.ich #bInfo{text-shadow:0 2px 6px #10272f}.ich #bInfo button,.ich #bStufe{text-shadow:none}
 @media (min-width:800px){
   #haus{--l:9px;--r:12px;--z:clamp(80px,min((100cqw - 2*var(--r) - 7*var(--l))/8,(100vh - 292px)/5),142px)}
   #raster{grid-template-columns:repeat(8,var(--z))}
@@ -86,6 +129,13 @@ dialog::backdrop{background:#10272fb8}
   #karten{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 }
 @media (max-width:430px){header .knopf{padding:11px 10px;font-size:15px}}
+@media (max-width:600px),(max-height:480px){
+  .ich #kopf>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ich #kopf{justify-content:center;padding-left:8px;padding-right:8px}.ich #kopf .leiste{gap:5px;justify-content:center}.ich #kopf .knopf{padding:10px 7px;font-size:13.5px}
+  .ich #fuss .schalter{min-height:44px;padding:7px 12px;font-size:14px}
+}
+@media (max-width:385px){.ich #kopf .leiste{gap:4px}.ich #kopf .knopf{padding:10px 5px;font-size:13px}}
+@media (max-width:1000px){.ich .tastatur{display:none}}
 @media (hover:none){.tastatur{display:none}}
 @media (max-height:480px) and (orientation:landscape){
   .info{left:52%;min-height:100%;justify-content:center;padding-bottom:0}
@@ -96,29 +146,39 @@ dialog::backdrop{background:#10272fb8}
 <body>
 <canvas id="himmel" aria-hidden="true"></canvas><canvas id="flocken" aria-hidden="true"></canvas>
 <div id="seite">
-  <header>
+  <header id="kopf">
     <div><h1>Gurkalender</h1><p id="stand"></p></div>
     <div class="leiste">
       <button class="knopf" id="bAlbum"></button>
       <button class="knopf" id="bFoto" hidden>Gruppenfoto</button>
       <button class="knopf leise" id="bNeu">Neuer Kalender</button>
       <button class="knopf leise" id="bTon"></button>
+      <button class="knopf leise sicht"></button>
     </div>
   </header>
-  <main id="haus">
-    <canvas id="dach" aria-hidden="true"></canvas>
-    <div id="raster" role="group" aria-label="24 Türchen"></div>
-  </main>
-  <footer>
+  <div id="zimmer"><canvas class="raum" id="diele" aria-hidden="true"></canvas><div id="kamera">
+    <canvas class="raum" id="wand" aria-hidden="true"></canvas>
+    <canvas class="raum" id="fenster" aria-hidden="true"></canvas><canvas class="raum" id="feuer" aria-hidden="true"></canvas>
+    <main id="haus">
+      <canvas id="dach" aria-hidden="true"></canvas>
+      <div id="raster" role="group" aria-label="24 Türchen"></div>
+    </main>
+    <canvas class="raum" id="baum" aria-hidden="true"></canvas><canvas class="raum vorn" id="sessel" aria-hidden="true"></canvas>
+    <div class="raum" id="gaeste" role="group" aria-label="Gurken im Zimmer"></div>
+  </div></div>
+  <canvas class="raum" id="handC" aria-hidden="true"></canvas>
+  <footer id="fuss">
     <label class="schalter"><input type="checkbox" role="switch" id="bTag">Nur ein Türchen pro Tag</label>
-    <p class="tastatur"><kbd>Pfeiltasten</kbd> Türchen wählen, <kbd>Enter</kbd> öffnen, <kbd>Esc</kbd> schließen, <kbd>M</kbd> Ton</p>
+    <p class="tastatur"><kbd>Pfeiltasten</kbd> Türchen wählen, <kbd>Enter</kbd> öffnen, <kbd>Esc</kbd> schließen, <kbd>M</kbd> Ton, <kbd>V</kbd> Sicht</p>
     <p id="merkt" hidden>Dieser Browser merkt sich nichts. Beim Schließen der Seite ist der Kalender wieder zu.</p>
   </footer>
 </div>
+<div id="blase" role="status"></div>
 <div id="zettel" role="status"></div>
 
 <dialog id="buehne" class="voll" aria-label="Türchen">
   <canvas id="bC"></canvas>
+  <button class="knopf leise sicht sichtecke"></button>
   <div class="info" id="bInfo">
     <div aria-live="polite"><span id="bStufe"></span><h2 id="bName"></h2><p id="bText"></p></div>
     <div class="reihe"><button class="gross" id="bHaupt"></button><button class="neben" id="bUeber">Aufgabe überspringen</button></div>
@@ -126,7 +186,7 @@ dialog::backdrop{background:#10272fb8}
 </dialog>
 
 <dialog id="album" class="voll" aria-labelledby="aT"><div class="rolle">
-  <header><div><h2 id="aT">Gurkenalbum</h2></div><button class="knopf" id="aZu">Zurück zum Kalender</button></header>
+  <header><div><h2 id="aT">Gurkenalbum</h2></div><div class="leiste"><button class="knopf" id="aZu">Zurück zum Kalender</button><button class="knopf leise sicht"></button></div></header>
   <div id="karten"></div>
 </div></dialog>
 
@@ -135,7 +195,7 @@ dialog::backdrop{background:#10272fb8}
   <div class="info">
     <h2 id="fT">Alle Gurken sind raus!</h2>
     <p>Bitte lächeln fürs Gruppenfoto. Kasimir, Stacheln einziehen!</p>
-    <div class="reihe"><button class="gross" id="fNeu">Neuer Kalender</button><button class="neben" id="fZu">Zurück zum Kalender</button></div>
+    <div class="reihe"><button class="gross" id="fNeu">Neuer Kalender</button><button class="neben" id="fZu">Zurück zum Kalender</button><button class="neben sicht"></button></div>
   </div>
 </dialog>
 
@@ -751,8 +811,8 @@ function malTuer(g,b,h,T){
   g.restore();
   ell(g,"#00000040",b-m*.13,h*.52+m*.012,m*.05);ell(g,"#ffd34d",b-m*.13,h*.52,m*.045);ell(g,"#fff6cf",b-m*.142,h*.52-m*.014,m*.014);
 }
-function leinwand(c,b,h){
-  const d=Math.min(devicePixelRatio||1,2),B=Math.max(1,Math.round(b*d)),H=Math.max(1,Math.round(h*d));
+function leinwand(c,b,h,max=2){
+  const d=Math.min(devicePixelRatio||1,max),B=Math.max(1,Math.round(b*d)),H=Math.max(1,Math.round(h*d));
   if(c.width!==B||c.height!==H){c.width=B;c.height=H}
   const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b,h);return g;
 }
@@ -884,7 +944,7 @@ function oeffneBuehne(nr){
   teilchen=[];quatschK=0;ruettel=0;stupser=0;warNeu=!wieder;eisBild=null;
   $("buehne").showModal();$("bInfo").classList.remove("auf");
   B=neueBuehne({nr,stufe:g.stufe,aufgabe:T.aufgabe,wieder,ruhig:ruhig()});
-  verarbeite();$("bHaupt").focus({preventScroll:true});anstoss();
+  geheHeran(nr);verarbeite();$("bHaupt").focus({preventScroll:true});anstoss();
 }
 function verarbeite(){
   while(B&&B.ev.length){
@@ -908,20 +968,22 @@ function verarbeite(){
     else if(art==="steht"){if(!B.wieder){ton(120,.13,"sine",.24,60);if(B.stufe>=2)konfetti(mx,M.boden-M.gross*70,40+B.stufe*20,B.stufe)}}
     else if(art==="geschafft"){melodie([2,7,14],.07,"triangle",.15);puste(mx,my,26,"#fbfdff",420)}
     else if(art==="eis"){
-      const x=M.tx+(a%EIS_B+.5)/EIS_B*M.tb,y=M.ty+(Math.floor(a/EIS_B)+.5)/EIS_H*M.th;zisch(.06,.08,3200+Math.random()*2500);puste(x,y,2,"#d8f2fb",150);
+      const x=M.tx+(a%EIS_B+.5)/EIS_B*M.tb,y=M.ty+(Math.floor(a/EIS_B)+.5)/EIS_H*M.th;zisch(.06,.08,3200+Math.random()*2500);puste(x,y,2,"#d8f2fb",150);handHin(x,y);
       if(eisBild){const e=eisBild.getContext("2d");e.globalCompositeOperation="destination-out";e.beginPath();e.ellipse((a%EIS_B+.5)*50,(Math.floor(a/EIS_B)+.5)*50,40,40,0,0,TAU);e.fill()}
     }
-    else if(art==="klopf"){ton(170,.1,"square",.17,75);zisch(.05,.18,500,0,"lowpass");stupser=1;puste(mx+(Math.random()-.5)*M.tb*.6,my+(Math.random()-.5)*M.th*.5,7,"#fbfdff",260)}
-    else if(art==="licht"){ton(TON(-5+[0,3,5,7,10,12][a]),.3,"sine",.2);const [x,y]=lampe(a,M);puste(x,y,7,"#ffd34d",190)}
+    else if(art==="klopf"){ton(170,.1,"square",.17,75);zisch(.05,.18,500,0,"lowpass");stupser=1;const x=mx+(Math.random()-.5)*M.tb*.6,y=my+(Math.random()-.5)*M.th*.5;handHin(x,y);puste(x,y,7,"#fbfdff",260)}
+    else if(art==="licht"){ton(TON(-5+[0,3,5,7,10,12][a]),.3,"sine",.2);const [x,y]=lampe(a,M);handHin(x,y);puste(x,y,7,"#ffd34d",190)}
     else if(art==="puste"){zisch(.25,.13,900,0,"bandpass");flocken(M,12)}
     else if(art==="weg"){schliesseBuehne();return}
   }
 }
 const fanfareSpaeter=stufe=>setTimeout(()=>{if(B)fanfare(stufe)},140);
+let zuSeit=-1e4;const geradeZu=()=>performance.now()-zuSeit<350||ich()&&nah>.3;
 function schliesseBuehne(){if($("buehne").open)$("buehne").close()}
 $("buehne").addEventListener("close",()=>{
   if(!B)return;const nr=B.nr,fertig=warNeu&&istOffen(S,nr)&&S.kalender.offen.length===24;
-  B=null;teilchen=[];neuerSpannBus();zeigeStand();tuerEl(nr).focus({preventScroll:true});
+  const neueGurke=warNeu&&istOffen(S,nr)?gurkeHinter(S,nr).id:null;
+  B=null;zuSeit=performance.now();teilchen=[];neuerSpannBus();zeigeStand();if(neueGurke)setzeDazu(neueGurke);tuerEl(nr).focus({preventScroll:true});
   if(istOffen(S,nr)&&warNeu)ton(200,.09,"square",.05,120);
   if(fertig)zeigeFinale();
 });
@@ -958,6 +1020,7 @@ function baueEis(){
 function strahlen(g,x,y,r,farbe,drehung,n=12){g.save();g.translate(x,y);g.rotate(drehung);const v=g.createRadialGradient(0,0,0,0,0,r);v.addColorStop(0,farbe+"b0");v.addColorStop(1,farbe+"00");g.fillStyle=v;for(let i=0;i<n;i++){g.rotate(TAU/n);g.beginPath();g.moveTo(0,0);g.lineTo(-r*.13,-r);g.lineTo(r*.13,-r);g.closePath();g.fill()}g.restore()}
 const federn=u=>u>=1?1:1+Math.sin(u*Math.PI*2.4)*(1-u)**2*.5-(1-u)**3;
 function malBuehne(dt){
+  if(ich()){malBuehneIch(dt);return}
   const M=buehnenMass(),c=$("bC"),g=leinwand(c,M.b,M.h),st=B.ruhig,ph=B.phase,draussen=ph==="raus"||ph==="steht",{cx,boden,tb,th,tx,ty}=M;
   const farbe=STUFEN[draussen?B.stufe:B.stufeJetzt].farbe,u=ph==="spannung"?klemm(B.t/B.dauer,0,1):0;
   g.fillStyle=verlauf(g,0,0,0,boden,"#10272f","#1d4650");g.fillRect(0,0,M.b,M.h);
@@ -1012,7 +1075,7 @@ function malFinale(dt){
   // Die Königin steht vorn und nimmt sich den ganzen Platz, der unter den Reihen übrig ist
   const ks=Math.min((H-(zeilen-.15)*112*s)/138,B2*.6/142);g.save();g.translate(B2/2,H-4);g.scale(ks,ks);MALER[HOECHSTE](g,st?1:uhr,0);g.restore();
   if(!st&&Math.random()<dt*1.6&&uhr-finaleSeit<9)konfetti(B2*(.1+Math.random()*.8),H*(.3+Math.random()*.4),45,4);
-  malTeilchen(g,dt);
+  malTeilchen(g,dt);if(ich())malSucher(g,B2,H,dt);
 }
 let finaleSeit=0;
 function zeigeFinale(){if($("finale").open)return;teilchen=[];finaleSeit=uhr;$("finale").showModal();$("fNeu").focus();melodie([-5,0,2,7,null,5,9,7,11,null,14,12,14],.13,"triangle",.17);melodie([-17,null,-10,null,-12,null,-7,null,-5,null,-10,null,-5],.13,"square",.035);anstoss()}
@@ -1044,6 +1107,399 @@ function baueAlbum(){
 }
 function zeigeAlbum(){karteAn=null;karteK=0;$("album").showModal();baueAlbum();$("album").querySelector(".rolle").scrollTop=0;$("aZu").focus({preventScroll:true});ton(500,.1,"triangle",.12,750)}
 
+/* ============ ICH-SICHT ============
+   Zweite Darstellung über derselben Logik: ein Zimmer aus gemalten Ebenen, die der Browser räumlich verschiebt.
+   Die Türchen darin sind dieselben Knöpfe wie in der klassischen Sicht. Die gewählte Sicht hat ihren eigenen
+   Speicherplatz, der Spielstand weiß nichts davon.
+   Maße: Nullpunkt = Mitte des Kalenders, y nach unten, z zum Betrachter hin, e = Größe der Möbel. */
+const SICHT_SCHLUESSEL="gurkalender-sicht";
+let sicht="ich",sichtNeu=true;
+try{const s=localStorage.getItem(SICHT_SCHLUESSEL);if(s==="ich"||s==="klassisch"){sicht=s;sichtNeu=false}}catch(e){}
+const ich=()=>sicht==="ich";
+function merkeSicht(){try{localStorage.setItem(SICHT_SCHLUESSEL,sicht)}catch(e){}}
+function zeigeSicht(nurKlasse){
+  document.documentElement.classList.toggle("ich",ich());
+  for(const k of document.querySelectorAll(".sicht"))k.textContent=ich()?"Sicht: Ich":"Sicht: Klassisch";
+  $("blase").classList.remove("da");if(nurKlasse)return;
+  zug=null;gezogen=false;blick.gier=blick.nick=0;nah=B?1:0;$("seite").classList.toggle("heran",ich()&&!!B);
+  if(!ich()){for(const v of ["--z","--l","--r","--dh"])$("haus").style.removeProperty(v);$("haus").style.transform=$("haus").style.visibility=""}
+  malAlles();
+  // Wer gerade eine Gurke im Zimmer ausgewählt hatte, landet wieder bei den Türchen
+  if(!ich()&&!document.querySelector("dialog[open]")&&(document.activeElement===document.body||$("gaeste").contains(document.activeElement)))$("raster").firstChild.focus({preventScroll:true});
+  anstoss();
+}
+function sichtUm(){sicht=ich()?"klassisch":"ich";merkeSicht();zeigeSicht();ton(ich()?330:440,.1,"triangle",.1,ich()?500:330)}
+for(const k of document.querySelectorAll(".sicht"))k.onclick=sichtUm;
+function begruesse(){if(ich()&&sichtNeu){merkeSicht();melde(matchMedia("(hover:none)").matches?"Willkommen! Wisch, um dich im Zimmer umzusehen.":"Willkommen! Zieh mit der Maus, um dich im Zimmer umzusehen.")}}
+
+/* ---- Das Zimmer malen ---- */
+const PLATZ_IM_ZIMMER={ // Seite, Abstand vom Kalender, Höhe über dem Boden, Tiefe, wo das ist
+  lunetta:[1,90,292,-44,"auf dem Kamin"],winzi:[1,170,292,-44,"auf dem Kamin"],edgar:[1,250,292,-44,"auf dem Kamin"],harmonika:[1,330,292,-44,"auf dem Kamin"],
+  schorsch:[1,120,470,-44,"im Regal"],karla:[1,212,470,-44,"im Regal"],britta:[1,304,470,-44,"im Regal"],
+  fauchi:[1,66,0,20,"vor dem Kamin"],knackel:[1,190,0,120,"vor dem Kamin"],frieda:[1,372,0,30,"vor dem Kamin"],
+  schmelz:[-1,610,0,110,"neben dem Baum"],gurkunde:[1,568,112,60,"im Sessel"],rosi:[1,704,0,70,"neben dem Sessel"],
+  kasimir:[-1,100,240,-44,"am Fenster"],niesel:[-1,190,240,-44,"am Fenster"],fridolin:[-1,280,240,-44,"am Fenster"],
+  gerkgurk:[-1,80,92,-30,"auf der Bank"],kraki:[-1,180,92,-30,"auf der Bank"],ringelinde:[-1,285,92,-30,"auf der Bank"],
+  buhlinde:[-1,130,548,-44,"oben im Regal"],kugelbert:[-1,250,548,-44,"oben im Regal"],
+  schnecke:[-1,125,0,110,"auf dem Teppich"],gurkhild:[-1,250,0,110,"auf dem Teppich"],lore:[-1,440,0,90,"unter dem Baum"],
+};
+const WAND_Z=-70;
+let R3=null; // Raummaße
+function planken(g,b,h,e,saat){
+  const r=wuerfel(saat),n=Math.ceil(h/(58*e));
+  for(let i=0;i<n;i++){const y=h-(i+1)*58*e,l=30+r()*5;g.fillStyle=`hsl(22 45% ${l}%)`;g.fillRect(0,y,b,58*e+1);
+    g.fillStyle="#ffd9a014";g.fillRect(0,y+2*e,b,5*e);g.fillStyle="#1f0d0666";g.fillRect(0,y+55*e,b,3*e);
+    g.strokeStyle="#1f0d0626";g.lineWidth=1.6*e;for(let k=0;k<b/(150*e);k++){const x=r()*b,w=(50+r()*120)*e,q=y+(14+r()*30)*e;g.beginPath();g.moveTo(x,q);g.quadraticCurveTo(x+w/2,q+(r()-.5)*7*e,x+w,q);g.stroke()}
+    if(r()<.6){const x=r()*b;ell(g,"#1f0d0630",x,y+28*e,9*e,6*e);ell(g,"#1f0d0640",x,y+28*e,4.5*e,3*e)}}
+}
+function lichterkette(g,x0,y0,x1,y1,tief,n,e){
+  const p=u=>[x0+(x1-x0)*u,y0+(y1-y0)*u+Math.sin(Math.PI*u)*tief];g.strokeStyle="#2a1711";g.lineWidth=2.4*e;g.beginPath();for(let i=0;i<=24;i++)g.lineTo(...p(i/24));g.stroke();
+  for(let i=1;i<n;i++){const [x,y]=p(i/n),f=["#ffd34d","#ff7a5c","#8fe0ff","#b6ec6a"][i%4];ell(g,f+"40",x,y+6*e,14*e);ell(g,f,x,y+6*e,4.6*e,6.4*e)}
+}
+function malWand(){
+  const {W,Hw,e,R,cb,ch,boden}=R3,g=leinwand($("wand"),W,Hw,1.5);planken(g,W,Hw,e,11);
+  g.translate(W/2,Hw-boden);const Y=q=>boden-q*e,X=q=>R+q*e,L=q=>-R-q*e;
+  const glut=(x,y,r,c)=>{const v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,c);v.addColorStop(1,c.slice(0,7)+"00");g.fillStyle=v;g.fillRect(x-r,y-r,r*2,r*2)};
+  glut(X(210),Y(90),620*e,"#ffae4a99");glut(0,-ch*.2,Math.max(cb,ch)*.95,"#ffd68a66");
+  g.fillStyle=verlauf(g,0,boden-Hw,0,Y(420),"#1d0f0ae8","#1d0f0a00");g.fillRect(-W/2,boden-Hw,W,Hw);
+  // Schatten des Kalenders
+  g.save();g.shadowColor="#1a0803";g.shadowBlur=46*e;g.shadowOffsetX=0;g.fillStyle="#1a0803a0";g.fillRect(-cb*.5,-ch*.36,cb,ch*.86);g.restore();
+  // Fußleiste
+  g.fillStyle="#4a2716";g.fillRect(-W/2,Y(24),W,24*e);g.fillStyle="#7a4629";g.fillRect(-W/2,Y(24),W,5*e);
+  const brett=(x0,x1,h,tr=true)=>{if(tr)for(const x of [x0+22*e,x1-22*e])teil(g,"#8a5230",p=>{p.moveTo(x-5*e,Y(h));p.lineTo(x+5*e,Y(h));p.lineTo(x+5*e,Y(h-34));p.lineTo(x-5*e,Y(h-34));p.closePath()},2*e);tR(g,"#c98a4b",x0,Y(h),x1-x0,13*e,4*e);g.fillStyle="#ffffff30";g.fillRect(x0+4*e,Y(h)+2*e,x1-x0-8*e,3*e)};
+  // Regale
+  brett(X(62),X(362),470);brett(L(312),L(70),548);
+  // Fenster mit Vorhängen, davor eine tiefe Fensterbank
+  const fx=L(310),fb=240*e;tR(g,"#f1e2c4",fx,Y(520),fb,280*e,8*e);g.fillStyle="#22406b";g.fillRect(fx+16*e,Y(504),fb-32*e,250*e);
+  for(const s of [0,1]){const x=s?fx+fb+18*e:fx-18*e,q=s?-1:1;teil(g,"#c7432e",p=>{p.moveTo(x,Y(530));p.lineTo(x+q*70*e,Y(530));p.quadraticCurveTo(x+q*62*e,Y(400),x+q*16*e,Y(350));p.lineTo(x+q*30*e,Y(262));p.lineTo(x-q*6*e,Y(262));p.closePath()},2.4*e);
+    g.strokeStyle="#8f2a1b";g.lineWidth=3*e;for(const k of [16,34,50]){g.beginPath();g.moveTo(x+q*k*e,Y(528));g.quadraticCurveTo(x+q*k*.9*e,Y(420),x+q*(6+k*.16)*e,Y(352));g.stroke()}tR(g,"#ffd34d",Math.min(x,x+q*24*e),Y(358),24*e,10*e,4*e)}
+  strich(g,RAND,13*e,fx-34*e,Y(532),fx+fb+34*e,Y(532));strich(g,"#ffd34d",8*e,fx-34*e,Y(532),fx+fb+34*e,Y(532));
+  tR(g,"#e6d0a6",fx-22*e,Y(241),fb+44*e,16*e,5*e);
+  // Bank mit Kissen
+  tR(g,"#8a5230",L(340),Y(80),306*e,80*e,6*e);for(let i=0;i<3;i++){tR(g,"#a5673e",L(328-i*98),Y(68),86*e,56*e,5*e);ell(g,"#ffd34d",L(285-i*98),Y(40),5*e)}
+  tR(g,"#2f7f5c",L(346),Y(96),318*e,20*e,9*e);g.fillStyle="#7cc24a";for(let i=0;i<10;i++)g.fillRect(L(334-i*31),Y(93),9*e,14*e);
+  // Bild an der Wand: eine Gurkenscheibe als Mond
+  tR(g,"#ffd34d",L(560),Y(560),150*e,120*e,6*e);g.fillStyle="#1d4650";g.fillRect(L(550),Y(550),130*e,100*e);scheibe(g,L(485),Y(505),30*e,.4);g.fillStyle="#e6f2f4";g.beginPath();g.ellipse(L(485),Y(446),66*e,18*e,0,Math.PI,TAU);g.fill();
+  // Kamin
+  tR(g,"#b9a48e",X(60),Y(278),300*e,278*e,5*e);const r=wuerfel(21);
+  for(let z=0;z<7;z++)for(let x=z%2?-24:0;x<300;x+=52){const a=Math.max(2,x+2),b=Math.min(298,x+50)-a;if(b<8)continue;g.fillStyle=`hsl(${24+r()*12} ${18+r()*10}% ${58+r()*14}%)`;g.beginPath();g.roundRect(X(60+a),Y(274-z*39),b*e,35*e,6*e);g.fill()}
+  teil(g,"#1b0d08",p=>{p.moveTo(X(115),Y(0));p.lineTo(X(115),Y(120));p.quadraticCurveTo(X(118),Y(186),X(210),Y(190));p.quadraticCurveTo(X(302),Y(186),X(305),Y(120));p.lineTo(X(305),Y(0));p.closePath()},4*e);
+  glut(X(210),Y(40),110*e,"#ff7a1ecc");
+  tR(g,"#8a5230",X(40),Y(292),340*e,24*e,6*e);g.fillStyle="#ffffff26";g.fillRect(X(44),Y(290),332*e,5*e);
+  lichterkette(g,X(48),Y(270),X(372),Y(270),34*e,11,e);
+  // Socken am Kamin, alle verschieden und keiner passt zum anderen
+  [["#4f9fc0","#fbfdff"],["#75406a","#ffd34d"]].forEach(([c,d],i)=>{const x=X(i?322:82);teil(g,c,p=>{p.moveTo(x-11*e,Y(262));p.lineTo(x+11*e,Y(262));p.lineTo(x+11*e,Y(222));p.quadraticCurveTo(x+32*e,Y(214),x+28*e,Y(204));p.quadraticCurveTo(x+22*e,Y(196),x-2*e,Y(198));p.quadraticCurveTo(x-13*e,Y(202),x-11*e,Y(226));p.closePath()},2*e);tR(g,d,x-14*e,Y(268),28*e,11*e,4*e);g.fillStyle=d;g.fillRect(x-11*e,Y(244),22*e,5*e)});
+  lichterkette(g,-R-60*e,Y(640),R+60*e,Y(640),30*e,Math.round((cb+120*e)/(34*e)),e);
+}
+/* Boden und Seitenwände reichen bis neben den Betrachter. Sie werden deshalb direkt in Perspektive gezeichnet
+   und an der Bildebene sauber abgeschnitten, statt als riesige Ebenen durch die Kamera zu ragen. */
+function malDiele(){
+  const {W,Hw,e,R,boden,b,h,fy,P}=R3,g=leinwand($("diele"),b,h,1.5),N=P*.85;g.translate(b/2,fy);
+  const flaeche=(c,...q)=>{ // q: Raumpunkte, alles hinter der Bildebene fällt weg
+    const v=q.map(p=>sehe(...p)),a=[];for(let i=0;i<v.length;i++){const p=v[i],n=v[(i+1)%v.length];if(p[2]>.05)a.push(p);if(p[2]>.05!==n[2]>.05){const t=(.05-p[2])/(n[2]-p[2]);a.push([p[0]+(n[0]-p[0])*t,p[1]+(n[1]-p[1])*t,.05])}}
+    if(a.length<3)return;g.fillStyle=c;g.beginPath();for(const p of a)g.lineTo(p[0]/p[2],p[1]/p[2]);g.closePath();g.fill()};
+  // Dielen
+  const br=64*e,Z=WAND_Z,n=Math.ceil(W/br);
+  for(let i=0;i<n;i++){const x=-W/2+i*br,l=25+wert(i)*6;flaeche(`hsl(24 40% ${l}%)`,[x,boden,Z],[x+br+1,boden,Z],[x+br+1,boden,N],[x,boden,N]);flaeche("#140804a0",[x,boden,Z],[x+3*e,boden,Z],[x+3*e,boden,N],[x,boden,N]);
+    for(let z=Z+wert(i+40)*260*e,k=0;z<N;z+=(230+wert(i*7+k++)*150)*e)flaeche("#140804a0",[x,boden,z],[x+br,boden,z],[x+br,boden,z+4*e],[x,boden,z+4*e])}
+  // Feuerschein und Teppich
+  const rund=(c,x,z,rx,rz)=>flaeche(c,...Array.from({length:48},(_,i)=>[x+Math.cos(i/48*TAU)*rx,boden,z+Math.sin(i/48*TAU)*rz]));
+  for(const q of [1,.8,.6,.4])rund("#ffa23c1c",R+210*e,60*e,330*e*q,(140+0)*e*q);
+  const tz=Z+250*e,tr=R+330*e;for(const [f,c] of [[1,"#7f2c22"],[.94,"#fff1d8"],[.9,"#c7432e"],[.62,"#ffd34d"],[.57,"#2f7f5c"]])rund(c,0,tz,tr*f,150*e*f);
+  for(let i=0;i<26;i++){const a=i/26*TAU;rund("#fff1d8",Math.cos(a)*tr*.76,tz+Math.sin(a)*150*e*.76,9*e,6*e)}
+  // Seitenwände mit Bild und Garderobe
+  for(const s of [-1,1]){
+    const x=s*W/2,oben=boden-Hw,tafel=(c,z0,z1,h0,h1)=>flaeche(c,[x,boden-h1*e,Z+z0*e],[x,boden-h1*e,Z+z1*e],[x,boden-h0*e,Z+z1*e],[x,boden-h0*e,Z+z0*e]),form=(c,...q)=>flaeche(c,...q.map(([z,y])=>[x,boden-y*e,Z+z*e]));
+    const reihen=Math.ceil(Hw/(58*e)),lang=(N-Z)/e;
+    for(let i=0;i<reihen;i++){tafel(`hsl(22 45% ${(23+wert(i+(s>0?60:90))*4)*(1-i/reihen*.45)}%)`,0,lang,i*58,(i+1)*58+1);tafel("#1408046e",0,lang,i*58,i*58+3)}
+    tafel("#3d2012",0,lang,0,24);tafel("#6b3c23",0,lang,20,25);
+    if(s>0){["#c7432e","#4f9fc0","#ffd34d"].forEach((c,i)=>{const z=250+i*80;tafel("#5c3018",z+17,z+23,372,402);form(c,[z,384],[z+40,384],[z+36,250],[z+22,246],[z+20,350],[z+14,262],[z,268]);for(const q of [274,300,326])tafel("#fff1d8b0",z+22,z+37,q,q+9)});tafel("#8a5230",220,480,398,420);tafel("#c98a4b",220,480,414,420)}
+    else{tafel("#ffd34d",230,450,320,480);tafel("#a9d2e0",243,437,333,467);form("#fbfdff",[243,333],[243,362],[340,384],[437,352],[437,333]);form("#2f7f5c",[300,372],[380,372],[340,452])}
+  }
+  g.setTransform(1,0,0,1,0,0);
+  const c=$("diele"),v=g.createLinearGradient(0,c.height*.55,0,c.height);v.addColorStop(0,"#1d0f0a00");v.addColorStop(1,"#1d0f0a90");g.fillStyle=v;g.fillRect(0,0,c.width,c.height);
+}
+function malBaum(){
+  const {e}=R3,b=330*e,h=560*e,g=leinwand($("baum"),b,h,1.5);g.scale(e,e);g.translate(165,552);
+  ell(g,"#14080470",0,-2,110,10);tR(g,"#7a4629",-14,-70,28,60,4);tP(g,"#c9693f",-52,-44,52,-44,40,0,-40,0);tR(g,"#e08457",-58,-52,116,15,5);
+  for(let i=0;i<4;i++){const y=-62-i*108,w=150-i*32,o=y-178+i*8;teil(g,i%2?"#2c7a52":"#256a48",p=>{p.moveTo(0,o);p.quadraticCurveTo(w*.35,y-70,w,y);for(let k=4;k>=0;k--){const x=-w+k*w*2/5;p.quadraticCurveTo(x+w/5,y+22,x,y+(k?4:0))}p.quadraticCurveTo(-w*.35,y-70,0,o);p.closePath()},3);
+    if(i<4){g.strokeStyle="#ffffff2e";g.lineWidth=5;g.beginPath();g.moveTo(-w*.16,o+50);g.quadraticCurveTo(-w*.36,y-60,-w*.78,y-10);g.stroke()}}
+  const r=wuerfel(8);for(let i=0;i<22;i++){const u=r(),y=-84-u*400,x=(r()*2-1)*(118-u*96),f=["#ffd34d","#ff7a5c","#8fe0ff","#fbfdff"][i%4];if(i%3)tE(g,f,x,y,8);else scheibe(g,x,y,12,i)}
+  g.fillStyle="#ffd34d";g.strokeStyle=RAND;g.lineWidth=5;g.beginPath();sternWeg(g,0,-534,24);g.stroke();g.fill();
+}
+function malSessel(){
+  const {e}=R3,g=leinwand($("sessel"),250*e,290*e,1.5);g.scale(e,e);g.translate(125,282);ell(g,"#14080470",0,0,104,9);
+  for(const x of [-74,74])tR(g,"#6d3f25",x-8,-22,16,22,3);
+  teil(g,"#3f7f74",p=>{p.moveTo(-82,-60);p.bezierCurveTo(-100,-190,-84,-268,0,-268);p.bezierCurveTo(84,-268,100,-190,82,-60);p.closePath()},3);
+  g.fillStyle="#2b6158";for(const [x,y] of [[-34,-200],[0,-214],[34,-200],[-18,-170],[18,-170]])ell(g,"#2b6158",x,y,5);
+  tR(g,"#2f6a60",-92,-76,184,56,14);tR(g,"#58a093",-66,-114,132,44,16);for(const s of [-1,1])tR(g,"#4a9084",s*88-24,-138,48,114,22);
+}
+function malFenster(dt){
+  const {e}=R3,b=208*e,h=250*e,g=leinwand($("fenster"),b,h,1.5);
+  g.fillStyle=verlauf(g,0,0,0,h,"#152349","#3b5f97","#9fb9d8");g.fillRect(0,0,b,h);ell(g,"#fff6dd",b*.74,h*.2,15*e);
+  const r=wuerfel(3);for(let i=0;i<8;i++){const x=b*i/7,q=(36+r()*30)*e;g.fillStyle="#1f4a5c";g.beginPath();g.moveTo(x,h*.8-q);g.lineTo(x-17*e,h*.84);g.lineTo(x+17*e,h*.84);g.fill()}
+  g.fillStyle="#e6f2f4";g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.82);g.quadraticCurveTo(b*.5,h*.72,b,h*.84);g.lineTo(b,h);g.fill();
+  g.fillStyle="#fff";for(let i=0;i<34;i++){const y=(wert(i)+uhr*(.03+wert(i+50)*.04))%1;ell(g,"#fff",(wert(i+99)+Math.sin(uhr*.6+i)*.02)*b,y*h,(1.2+wert(i+7)*2)*e)}
+  g.fillStyle="#f1e2c4";g.fillRect(b/2-4*e,0,8*e,h);g.fillRect(0,h*.46,b,8*e);schneekante(g,0,h-13*e,b,13*e,4);
+}
+const wert=n=>{const s=Math.sin(n*127.1+3)*43758.5;return s-Math.floor(s)};
+function malFeuer(){
+  const {e}=R3,g=leinwand($("feuer"),190*e,190*e,1.5),t=ruhig()?1:uhr;g.scale(e,e);g.translate(95,186);
+  const v=g.createRadialGradient(0,-40,0,0,-40,95);v.addColorStop(0,"#ffb347"+(ruhig()?"90":Math.round(130+Math.sin(t*7)*22).toString(16)));v.addColorStop(1,"#ff7a1e00");g.fillStyle=v;g.fillRect(-95,-186,190,186);
+  tL(g,"#7a4629",13,-52,-12,50,-20);tL(g,"#8a5230",13,-48,-24,54,-9);
+  for(const [c,q,o] of [["#e4572e",1,0],["#ff9a2e",.72,1.7],["#ffe08a",.42,3.1]])for(let i=-2;i<=2;i++){const h=(96-Math.abs(i)*19+Math.sin(t*6.3+i*2+o)*11)*q,x=i*19*(.6+q*.4),w=15*q+3,s=Math.sin(t*4+i+o)*8*q;g.fillStyle=c;g.beginPath();g.moveTo(x-w,-18);g.bezierCurveTo(x-w*1.3,-18-h*.5,x+s-3,-18-h*.55,x+s,-18-h);g.bezierCurveTo(x+s+4,-18-h*.55,x+w*1.4,-18-h*.45,x+w,-18);g.closePath();g.fill()}
+}
+/* Größen festlegen und alle Ebenen an ihren Platz stellen. Der Kalender passt möglichst ganz auf den Bildschirm. */
+function richteZimmer(){
+  const b=innerWidth,h=innerHeight,breit=matchMedia("(min-width:800px)").matches,sp=breit?8:4,ze=breit?5:10,l=breit?8:5,r=breit?11:8,st=$("haus").style;
+  const oben=$("kopf").offsetHeight,unten=$("fuss").offsetHeight,frei=h-oben-unten,rest=14+(ze-1)*l+2*r;
+  let z=(frei-rest-8)/(ze+.8);if(z*.8<58)z=(frei-rest-66)/ze;z=Math.floor(klemm(Math.min(z,(b*(breit?.74:.86)-2*r-(sp-1)*l)/sp),48,132));
+  st.setProperty("--z",z+"px");st.setProperty("--l",l+"px");st.setProperty("--r",r+"px");st.setProperty("--dh",Math.max(58,Math.round(z*.8))+"px");
+  const cb=$("haus").offsetWidth,ch=$("haus").offsetHeight,e=klemm(ch/640,.68,1.1),R=cb/2,boden=ch/2+12,P=klemm(h*1.3,760,1300),fy=oben+Math.max(frei,Math.min(ch+26,frei+90))/2-4;
+  const W=2*(R+800*e),Hw=boden+ch/2+560*e;
+  R3={b,h,oben,P,fy,cb,ch,e,R,boden,W,Hw,gMax:Math.min(.68,Math.atan((R+560*e)/P),Math.atan((P-WAND_Z)*1.7/W)),nMax:Math.max(.16,Math.atan((ch/2-frei/2+40)/P))};
+  $("seite").style.setProperty("--fy",fy+"px");
+  const gross=(id,b,h)=>{$(id).style.width=b+"px";$(id).style.height=h+"px"};
+  gross("wand",W,Hw);stell($("wand"),-W/2,boden-Hw,WAND_Z,W,Hw);stell($("haus"),-cb/2,-ch/2,0,cb,ch);gross("diele",b,h);
+  gross("fenster",208*e,250*e);stell($("fenster"),-R-294*e,boden-504*e,WAND_Z+1,208*e,250*e);gross("feuer",190*e,190*e);stell($("feuer"),R+115*e,boden-190*e,WAND_Z+1,190*e,190*e);
+  gross("baum",330*e,560*e);stell($("baum"),-R-725*e,boden-552*e,20,330*e,560*e);gross("sessel",250*e,290*e);stell($("sessel"),R+443*e,boden-282*e,40,250*e,290*e);
+  const q=klemm(Math.min(b,h)/760,.5,1);gross("handC",250*q,230*q);R3.q=q;
+  malWand();malBaum();malSessel();malFenster();malFeuer();malTasse();
+  for(const el of $("gaeste").children)stelleGast(el);
+  blick.gier=klemm(blick.gier,-R3.gMax,R3.gMax);blick.nick=klemm(blick.nick,-R3.nMax,R3.nMax);setzeKamera(true);
+}
+
+/* ---- Gurken im Zimmer: alle aus dem Album ---- */
+let gastAn=null,gastK=0,gastHops=0;
+function malGast(el,t=1,k=0){
+  const {e}=R3,s=.6*e,g=leinwand(el.firstChild,210*s,190*s,2),id=el.dataset.id;g.scale(s,s);g.translate(105,184);ell(g,"#1408045c",0,0,46,6);MALER[id](g,t,k);
+}
+function stelleGast(el){
+  const [seite,dx,hoch,z]=PLATZ_IM_ZIMMER[el.dataset.id],{e,R,boden}=R3,s=.6*e,b=130*s,h=138*s,c=el.firstChild.style;
+  el.style.width=b+"px";el.style.height=h+"px";c.width=210*s+"px";c.height=190*s+"px";c.bottom=-6*s+"px";
+  stell(el,seite*(R+dx*e)-b/2,boden-hoch*e-h,z,b,h);el.style.zIndex=Math.round(z+100);el.classList.toggle("vorn",z>0);malGast(el);
+}
+function setzeGaeste(){
+  if(!R3)return;const kiste=$("gaeste");
+  if(!kiste.children.length)for(const u of GURKEN){
+    const el=document.createElement("button"),c=document.createElement("canvas");el.className="gast";el.dataset.id=u.id;el.tabIndex=-1;el.hidden=true;el.append(c);el.setAttribute("aria-label",u.name+" "+PLATZ_IM_ZIMMER[u.id][4]);
+    el.onclick=()=>gastQuatsch(el);el.addEventListener("focus",()=>{for(const q of kiste.children)q.tabIndex=q===el?0:-1});kiste.append(el);stelleGast(el);
+  }
+  richteEbenen();
+  // Wer gerade erst hinter einem Türchen steckt, sitzt noch nicht im Zimmer
+  const steckt=B&&warNeu?gurkeHinter(S,B.nr).id:"";
+  for(const el of kiste.children)el.hidden=!S.album[el.dataset.id]||(el.dataset.id===steckt&&S.album[steckt]===1);
+  const da=[...kiste.children].filter(el=>!el.hidden);if(da.length&&!da.some(el=>el.tabIndex===0)){for(const el of kiste.children)el.tabIndex=-1;da[0].tabIndex=0}
+}
+function setzeDazu(id){
+  if(!ich())return;if($("kopf").offsetHeight!==R3.oben)malAlles(); // die Knopfreihe ist umgebrochen
+  if(S.album[id]!==1)return;const el=$("gaeste").querySelector(`[data-id="${id}"]`);if(!el)return;
+  el.classList.add("neu");setTimeout(()=>el.classList.remove("neu"),1100);
+  const [seite,dx,,z,wo]=PLATZ_IM_ZIMMER[id],{R,e,P,b}=R3,x=(R+dx*e-30*e)*P/(P-z);
+  if(x>b/2&&S.kalender.offen.length<24)melde(GURKE[id].name+" sitzt jetzt "+wo+". Schau mal nach "+(seite<0?"links":"rechts")+"!");
+}
+function gastQuatsch(el){
+  if(!el||(gastAn===el&&gastK))return;if(gastAn)malGast(gastAn);
+  const u=GURKE[el.dataset.id];gastAn=el;gastK=ruhig()?0:.001;KLANG[u.id]();
+  const n=document.createElement("b");n.textContent=u.name;$("blase").replaceChildren(n,u.quatsch);$("blase").classList.add("da");$("zettel").classList.remove("da");blaseBis=uhr+3.6;setzeBlase();clearTimeout(blaseUhr);blaseUhr=setTimeout(()=>$("blase").classList.remove("da"),3600);anstoss();
+}
+let blaseBis=0,blaseUhr=0;
+function setzeBlase(){
+  if(!gastAn)return;const r=gastAn.getBoundingClientRect(),q=$("blase"),b=q.offsetWidth,h=q.offsetHeight;
+  q.style.transform=`translate(${klemm(r.left+r.width/2-b/2,12,Math.max(12,innerWidth-b-12))}px,${klemm(r.top-h-8,$("kopf").offsetHeight,Math.max(60,innerHeight-h-70))}px)`;
+}
+
+/* ---- Kamera ---- Herantreten ist nur Bild: die Uhr der Bühne läuft davon unberührt weiter */
+const kam={gier:0,nick:0},blick={gier:0,nick:0},lehn={x:0,y:0,zx:0,zy:0};let nah=0,ziel=null,zielTuer=0,zug=null,gezogen=false;
+function geheHeran(nr){zielTuer=nr;ziel=null;handZiel=null;hand.da=0;tuerBild=null;$("blase").classList.remove("da");$("zettel").classList.remove("da");if(ich()&&!ruhig()){ton(92,.11,"sine",.2,55,.02);ton(84,.12,"sine",.22,50,.26)}}
+function zielMass(){
+  const el=tuerEl(zielTuer),M=buehnenMass(),s=M.tb/el.offsetWidth,{cb,ch,fy,b,P}=R3;
+  return {x:el.offsetLeft+el.offsetWidth/2-cb/2-(M.tx+M.tb/2-b/2)/s,y:el.offsetTop+el.offsetHeight/2-ch/2-(M.ty+M.th/2-fy)/s,z:P*(1-1/s)};
+}
+/* Die Perspektive rechne ich selbst: Jede Ebene bekommt eine eigene Matrix ohne Tiefenwert. So sortiert und
+   zerschneidet kein Browser etwas, es gilt immer die Reihenfolge im Dokument. sehe() liefert [x, y, w], Bildpunkt = x/w, y/w. */
+const EBENEN=new Map();let blickpunkt=null,sehKennung="";
+function stell(el,x,y,z,b,h){EBENEN.set(el,{x,y,z,b,h})}
+function dreheVektor(x,y,z){const {cg,sg,cn,sn}=blickpunkt,a=x*cg+z*sg,c=z*cg-x*sg;return [a,y*cn-c*sn,-(y*sn+c*cn)/R3.P]}
+function sehe(x,y,z){return dreheVektor(x-blickpunkt.x,y-blickpunkt.y,z+blickpunkt.z)}
+function richteEbenen(){
+  if(!blickpunkt)return;const A=dreheVektor(1,0,0),Q=dreheVektor(0,1,0),f=v=>v.toFixed(7);
+  for(const [el,m] of EBENEN){
+    const C=sehe(m.x,m.y,m.z),w=Math.min(C[2],C[2]+A[2]*m.b,C[2]+Q[2]*m.h,C[2]+A[2]*m.b+Q[2]*m.h),sicht=w>.04?"":"hidden";
+    if(el.style.visibility!==sicht)el.style.visibility=sicht;if(!sicht)el.style.transform=`matrix3d(${f(A[0])},${f(A[1])},0,${f(A[2])},${f(Q[0])},${f(Q[1])},0,${f(Q[2])},0,0,1,0,${f(C[0])},${f(C[1])},0,${f(C[2])})`;
+  }
+}
+function setzeKamera(neu){
+  if(!R3)return;if(B&&$("buehne").open)ziel=zielMass();const n=nah*nah*(3-2*nah),f=1-n,q=ziel||{x:0,y:0,z:0},{P}=R3,gier=(kam.gier+lehn.x*.045)*f,nick=(kam.nick-lehn.y*.012)*f;
+  blickpunkt={x:lehn.x*34*f+q.x*n,y:lehn.y*16*f+q.y*n,z:q.z*n-P,cg:Math.cos(gier),sg:Math.sin(gier),cn:Math.cos(nick),sn:Math.sin(nick)};
+  const k=[blickpunkt.x,blickpunkt.y,blickpunkt.z,gier,nick].map(v=>v.toFixed(4)).join();if(!neu&&k===sehKennung)return;sehKennung=k;richteEbenen();malDiele();
+}
+let raumUhr=0;
+function zimmerTakt(dt){
+  if(!R3)return false;const st=ruhig(),hin=B?1:0,vorher=nah;
+  // Beim Aufspringen und bei wenig Bewegung sofort dran sein, sonst in knapp einer halben Sekunde
+  if(st||(B&&!B.wieder&&(B.phase==="raus"||B.phase==="steht")))nah=hin;else nah=klemm(nah+(hin?dt/.42:-dt/.5),0,1);
+  const naehern=(o,k,z,v)=>{const d=z-o[k];if(st||Math.abs(d)<.0004){o[k]=z;return d!==0}o[k]+=d*(1-Math.exp(-dt*v));return true};
+  let regt=nah!==vorher||!!B;for(const [o,k,z,v] of [[lehn,"x",st?0:lehn.zx,3.5],[lehn,"y",st?0:lehn.zy,3.5],[kam,"gier",blick.gier,9],[kam,"nick",blick.nick,9]])regt=naehern(o,k,z,v)||regt;
+  $("seite").classList.toggle("heran",!!B);setzeKamera();
+  if(gastAn&&gastK){gastK+=dt/1.25;if(gastK>=1)gastK=0;malGast(gastAn,uhr,gastK);regt=true}
+  if($("blase").classList.contains("da")){setzeBlase();regt=true}
+  if(st)return regt;
+  // Feuer, Schnee und Dampf brauchen nur halb so viele Bilder; ab und zu hüpft jemand
+  raumUhr+=dt;if(raumUhr>.033){raumUhr=0;malFeuer();if(!B){malFenster();malTasse()}}
+  if(!B&&(gastHops-=dt)<0){gastHops=2.2+Math.random()*2.5;const da=[...$("gaeste").children].filter(el=>!el.hidden&&el!==gastAn);if(da.length){const c=da[Math.floor(Math.random()*da.length)].firstChild;if(c.animate)c.animate([{translate:"0 0"},{translate:"0 -9px",easing:"ease-in"},{translate:"0 0"},{translate:"0 -4px"},{translate:"0 0"}],{duration:620,easing:"ease-out"})}}
+  if(ac&&ac.state==="running"&&S.ton&&Math.random()<dt*2.2)zisch(.02+Math.random()*.02,.035,1800+Math.random()*2500,0,"bandpass",musikBus);
+  return true;
+}
+/* Umsehen: ziehen dreht den Kopf, die Maus lehnt ihn nur ein wenig. Nach dem Ziehen zählt der Klick nicht. */
+$("zimmer").addEventListener("pointerdown",e=>{if(!ich()||B||e.button||!e.isPrimary)return;gezogen=false;zug={id:e.pointerId,x:e.clientX,y:e.clientY,g:blick.gier,n:blick.nick}});
+addEventListener("pointermove",e=>{
+  if(!ich()||!R3)return;
+  if(zug&&e.pointerId===zug.id){const x=e.clientX-zug.x,y=e.clientY-zug.y;if(!gezogen&&Math.hypot(x,y)>9){gezogen=true;$("zimmer").classList.add("zieht")}
+    if(gezogen){blick.gier=klemm(zug.g-x/R3.P*1.15,-R3.gMax,R3.gMax);blick.nick=klemm(zug.n+y/R3.P*1.15,-R3.nMax,R3.nMax);anstoss()}}
+  else if(e.pointerType==="mouse"&&!B&&!ruhig()){lehn.zx=klemm(e.clientX/innerWidth*2-1,-1,1);lehn.zy=klemm(e.clientY/innerHeight*2-1,-1,1)}
+});
+for(const n of ["pointerup","pointercancel","blur"])addEventListener(n,()=>{zug=null;$("zimmer").classList.remove("zieht")});
+$("zimmer").addEventListener("click",e=>{if(gezogen&&e.detail){e.stopPropagation();e.preventDefault()}gezogen=false},true);
+$("zimmer").addEventListener("dragstart",e=>e.preventDefault());
+/* Mit der Tastatur schaut man immer dorthin, was gerade ausgewählt ist */
+$("zimmer").addEventListener("focusin",e=>{
+  const el=e.target;if(!ich()||!R3||B||!el.matches(":focus-visible"))return;const {P,cb,ch,h,fy,gMax,nMax,boden}=R3;let x,y,z=0;
+  if(el.classList.contains("gast")){const p=PLATZ_IM_ZIMMER[el.dataset.id];x=p[0]*(R3.R+p[1]*R3.e);y=boden-(p[2]+50)*R3.e;z=p[3]}
+  else{x=el.offsetLeft+el.offsetWidth/2-cb/2;y=el.offsetTop+el.offsetHeight/2-ch/2}
+  const rand=Math.min(innerWidth/2-90,cb/2),wx=Math.abs(x)<=rand?0:Math.sign(x)*(Math.abs(x)-rand*.5),hy=el.offsetHeight/2+12,o=$("kopf").offsetHeight+hy-fy,u=h-$("fuss").offsetHeight-hy-fy;
+  blick.gier=klemm(Math.atan2(wx,P-z),-gMax,gMax);blick.nick=klemm(y<o?Math.atan((o-y)/P):y>u?-Math.atan((y-u)/P):0,-nMax,nMax);anstoss();
+});
+
+/* ---- Die eigenen Hände: Ringelpulli und Fäustlinge ---- Nullpunkt am Handgelenk, Finger nach oben, Daumen links */
+const WOLLE="#d9502f",WOLLE2="#fff1d8",PULLI="#3f6fa0",PULLI2="#79a8d3";
+function faeustling(g,x,y,s,w,{anker=[0,-56],seite=1,pose="flach"}={}){
+  g.save();g.translate(x,y);g.rotate(w);g.scale(s*seite,s);g.translate(-anker[0],-anker[1]);
+  teil(g,PULLI,p=>{p.moveTo(-27,8);p.lineTo(-50,520);p.lineTo(50,520);p.lineTo(27,8);p.closePath()},3);
+  for(let i=0;i<9;i++)strich(g,PULLI2,8,-27-i*2.4,48+i*54,0,53+i*54,27+i*2.4,48+i*54);
+  const daumen=()=>{g.save();g.translate(pose==="greif"?-24:-29,-20);g.rotate(pose==="greif"?.22:pose==="faust"?.75:-.62);teil(g,WOLLE,p=>p.roundRect(-13,-46,26,56,13),3);strich(g,"#f08660",4,-5,-34,-5,-12);g.restore()};
+  if(pose==="flach")daumen();
+  const hoch=pose==="faust"?-78:-108;
+  teil(g,WOLLE,p=>{p.moveTo(-31,8);p.bezierCurveTo(-41,hoch*.3,-43,hoch*.92,-6,hoch);p.bezierCurveTo(34,hoch*1.04,44,hoch*.4,32,8);p.closePath()},3);
+  g.strokeStyle="#b53a1f";g.lineWidth=2;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*11,-6);g.lineTo(i*11.5,hoch*.86+Math.abs(i)*9);g.stroke()}
+  g.strokeStyle=WOLLE2;g.lineWidth=5;g.lineJoin="round";g.beginPath();for(let i=0;i<=8;i++)g.lineTo(-32+i*8,i%2?-22:-12);g.stroke();
+  if(pose==="faust"){g.strokeStyle="#8f2a14";g.lineWidth=3;for(const i of [-14,0,14]){g.beginPath();g.moveTo(i,hoch+7);g.lineTo(i,hoch+22);g.stroke()}}
+  else scheibe(g,0,-58,16,.3);
+  if(pose!=="flach")daumen();
+  tR(g,WOLLE2,-37,-3,74,25,12);g.strokeStyle="#e3cda6";g.lineWidth=2.4;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*13,1);g.lineTo(i*13,17);g.stroke()}
+  g.restore();
+}
+/* Solange man sich umsieht, wärmt die linke Hand sich an einem Becher Kakao */
+function malTasse(){
+  const c=$("handC"),q=R3.q,g=leinwand(c,250*q,230*q),st=ruhig(),t=st?1:uhr;g.scale(q,q);g.translate(0,st?0:Math.sin(t*1.3)*2.5);
+  g.strokeStyle="#ffffff70";g.lineWidth=5;g.lineCap="round";for(let i=0;i<3;i++){g.beginPath();for(let k=0;k<=9;k++)g.lineTo(104+i*17+Math.sin(k*.7+t*2.2+i*2)*4.5,96-k*8);g.stroke()}
+  g.strokeStyle=RAND;g.lineWidth=17;g.beginPath();g.arc(159,143,19,-1.4,1.5);g.stroke();g.strokeStyle="#fff1d8";g.lineWidth=11;g.stroke();
+  teil(g,"#fff1d8",p=>{p.moveTo(80,108);p.lineTo(160,108);p.lineTo(153,190);p.quadraticCurveTo(120,202,87,190);p.closePath()},3);tE(g,"#fff1d8",120,108,40,11);ell(g,"#6b3a22",120,109,34,8);ell(g,"#fff",111,107,9,4.5);ell(g,"#fff",126,110,8,4);
+  scheibe(g,134,150,14,.5);faeustling(g,72,170,.92,.62,{seite:-1,anker:[0,-56]});
+}
+
+/* ---- Bühne aus der Ich-Sicht ---- gleiche Maße und Trefferflächen wie die klassische */
+const hand={x:0,y:0,da:0};let handZiel=null,tuerBild=null;
+function handHin(x,y,fest){if(!fest&&handZiel&&handZiel.fest>uhr)return;handZiel={x,y,fest:fest?uhr+.25:0}}
+for(const n of ["pointerdown","pointermove"])$("bC").addEventListener(n,e=>{if(B&&B.phase==="aufgabe"&&(e.pointerType==="mouse"||e.isPrimary)){const r=$("bC").getBoundingClientRect();handHin(e.clientX-r.left,e.clientY-r.top,true)}},true);
+/* Türblatt mit echter Perspektive: Angel links, w = Öffnungswinkel zum Betrachter hin */
+function tuer3D(g,M,w){
+  const {tx,ty,tb,th}=M,mx=tx+tb/2,ay=ty+th*.45,d=Math.max(tb,th)*2.5,c=Math.cos(w),s=Math.sin(w),px=devicePixelRatio>1?2:1.5;
+  if(!tuerBild||tuerBild.nr!==B.nr||Math.abs(tuerBild.tb-tb)>tb*.4){const k=document.createElement("canvas"),q=buehnenMass();k.width=Math.round(q.tb*px);k.height=Math.round(q.th*px);const h=k.getContext("2d");h.scale(px,px);malTuer(h,q.tb,q.th,T);tuerBild={k,nr:B.nr,tb:q.tb}}
+  const pt=(u,v)=>{const f=d/(d-u*tb*s);return [mx+(u*tb*c-tb/2)*f,ay+(ty+v*th-ay)*f]},[x0,o0]=pt(0,0),[x1,o1]=pt(1,0),[,u0]=pt(0,1),[,u1]=pt(1,1),k=tuerBild.k;
+  const rand=()=>{g.beginPath();g.moveTo(x0,o0);g.lineTo(x1,o1);g.lineTo(x1,u1);g.lineTo(x0,u0);g.closePath()};
+  if(w<.004)g.drawImage(k,tx,ty,tb,th);
+  else if(x1>x0){
+    g.save();rand();g.clip();const n=Math.ceil(klemm((x1-x0)/2.5,6,150));
+    for(let i=0;i<n;i++){const [a,oa]=pt(i/n,0),[b]=pt((i+1)/n,0),[,ua]=pt(i/n,1),[,ob]=pt((i+1)/n,0),[,ub]=pt((i+1)/n,1),o=Math.min(oa,ob),u=Math.max(ua,ub);g.drawImage(k,i/n*k.width,0,k.width/n,k.height,a,o,b-a+.8,u-o)}
+    rand();g.globalAlpha=Math.min(.5,s*.42);g.fillStyle="#1a0803";g.fill();g.restore();
+  }else{ // Innenseite: rohes Holz mit Leisten
+    rand();g.fillStyle="#a5673e";g.fill();g.save();g.clip();g.strokeStyle="#7a4629";g.lineWidth=3;for(const v of [.2,.4,.6,.8]){const [,a]=pt(0,v),[,b]=pt(1,v);g.beginPath();g.moveTo(x0,a);g.lineTo(x1,b);g.stroke()}
+    g.lineWidth=tb*.05;g.strokeStyle="#c98a4b";for(const v of [.12,.88]){const [,a]=pt(0,v),[,b]=pt(1,v);g.beginPath();g.moveTo(x0,a);g.lineTo(x1,b);g.stroke()}g.restore();
+  }
+  if(w>.02){strich(g,"#4a2716",Math.max(3,tb*.018)*(1+s*.6),x1,o1,x1,u1)}
+  return pt(.9,.53);
+}
+const weich=u=>u*u*(3-2*u);
+function malBuehneIch(dt){
+  const N=buehnenMass(),g=leinwand($("bC"),N.b,N.h),st=B.ruhig,ph=B.phase,draussen=ph==="raus"||ph==="steht",da=nah>=1;let M=N;
+  // Auf dem Weg nach vorn sitzt die gemalte Tür genau auf der echten im Zimmer
+  if(!da){const r=tuerEl(B.nr).getBoundingClientRect();M={...N,tx:r.left,ty:r.top,tb:r.width,th:r.height}}
+  const {tx,ty,tb,th}=M,{b,h,cx,boden,gross}=N,mx=tx+tb/2,my=ty+th/2,n=weich(nah),quer=h<=480&&b>h,farbe=STUFEN[draussen?B.stufe:B.stufeJetzt].farbe,u=ph==="spannung"?klemm(B.t/B.dauer,0,1):0;
+  // Der Rest des Zimmers tritt zurück
+  const R=Math.max(b,h)*.72;let v=g.createRadialGradient(mx,my,Math.min(tb,th)*.4,mx,my,R);v.addColorStop(0,"#160a0600");v.addColorStop(1,"#160a06d8");g.globalAlpha=n;g.fillStyle=v;g.fillRect(0,0,b,h);g.globalAlpha=1;
+  const schein=draussen?.9:u*.65;if(schein>0){v=g.createRadialGradient(mx,my,0,mx,my,R);v.addColorStop(0,farbe+"b0");v.addColorStop(1,farbe+"00");g.globalAlpha=schein*n;g.fillStyle=v;g.fillRect(0,0,b,h);g.globalAlpha=1}
+  if(da&&draussen&&(B.stufe>=2||B.stufe>=1&&!B.wieder))strahlen(g,mx,my,R*(.55+B.stufe*.12),farbe,st?0:uhr*.25,8+B.stufe*2);
+  // Nur die Tür rüttelt, nicht der eigene Kopf
+  ruettel*=Math.exp(-dt*9);const rx=ruettel>.3?(Math.random()-.5)*ruettel*.6:0,ry=ruettel>.3?(Math.random()-.5)*ruettel*.6:0;
+  g.save();g.translate(rx,ry);
+  // Fach mit Tiefe
+  const rh=Math.max(3,Math.min(tb,th)*.05),ti=Math.min(tb,th)*.13,ix=tx+ti,iy=ty+ti*.8,ib=tb-ti*2,ih=th-ti*1.7,vier=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
+  g.fillStyle="#24564d";g.beginPath();g.roundRect(tx-rh,ty-rh,tb+rh*2,th+rh*2,rh);g.fill();
+  vier("#5c3018",tx,ty,tx+tb,ty,ix+ib,iy,ix,iy);vier("#6f3d20",tx,ty,ix,iy,ix,iy+ih,tx,ty+th);vier("#8a5230",tx+tb,ty,tx+tb,ty+th,ix+ib,iy+ih,ix+ib,iy);vier("#a5673e",tx,ty+th,ix,iy+ih,ix+ib,iy+ih,tx+tb,ty+th);
+  g.fillStyle=verlauf(g,0,iy,0,iy+ih,"#8a5230","#c98a4b");g.fillRect(ix,iy,ib,ih);
+  if(draussen||u>0){v=g.createRadialGradient(mx,my,0,mx,my,Math.max(tb,th)*.75);v.addColorStop(0,"#fffbe0");v.addColorStop(.45,farbe);v.addColorStop(1,farbe+"30");g.globalAlpha=draussen?.92:.35+u*.6;g.fillStyle=v;g.fillRect(tx,ty,tb,th);g.globalAlpha=1}
+  // Türwinkel: zittert, klemmt, knarzt einen Spalt auf und wird dann aufgezogen
+  let w=0,dreh=0;
+  if(ph==="spannung"&&!st&&da){const q=klemm((B.t/B.dauer-.42)/.58,0,1);dreh=Math.sin(B.t*38)*.008*(.4+u*u*1.4);w=q*.3+Math.abs(Math.sin(B.t*17))*.07*u}
+  if(draussen){const q=st||B.wieder?1:klemm(B.t/.3,0,1);w=.35+(1.86-.35)*weich(q)}
+  stupser*=Math.exp(-dt*12);const zu=1-stupser*.045;
+  g.translate(mx,ty+th);g.rotate(dreh);g.scale(zu,zu);g.translate(-mx,-ty-th);
+  const griff=tuer3D(g,M,w);
+  if(B.aufgabe==="eis"&&ph==="aufgabe"){if(!eisBild)baueEis();g.drawImage(eisBild,tx-3,ty-3,tb+6,th+6)}
+  g.restore();
+  if(B.aufgabe==="pusten"&&ph==="aufgabe"){const q=(th*.82*(1-B.p))*n,uy=ty+th+rh;g.fillStyle="#fbfdff";g.beginPath();g.moveTo(tx-tb*.2,uy);g.bezierCurveTo(tx-tb*.07,uy-q*.7,tx+tb*.15,uy-q*1.1,tx+tb*.4,uy-q);g.bezierCurveTo(tx+tb*.65,uy-q*.9,tx+tb*.8,uy-q*1.25,tx+tb,uy-q*.6);g.bezierCurveTo(tx+tb*1.08,uy-q*.3,tx+tb*1.13,uy,tx+tb*1.2,uy);g.closePath();g.fill();
+    if(B.halten&&(halteUhr-=dt)<=0){halteUhr=.09;flocken(N,5);zisch(.16,.07,700+B.p*900,0,"bandpass")}}
+  if(da)malHaende(g,N,ph,griff,rx,dt);
+  // Lämpchen liegen über der Hand, sonst verdeckt der eigene Ärmel, was man antippen soll
+  if(B.aufgabe==="lichter"&&!draussen&&da){g.strokeStyle="#0b1c21";g.lineWidth=3;g.beginPath();for(let i=0;i<LICHTER;i++)g.lineTo(...lampe(i,N));g.stroke();for(let i=0;i<LICHTER;i++){const [x,y]=lampe(i,N),an=ph!=="aufgabe"||B.licht[i],f=KONFETTI[i%5];if(an)ell(g,f+"60",x,y,25);tE(g,an?f:"#6b858b",x,y,12,14);if(!an){g.strokeStyle="#ffffff"+(!st&&Math.sin(uhr*5+i)>0?"d0":"80");g.lineWidth=2;g.beginPath();g.arc(x,y,20,0,TAU);g.stroke()}}}
+  // Unten wird es dunkel, damit der Text gut lesbar bleibt
+  if(quer){v=g.createLinearGradient(b*.46,0,b*.6,0);v.addColorStop(0,"#10272f00");v.addColorStop(1,"#10272fd8");g.globalAlpha=n;g.fillStyle=v;g.fillRect(b*.46,0,b*.54,h)}
+  else{v=g.createLinearGradient(0,boden+4,0,h);v.addColorStop(0,"#10272f00");v.addColorStop(.3,"#10272fc8");v.addColorStop(.55,"#10272ff2");g.globalAlpha=n;g.fillStyle=v;g.fillRect(0,boden+4,b,h-boden)}
+  g.globalAlpha=1;
+  // Die Gurke springt aus dem Fach auf einen zu und landet auf den eigenen Händen
+  if(draussen&&da){
+    const q=st?1:B.wieder?klemm((B.t-.38)/.36,0,1):klemm((B.t-.12)/.6,0,1),gr=gross*(q<.6?.3+1.12*weich(q/.6):1.42-.42*weich((q-.6)/.4)),hoch=Math.sin(Math.PI*q)*th*.26+(1-weich(Math.min(1,q/.6)))*th*.12;
+    const stauch=ph==="steht"&&!st&&!B.wieder?Math.sin(Math.min(1,B.t/.3)*Math.PI)*.09:0;
+    if(q>0){g.save();if(st)g.globalAlpha=ph==="steht"?1:klemm(B.t/.25,0,1);g.translate(cx,boden+4-hoch);g.scale(gr*(1+stauch),gr*(1-stauch));if(q<1)g.rotate((1-q)*-.4);MALER[gurkeHinter(S,B.nr).id](g,st?1:uhr,st?0:quatschK);g.restore()}
+    if(B.stufe>=2&&!st)for(let i=0;i<B.stufe*4;i++){const s=(uhr*.7+i*.618)%1,a=i*2.4;g.globalAlpha=Math.sin(Math.PI*s);g.fillStyle=i%3?farbe:"#fff";g.beginPath();sternWeg(g,cx+Math.cos(a)*(60+i*5%30)*gross,boden-66*gross+Math.sin(a)*66*gross,4+Math.sin(Math.PI*s)*6,4,.3);g.fill();g.globalAlpha=1}
+    if(B.stufe===4&&!st&&!B.wieder&&ph==="steht"&&B.t<6&&Math.random()<dt*2.2){puste(b*(.12+Math.random()*.76),boden*(.1+Math.random()*.4),30,KONFETTI[Math.floor(Math.random()*6)],420);ton(110,.3,"sine",.13,45)}
+  }
+  malTeilchen(g,dt);
+  if(draussen&&!st&&!B.wieder&&B.t<.16&&ph==="raus"){g.fillStyle="#fff";g.globalAlpha=(.16-B.t)/.16*(.3+B.stufe*.1);g.fillRect(0,0,b,h);g.globalAlpha=1}
+}
+function malHaende(g,M,ph,griff,rx,dt){
+  const {b,h,cx,boden,tb,th,tx,ty,gross}=M,st=B.ruhig,s=klemm(Math.min(b,h)/520,.72,1.2),draussen=ph==="raus"||ph==="steht";
+  hand.da=st?1:Math.min(1,hand.da+dt/.28);const rein=1-weich(hand.da),weg=[b*.25*rein,h*.5*rein];
+  if(ph==="aufgabe"&&B.aufgabe==="pusten"){
+    // Beide Hände als Trichter vor dem Mund, dazwischen die Puste
+    const y=boden-36*s,o=st?0:Math.sin(uhr*30)*(B.halten?1.5:0);
+    if(!st&&B.halten){g.strokeStyle="#ffffffa0";g.lineCap="round";g.lineWidth=5;for(let i=0;i<5;i++){const q=(uhr*1.8+i/5)%1,x=(i-2)*tb*.16*(.3+q);g.globalAlpha=1-q;g.beginPath();g.moveTo(cx+x*.6,y-30-q*th*.6);g.lineTo(cx+x,y-60-q*th*.7);g.stroke()}g.globalAlpha=1}
+    for(const r of [-1,1])faeustling(g,cx+r*(62*s+o)+r*weg[0],y+weg[1],s,r*-.42,{seite:r});return;
+  }
+  if(ph==="aufgabe"){
+    const faust=B.aufgabe==="klopfen",wo=handZiel||(B.aufgabe==="lichter"?{x:tx+tb*.5,y:ty+th*.72}:{x:tx+tb*.72,y:ty+th*.72});if(hand.da<.05||st){hand.x=wo.x;hand.y=wo.y}
+    const k=1-Math.exp(-dt*22);hand.x+=(wo.x-hand.x)*k;hand.y+=(wo.y-hand.y)*k;
+    const zit=!st&&faust?-stupser*14:0;faeustling(g,hand.x+weg[0],hand.y+weg[1]-zit*.4,s*(1-stupser*.1),-.32,faust?{pose:"faust",anker:[0,-62]}:{anker:B.aufgabe==="lichter"?[-4,-112]:[0,-66]});return;
+  }
+  if(ph==="spannung"){
+    const q=st?1:weich(klemm((B.t-.12)/.3,0,1));hand.griff=1;faeustling(g,griff[0]+rx+(1-q)*b*.2+4*s,griff[1]+(1-q)*h*.4,s,-.5,{pose:"greif",anker:[-26,-62]});return;
+  }
+  if(draussen){
+    // Erst zieht die Hand die Tür auf, dann fangen beide Hände die Gurke
+    if(!st&&!B.wieder&&ph==="raus"&&B.t<.24){const q=B.t/.24;faeustling(g,griff[0]+q*q*b*.1,griff[1]+q*q*h*.35,s*(1+q*.2),-.5+q*.3,{pose:"greif",anker:[-26,-62]});}
+    const q=st?1:weich(klemm((B.t-(B.wieder?.3:.26))/.3,0,1)),auf=ph==="steht"||st?1:q,f=gross*.62,wipp=(ph==="steht"&&!st&&!B.wieder?Math.sin(Math.min(1,B.t/.3)*Math.PI)*9:0)+(quatschK?Math.sin(quatschK*TAU*3)*3:0);
+    if(auf>0)for(const r of [-1,1])faeustling(g,cx+r*38*f,boden+16*f+wipp+(1-auf)*h*.45,f,r*-1.12,{seite:r,anker:[0,-78]});
+  }
+}
+/* Gruppenfoto aus der Ich-Sicht: man hält die Kamera selbst in den Händen */
+function malSucher(g,b,h){
+  const m=Math.min(b,h),r=m*.045,l=m*.11;g.strokeStyle="#ffffffd8";g.lineWidth=Math.max(3,m*.008);g.lineCap="round";g.lineJoin="round";
+  for(const [x,y,p,q] of [[r,r,1,1],[b-r,r,-1,1],[r,h-r,1,-1],[b-r,h-r,-1,-1]]){g.beginPath();g.moveTo(x+p*l,y);g.lineTo(x,y);g.lineTo(x,y+q*l);g.stroke()}
+  const s=klemm(m/560,.6,1.05);for(const q of [-1,1])faeustling(g,b/2+q*(b/2-8*s),h+34*s,s,q*-.28,{seite:q,pose:"greif"});
+  const t=uhr-finaleSeit;if(!ruhig()&&t>1.2&&t<1.5){g.globalAlpha=(1.5-t)/.3*.85;g.fillStyle="#fff";g.fillRect(0,0,b,h+300);g.globalAlpha=1}
+}
+
 /* ============ ABLAUF ============ */
 const speicher=()=>window.localStorage, neueSaat=()=>Math.floor(Math.random()*4294967296);
 let S=lade(speicher,neueSaat()),TUEREN=[];
@@ -1056,11 +1512,11 @@ function baueKalender(){
   $("raster").replaceChildren(...TUEREN.map(t=>{
     const el=document.createElement("button"),i=document.createElement("canvas"),b=document.createElement("canvas");
     el.className="tuer";el.dataset.nr=t.nr;el.style.setProperty("--a",feld(breit[t.platz]));el.style.setProperty("--b",feld(schmal[t.platz]));
-    i.className="innen";b.className="blatt";el.append(i,b);el.onclick=()=>oeffneBuehne(t.nr);return el;
+    i.className="innen";b.className="blatt";el.append(i,b);el.onclick=e=>{if(!e.detail||!geradeZu())oeffneBuehne(t.nr)};return el;
   }));
   malAlles();
 }
-function malAlles(){malHimmel();for(const t of TUEREN){const el=tuerEl(t.nr),c=el.lastChild;malTuer(leinwand(c,el.clientWidth,el.clientHeight),el.clientWidth,el.clientHeight,t);el.firstChild.dataset.da=""}zeigeStand()}
+function malAlles(){if(ich())richteZimmer();else malHimmel();for(const t of TUEREN){const el=tuerEl(t.nr),c=el.lastChild;malTuer(leinwand(c,el.clientWidth,el.clientHeight),el.clientWidth,el.clientHeight,t);el.firstChild.dataset.da=""}zeigeStand()}
 /* Zeigt den Stand. Offen aussehen darf ein Türchen erst, wenn seine Bühne vorbei ist. */
 function zeigeStand(){
   for(const t of TUEREN){
@@ -1070,7 +1526,7 @@ function zeigeStand(){
   }
   const n=S.kalender.offen.length,a=GURKEN.filter(u=>S.album[u.id]).length;
   $("stand").textContent=n===24?"Alle 24 Türchen sind offen!":n?n+" von 24 Türchen offen":"24 Türchen, 24 Gurken. Welche zuerst?";
-  $("bAlbum").textContent="Album "+a+"/24";$("bFoto").hidden=n<24;$("bTon").textContent=S.ton?"Ton an":"Ton aus";$("bTon").setAttribute("aria-label",S.ton?"Ton ausschalten":"Ton einschalten");$("bTag").checked=S.einProTag;malDach();
+  $("bAlbum").textContent="Album "+a+"/24";$("bFoto").hidden=n<24;$("bTon").textContent=S.ton?"Ton an":"Ton aus";$("bTon").setAttribute("aria-label",S.ton?"Ton ausschalten":"Ton einschalten");$("bTag").checked=S.einProTag;malDach();if(ich())setzeGaeste();
 }
 function tonUm(){S.ton=!S.ton;wecke();if(ac)haupt.gain.setTargetAtTime(S.ton?.8:0,ac.currentTime,.02);speichere();zeigeStand()}
 function neuAufhaengen(){
@@ -1118,9 +1574,10 @@ addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.repeat&&(e.key==="Enter"||e.key===" "||e.key==="Escape")){e.preventDefault();return}
   if((e.key==="m"||e.key==="M")&&!e.repeat){tonUm();return}
+  if((e.key==="v"||e.key==="V")&&!e.repeat){sichtUm();return}
   const p={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!p)return;
   const imAlbum=$("album").open;if(!imAlbum&&document.querySelector("dialog[open]"))return;
-  const feld=[...$(imAlbum?"karten":"raster").children],an=document.activeElement;
+  const an=document.activeElement,feld=[...$(imAlbum?"karten":ich()&&$("gaeste").contains(an)?"gaeste":"raster").children].filter(el=>!el.hidden);
   if(!feld.includes(an)){if(!imAlbum&&(an===document.body||an===null)){e.preventDefault();feld[0].focus()}return}
   e.preventDefault();const m=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},[x,y]=m(an);let best=null,d=1e9;
   for(const el of feld){if(el===an)continue;const [a,b]=m(el),l=(a-x)*p[0]+(b-y)*p[1],s=Math.abs((a-x)*p[1])+Math.abs((b-y)*p[0]);if(l>8&&l+s*2.2<d){d=l+s*2.2;best=el}}
@@ -1134,13 +1591,15 @@ let laeuft=false,letzte=0;const flock=[...Array(46)].map(()=>[Math.random(),Math
 function anstoss(){if(!laeuft){laeuft=true;letzte=performance.now();requestAnimationFrame(bild)}}
 function bild(n){
   const dt=klemm((n-letzte)/1000,0,.05);letzte=n;uhr+=dt;let weiter=false;
-  if(B){
+  if(ich()&&!$("album").open&&!$("finale").open&&zimmerTakt(dt))weiter=true;
+  if(B&&!$("buehne").open)weiter=true;
+  else if(B){
     if(quatschK){quatschK+=dt/1.25;if(quatschK>=1)quatschK=0}
     takteBuehne(B,dt);verarbeite();if(B){malBuehne(dt);weiter=true}
   }
   if($("finale").open){malFinale(dt);weiter=true}
   if($("album").open&&karteAn&&karteK){karteK+=dt/1.25;if(karteK>=1)karteK=0;malKarte(karteAn,karteK);weiter=true}
-  if(!ruhig()&&!document.querySelector("dialog.voll[open]")){
+  if(!ich()&&!ruhig()&&!document.querySelector("dialog.voll[open]")){
     const b=innerWidth,h=innerHeight,g=leinwand($("flocken"),b,h);g.fillStyle="#fff";
     for(const f of flock){f[1]+=dt*f[2]*.016;if(f[1]>1.02)f[1]=-.02;g.beginPath();g.arc((f[0]+Math.sin(uhr*.5+f[3])*.015)*b,f[1]*h,f[2],0,TAU);g.fill()}
     weiter=true;
@@ -1151,7 +1610,7 @@ for(const d of ["buehne","album","finale"])$(d).addEventListener("close",anstoss
 ruheFrage.addEventListener("change",()=>{leinwand($("flocken"),innerWidth,innerHeight);anstoss()});
 let breiteAlt=0,neuUhr=0;
 addEventListener("resize",()=>{clearTimeout(neuUhr);neuUhr=setTimeout(()=>{malAlles();if($("album").open&&innerWidth!==breiteAlt)[...$("karten").children].forEach(el=>malKarte(el));breiteAlt=innerWidth},120)});
-baueKalender();speichere();anstoss();
+zeigeSicht(true);baueKalender();speichere();anstoss();begruesse();
 </script>
 </body>
 </html>
