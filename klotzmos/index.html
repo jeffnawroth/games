@@ -1586,7 +1586,7 @@ function fehler(titel,text){$("fehlertitel").textContent=titel;$("fehlertext").t
 const STUECK=["moosaik","slalom","glutnest","russwolke","dochtfeste"];
 function starte(kap,ziel){KLANG.wecken();fangen();const plan=K.KAPITEL[kap];$("ladetext").textContent=plan.art==="flug"?"Triebwerke werden warm …":`${plan.name} wird aufgebaut …`;zeige("lade");
   spaeter(()=>{const ohne=plan.art==="flug"?[]:stand.schnipsel[plan.welt];z=K.neu(kap,stand.figur,stand.stufe,stand.waffe,{ziel,gesammelt:ohne});stand.kap=kap;stand.ziel=z.ziel;stand.laeuft=true;stand.frei=max(stand.frei,kap);sichern();
-    if(plan.art==="planet"){S.weltLaden(z.welt,plan.welt);titelWelt=plan.welt}S.leeren();etappe={t:0,schnipsel:z.gesammelt.size,besiegt:0};rest=0;lief=0;blickHolen();anzeigeNeu();S.merken(z);KLANG.musik(STUECK[kap]);zeige("spiel");$("stickhilfe").hidden=!tipp;bild.focus&&koerper.focus()})}
+    if(plan.art==="planet"){S.weltLaden(z.welt,plan.welt);titelWelt=plan.welt}S.leeren();etappe={t:0,schnipsel:z.gesammelt.size,besiegt:0};rest=0;lief=0;blickHolen();anzeigeNeu();S.merken(z);KLANG.musik(STUECK[kap]);zeige("spiel");$("stickhilfe").textContent=plan.art==="flug"?"Links Gas, rechts lenken":"Links laufen, rechts umsehen";$("stickhilfe").hidden=!tipp;bild.focus&&koerper.focus()})}
 function blickHolen(){if(z.gierNeu){ui.gier=z.sp.gier;ui.neigung=z.sp.neigung;z.gierNeu=false}}
 function pausieren(){if(seite!=="spiel")return;const q=K.KAPITEL[z.kap];$("pausetext").textContent=`${q.name}: ${zielSatz()}`;$("p_punkt").hidden=false;zeige("pause");KLANG.musik("");KLANG.laut("knopf");$("p_weiter").focus({preventScroll:true})}
 function fortsetzen(){KLANG.wecken();fangen();lief=min(lief,8);zeige("spiel");musikWahl();rest=0}
