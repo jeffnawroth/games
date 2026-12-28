@@ -119,7 +119,7 @@ kbd{font:inherit;color:var(--ink);background:#2c5a45;border-radius:6px;padding:2
   <h1>Gurkenblitz</h1>
   <p>Oma E hat Bohneneintopf gekocht! Farn Farnold fährt, Gurke Gurkhild quatscht. Bringt die beiden quer durch die Riesenstadt, bevor das Essen kalt wird.</p>
   <canvas class="bild" id="mBild" width="920" height="400"></canvas>
-  <p><button class="go" id="bStart">Losfahren</button><button class="alt" data-sicht>Sicht: Ich</button><a class="alt" href="../index.html">Alle Spiele</a></p>
+  <p><button class="go" id="bStart">Losfahren</button><button class="alt" id="bZusammen" hidden>Mit Freunden fahren</button><button class="alt" data-sicht>Sicht: Ich</button><a class="alt" href="../index.html">Alle Spiele</a></p>
   <ul class="tasten">
     <li><kbd>← →</kbd> oder <kbd>A D</kbd> lenken</li>
     <li><kbd>↑</kbd> oder <kbd>W</kbd> Gas geben</li>
@@ -283,7 +283,7 @@ function step(S,inp){
     if(S.schutz<=0)pruefeRempler(S,vorher);
     while(S.teil<T.teile.length-1&&S.z>=T.teile[S.teil+1].start){S.teil++;S.ev.push(["teil",S.teil])}
     if(S.z>=T.ziel){S.stand="ziel";S.ev.push(["ziel"])}
-    else if(S.t>=KALT_NACH){S.stand="kalt";S.ev.push(["kalt"])}
+    else if(S.t>=KALT_NACH&&!S.rennen){S.stand="kalt";S.ev.push(["kalt"])}
     else if(S.akku<=0&&S.gratis<=0&&S.v<1){S.stand="leer";S.ev.push(["leer"])}
   }
 }
@@ -802,6 +802,13 @@ function zeichne(alpha){
     malBild(k,e.x,e.y-(o.flug?o.flug*4200:Math.abs(Math.sin(uhr*(huhn?11:4)+o.ph))*(huhn?70:160))*e.s,e.s,0,o.flug?o.flug*14:huhn?.001:ox*7)});
   for(const d of T.dinge)if(d.da&&d.z>basis&&d.z<basis+SICHT)rein(d.z,()=>{
     const e=stelle(d.z,d.x,basis);g.fillStyle="#00000038";ell(g,e.x,e.y,190*e.s,45*e.s);malBild(K[d.art],e.x,e.y-(170+Math.sin(uhr*5+d.z)*50)*e.s,e.s)});
+  if(rennen)for(const f of Runde.leute()){ // die Autos der Freunde, neben dem eigenen durchscheinend
+    const [oz,ox,v,lenk,turbo]=f.d;
+    rein(oz,()=>{const e=stelle(oz,ox,basis),s=e.s*3.7,da=g.globalAlpha*(Math.abs(oz-z)<7&&Math.abs(ox-x)<.6?.45:f.alt?.4:1);
+      g.globalAlpha=da*.45;g.fillStyle=f.farbe;ell(g,e.x,e.y,125*s,24*s);g.globalAlpha=da;
+      g.save();g.translate(e.x,e.y);g.scale(s,s);malAuto(g,{t:uhr,lenk,tempo:v/TEMPO,turbo:!!turbo});g.restore();
+      freundSchild(f,e.x,e.y-255*s,klemm(60*s,12,22))});
+  }
   // von hinten nach vorn malen
   const vorn=[],autoN=hz-basis;
   for(let n=SICHT-1;n>=0;n--){
@@ -833,6 +840,10 @@ function zeichne(alpha){
   if(!ich){malSpieler(stelle(z,x,basis));for(const f of vorn)f()}
   if(S.turbo&&!ruhig){g.strokeStyle="#ffffff70";g.lineCap="round";for(let k=0;k<16;k++){const w=k/16*TAU+Math.floor(uhr*20)*1.7,r0=Math.max(W,H)*(.42+k%3*.05);g.lineWidth=2+k%3;g.beginPath();g.moveTo(W/2+Math.cos(w)*r0,HZ+Math.sin(w)*r0);g.lineTo(W/2+Math.cos(w)*r0*1.35,HZ+Math.sin(w)*r0*1.35);g.stroke()}}
   if(ich)malIchSicht(p,z,x);
+}
+function freundSchild(f,x,y,p){
+  g.font="900 "+p+"px 'Arial Rounded MT Bold','Avenir Next','Trebuchet MS',sans-serif";g.textAlign="center";g.textBaseline="middle";const b=g.measureText(f.name).width/2+p*.5;
+  g.fillStyle=f.farbe;kiste(g,x-b,y-p*.75,b*2,p*1.5,p*.5);g.fillStyle="#fff";g.fillText(f.name,x,y);
 }
 let autoPos={x:0,y:0,s:1};
 function malSpieler(e){
@@ -1056,6 +1067,24 @@ function ortsschild(i){$("ort").children[0].textContent=ABSCHNITTE[i].name;$("or
 
 /* ============ ABLAUF ============ */
 const inp={l:0,r:0,u:0,d:0,t:0};
+/* Rennen mit Freunden (runde.js): Alle fahren für sich dieselbe Strecke, die anderen Autos sieht man, stößt sie aber nicht an.
+   schritte zählt die gerechneten Schritte seit dem gemeinsamen Start. So fährt ein langsames Gerät nicht in Zeitlupe. */
+let rennen=null;
+function rennStart(l){
+  bereite();S.rennen=true;rennen={schritte:0,gemeldet:false};
+  if(l.letzte){const [z,x]=l.letzte;S.z=S.pz=klemm(z,14,S.T.ziel-5);S.x=S.px=klemm(x,-1,1);S.akku=klemm(l.letzte[5],10,100)}
+  if(l.schon>1000){rennen.schritte=Math.floor(l.schon/1000/DT);S.t=rennen.schritte*DT}
+  while(S.teil<S.T.teile.length-1&&S.z>=S.T.teile[S.teil+1].start)S.teil++;
+  anzeige();zeige("fahrt");ortsschild(S.teil);
+}
+function rennSchritte(){
+  const soll=Math.floor(Runde.zeit()/1000/DT),e=autoGas&&!inp.d?{...inp,u:1}:inp;
+  for(let n=0;rennen.schritte<soll&&n<900;n++){
+    rennen.schritte++;step(S,e);
+    if(S.stand==="leer"&&S.nach>2.5){S.stand="fahrt";S.nach=0;S.akku=30} // im Rennen schiebt Gurkhild an, statt dass Schluss ist
+  }
+  if(S.stand!=="fahrt"&&S.stand!=="leer"&&!rennen.gemeldet){rennen.gemeldet=true;Runde.melde({a:"fertig",ziel:S.stand==="ziel",zeit:Math.round(S.t*1000),strecke:Math.round(S.z)})}
+}
 let modus="menu",letzte=0,rest=0,autoGas=false,sperre=new Set(),fokusUhr=0;
 const gehalten=new Set();
 const loslassen=()=>{for(const k in inp)inp[k]=0;document.querySelectorAll("#touch .on").forEach(b=>b.classList.remove("on"))};
@@ -1070,7 +1099,7 @@ function zeige(m){
   if(document.activeElement)document.activeElement.blur();
   musikAn(m==="fahrt"&&S.stand==="fahrt");
   clearTimeout(fokusUhr);
-  if(m!=="fahrt")fokusUhr=setTimeout(()=>{if(modus===m)$(m==="menu"?"bStart":"mGo").focus({preventScroll:true})},m==="pause"?0:500);
+  if(m!=="fahrt")fokusUhr=setTimeout(()=>{if(modus===m&&!window.Runde?.offen)$(m==="menu"?"bStart":"mGo").focus({preventScroll:true})},m==="pause"?0:500);
 }
 function bereite(){
   S=neuesSpiel();DEKO=DEKO||baueDeko(S.T);himmel=0;wolken=[];ruettel=0;cap={y:0,v:0,w:0};launeBis=redetBis=blaseBis=schildBis=0;ruheAb=uhr+10;kuehlGesagt=false;nebenZeit=0;takt=0;
@@ -1092,7 +1121,7 @@ function auswerten(){
   }else if(S.stand==="leer")meldung("leer","Akku leer!","Gurkhild will nicht schieben. Fahrt über die blauen Streifen und spart euch etwas Turbo auf.","Noch "+Math.max(1,Math.round((S.T.ziel-S.z)/10)/100).toLocaleString("de")+" km bis zu Oma E. "+werte+".","Neuer Versuch");
   else meldung("kalt","Eintopf kalt!","Oma E hat den Topf in den Kühlschrank gestellt. Mit etwas mehr Pupsturbo klappt es.",werte+".","Neuer Versuch");
 }
-const pause=()=>{if(modus==="fahrt"&&S.stand==="fahrt")meldung("pause","Pause","Farnold gießt sich kurz. Gurkhild macht ein Nickerchen.","","Weiterfahren")};
+const pause=()=>{if(rennen)return window.Runde.menue();if(modus==="fahrt"&&S.stand==="fahrt")meldung("pause","Pause","Farnold gießt sich kurz. Gurkhild macht ein Nickerchen.","","Weiterfahren")};
 $("bStart").onclick=()=>{wecke();starte()};
 $("mGo").onclick=()=>{wecke();if(modus==="pause")zeige("fahrt");else starte()};
 $("mMenu").onclick=insMenue;
@@ -1126,7 +1155,7 @@ addEventListener("keyup",e=>{
   const k=TASTEN[e.code];
   if(k)inp[k]=Object.keys(TASTEN).some(c=>TASTEN[c]===k&&gehalten.has(c))?1:0;
 });
-const weg=()=>{gehalten.clear();sperre.clear();loslassen();pause()};
+const weg=()=>{gehalten.clear();sperre.clear();loslassen();if(!rennen)pause()};
 addEventListener("blur",weg);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)weg()});
 addEventListener("contextmenu",e=>e.preventDefault());
@@ -1196,9 +1225,12 @@ function bildlauf(jetztMs){
   const dt=klemm((jetztMs-letzte)/1000||0,0,.05);letzte=jetztMs;uhr+=dt;let alpha=1;
   const zVor=S.z;
   if(modus==="fahrt"){
-    rest+=dt;
-    while(rest>=DT){rest-=DT;step(S,autoGas&&!inp.d?{...inp,u:1}:inp);for(const e of S.ev)erlebe(e);S.ev.length=0}
-    alpha=rest/DT;
+    if(rennen){rennSchritte();for(const e of S.ev)erlebe(e);S.ev.length=0;alpha=klemm(Runde.zeit()/1000/DT-rennen.schritte,0,1)}
+    else{
+      rest+=dt;
+      while(rest>=DT){rest-=DT;step(S,autoGas&&!inp.d?{...inp,u:1}:inp);for(const e of S.ev)erlebe(e);S.ev.length=0}
+      alpha=rest/DT;
+    }
     if(S.stand==="fahrt"){
       musik();if(motor)motor.frequency.setTargetAtTime(85+S.v*4.6,ac.currentTime,.05);
       if(S.turbo&&Math.random()<dt*26)puste(1,"#a6e04c",{hinten:1});
@@ -1210,7 +1242,7 @@ function bildlauf(jetztMs){
     if(uhr>blaseBis)$("blase").classList.add("weg");
     if(uhr>schildBis)$("ort").classList.remove("da");
     anzeige();
-    if(S.stand==="ziel"?S.nach>2.6:S.nach>1.5)auswerten();
+    if(!rennen&&(S.stand==="ziel"?S.nach>2.6:S.nach>1.5))auswerten();
   }else if(modus==="menu"){S.pz=S.z;S.z+=dt*22;if(S.z>S.T.ziel-150)S.z=S.pz=90}
   himmel+=S.T.kurve[Math.floor(S.z)]*(S.z-zVor)*.9;
   if(modus!=="pause"){
@@ -1228,6 +1260,15 @@ maleKulissen();for(const k of [...K.turm])k.spiegel=true;maleHorizonte();zeigeSi
 requestAnimationFrame(bildlauf);
 </script>
 <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{try{Rangliste.merke("gurkenblitz",localStorage.getItem("gurkenblitz-grad")*10)}catch(e){}};document.head.append(s)}</script>
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{try{Rangliste.merke("gurkenblitz",localStorage.getItem("gurkenblitz-grad")*10)}catch(e){}
+  // Rennen mit Freunden
+  const r=document.createElement("script");r.src="../runde.js";document.head.append(r);r.onload=()=>Runde.spiel({
+    id:"gurkenblitz",knopf:$("bZusammen"),so:"Alle fahren gleichzeitig dieselbe Strecke. Wer zuerst bei Oma E ist, gewinnt.",stufen:[4],
+    leiste:{left:"max(14px,env(safe-area-inset-left))",top:"42%"},
+    start:rennStart,lage:()=>rennen&&[S.z,S.x,S.v,S.lenk,S.turbo?1:0,S.akku],
+    ende(){rennen=null;insMenue()},heim(){if(rennen){rennen=null;insMenue()}},
+    piep:los=>ton(los?880:440,.18),
+    zeile:z=>z.zeit?(z.zeit/1000).toLocaleString("de",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"nicht im Ziel",
+  })};document.head.append(s)}</script>
 </body>
 </html>

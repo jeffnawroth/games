@@ -68,14 +68,14 @@ const FAELLE = {
     l.sende({ a:"weg" }); pruefe("Verlassen", await l.bis(() => l.zu===1000));
   },
   async plaetze(){
-    const a = new Geraet("Pia"), b = new Geraet("Paul"), c = new Geraet("Pablo"), { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz" });
+    const a = new Geraet("Pia"), b = new Geraet("Paul"), c = new Geraet("Pablo"), { code } = await a.ruf("runde/neu", { spiel:"kometenhuepfer" });
     let A = await a.leitung(code); const B = await b.leitung(code), C = await c.leitung(code);
     await A.bis(() => A.raum().plaetze.length===3);
     pruefe("Alle drei sehen drei", [A,B,C].every(l => l.raum().plaetze.length===3));
-    B.sende({ a:"los" }); B.sende({ a:"wahl", wahl:{ grad:2 } }); B.sende({ a:"raus", nr:1 }); await warte(300);
-    pruefe("Nur die Leitung darf starten und einstellen", A.raum().phase==="lobby" && A.raum().wahl.grad===0 && A.raum().plaetze.length===3);
-    A.sende({ a:"wahl", wahl:{ grad:99 } }); await warte(200); pruefe("Unmögliche Einstellung", A.raum().wahl.grad===0);
-    A.sende({ a:"wahl", wahl:{ grad:1 } }); pruefe("Einstellung kommt an", await B.bis(() => B.raum().wahl.grad===1));
+    B.sende({ a:"los" }); B.sende({ a:"wahl", wahl:{ planet:2 } }); B.sende({ a:"raus", nr:1 }); await warte(300);
+    pruefe("Nur die Leitung darf starten und einstellen", A.raum().phase==="lobby" && A.raum().wahl.planet===0 && A.raum().plaetze.length===3);
+    A.sende({ a:"wahl", wahl:{ planet:99 } }); await warte(200); pruefe("Unmögliche Einstellung", A.raum().wahl.planet===0);
+    A.sende({ a:"wahl", wahl:{ planet:1 } }); pruefe("Einstellung kommt an", await B.bis(() => B.raum().wahl.planet===1));
     A.sende({ a:"raus", nr:C.raum().ich }); pruefe("Rauswerfen", await C.bis(() => C.zu===4005));
     pruefe("Rausgeworfen bleibt draußen", (await c.leitung(code)).zu===4005 || await warte(300).then(() => true));
     const A2 = await a.leitung(code);

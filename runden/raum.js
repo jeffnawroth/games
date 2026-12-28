@@ -73,7 +73,8 @@ export class Runde extends DurableObject {
       const d = pruefeLage(r.spiel, m.d);
       if(!d) return;
       this.lagen.set(p.nr, d); if(d[0]>(p.strecke||0)) p.strecke = d[0];
-      return this.anAlle({ a:"z", n:p.nr, t:Math.max(0,t-r.um), d }, ws);
+      const echt = Math.max(0,t-r.um); // die eigene Uhr der Spielenden gibt gleichmäßigere Bewegung, darf aber nur wenig abweichen
+      return this.anAlle({ a:"z", n:p.nr, t:Number.isFinite(m.t) && Math.abs(m.t-echt)<1000 ? Math.round(m.t) : echt, d }, ws);
     }
     if(m.a==="wink"){
       if(Number.isInteger(m.i) && m.i>=0 && m.i<6 && t-(p.wink||0)>700){ p.wink = t; this.anAlle({ a:"wink", n:p.nr, i:m.i }); }
