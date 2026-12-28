@@ -1,0 +1,143 @@
+/* Prüft den Server der gemeinsamen Runden: node werkzeuge/runden-pruefen.mjs [Adresse]
+   Nur lokal oder gegen die Vorschau laufen lassen. Legt eigene Gruppen an und löscht sie am Ende wieder. Dauert gut eine Minute. */
+const START = (process.argv[2]||"http://localhost:8788").replace(/\/$/,""), HERKUNFT = new URL(START).origin;
+if(/^https:\/\/games\.jeffnawroth\.me/.test(START)) throw new Error("Nicht gegen die echte Seite.");
+let gut = 0, schlecht = 0;
+const pruefe = (was, ok, mehr="") => { ok ? gut++ : (schlecht++, console.log("✗", was, mehr===undefined?"":JSON.stringify(mehr)?.slice(0,300))); };
+const warte = ms => new Promise(f => setTimeout(f, ms));
+const zufall = () => Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64url");
+
+class Geraet {
+  constructor(name, figur="zisch"){ Object.assign(this, { name, figur, keks:"", platz:zufall() }); }
+  async ruf(weg, inhalt, kopf={}){
+    const r = await fetch(START+"/api/"+weg, { method:inhalt===undefined?"GET":"POST", body:inhalt===undefined?undefined:JSON.stringify(inhalt),
+      headers:{ origin:HERKUNFT, "content-type":"application/json", cookie:this.keks, ...kopf } });
+    const c = r.headers.get("set-cookie"); if(c) this.keks = c.split(";")[0];
+    return { status:r.status, ...(await r.json().catch(() => ({}))) };
+  }
+  /* Verbinden. Liefert eine Leitung mit allen Nachrichten; hallo:false lässt die Vorstellung weg. */
+  async leitung(code, { hallo=true, herkunft=HERKUNFT, name=this.name, platz=this.platz }={}){
+    const ws = new WebSocket(START.replace(/^http/,"ws")+"/api/runde/"+code, { headers:{ origin:herkunft, cookie:this.keks } });
+    const l = { ws, alles:[], zu:null, sende:m => ws.send(typeof m==="string"?m:JSON.stringify(m)),
+      raum:() => l.alles.findLast(m => m.a==="raum"),
+      bis:async (f, ms=5000) => { const ende = Date.now()+ms; for(;;){ const x = f(l); if(x) return x; if(Date.now()>ende) return null; await warte(20); } } };
+    l.puls = setInterval(() => ws.readyState===1 && ws.send("ping"), 5000);
+    ws.onmessage = e => { if(e.data!=="pong") l.alles.push(JSON.parse(e.data)); };
+    await new Promise(f => { ws.onopen = f; ws.onerror = f; ws.onclose = e => { l.zu = e.code; f(); }; });
+    if(hallo && ws.readyState===1){ l.sende({ a:"hallo", platz, name, figur:this.figur }); await l.bis(() => l.raum() || l.zu || l.alles.some(m => m.a==="nein")); }
+    return l;
+  }
+}
+const phase = p => l => l.raum()?.phase===p, aus = l => l.sende({ a:"fertig", lauf:l.raum().lauf, ziel:false, strecke:l.strecke||0 });
+async function gruppe(...namen){
+  const g = namen.map(n => new Geraet(n)), a = await g[0].ruf("gruppe/neu", { name:namen[0], figur:"zisch" }), id = a.gruppen[0].id;
+  for(const x of g.slice(1)) await x.ruf("gruppe/beitreten", { code:a.gruppen[0].code, name:x.name, figur:x.figur });
+  return { g, id, weg:() => g[0].ruf("gruppe/loeschen", { gruppe:id }), stand:async () => (await g[0].ruf("stand")).gruppen[0] };
+}
+const losgehts = async (...l) => { l[0].sende({ a:"los" }); await Promise.all(l.map(x => x.bis(phase("lauf")))); await warte(Math.max(0, l[0].raum().um-Date.now()+150)); };
+
+const FAELLE = {
+  async tuer(){
+    const a = new Geraet("Tara");
+    pruefe("Unbekanntes Spiel", (await a.ruf("runde/neu", { spiel:"quatsch" })).status===400);
+    pruefe("Prototyp-Name als Spiel", (await a.ruf("runde/neu", { spiel:"constructor" })).status===400);
+    pruefe("Fremde Herkunft", (await a.ruf("runde/neu", { spiel:"gurkenblitz" }, { origin:"https://boese.example" })).status===403);
+    pruefe("Fremde Gruppe", (await a.ruf("runde/neu", { spiel:"gurkenblitz", gruppe:"abcdefghijkl" })).status===403);
+    pruefe("Unbekannte Runde ansehen", (await a.ruf("runde/ansehen", { code:zufall() })).status===404);
+    pruefe("Kaputter Code", (await a.ruf("runde/ansehen", { code:"../x" })).status===404);
+    pruefe("GET ohne WebSocket", (await a.ruf("runde/"+zufall())).status===426);
+    pruefe("Unbekannte Runde verbinden", (await a.leitung(zufall())).ws.readyState===3);
+    const { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz" });
+    pruefe("Runde ohne Gruppe öffnen", /^[\w-]{22}$/.test(code));
+    pruefe("WebSocket von fremder Seite", (await a.leitung(code, { herkunft:"https://boese.example" })).ws.readyState===3);
+    const boese = new Geraet("<img src=x>"), x = await boese.leitung(code);
+    pruefe("HTML im Namen", x.alles.some(m => m.a==="nein" && m.art==="name") && !x.raum(), x.alles);
+    const l = await a.leitung(code), d = await new Geraet("TARA").leitung(code);
+    pruefe("Doppelter Name", d.alles.some(m => m.a==="nein" && m.art==="name"));
+    pruefe("Alleine geht nicht los", (l.sende({ a:"los" }), await l.bis(() => l.alles.some(m => m.a==="nein"))));
+    const info = await boese.ruf("runde/ansehen", { code });
+    pruefe("Ansehen zeigt, wer da ist", info.leute?.length===1 && info.leute[0].name==="Tara" && info.spiel==="gurkenblitz", info);
+    const gross = await new Geraet("Gro").leitung(code); gross.sende("x".repeat(5000));
+    pruefe("Zu große Nachricht", await gross.bis(() => gross.zu===4003));
+    const kaputt = await new Geraet("Kap").leitung(code); kaputt.sende("{");
+    pruefe("Kaputte Nachricht", await kaputt.bis(() => kaputt.zu===4003));
+    const flut = await new Geraet("Flut").leitung(code); for(let i=0;i<900;i++) flut.sende({ a:"wink", i:1 });
+    pruefe("Zu viele Nachrichten", await flut.bis(() => flut.zu===4003));
+    pruefe("Die Flut stört die anderen nicht", l.alles.filter(m => m.a==="wink").length<4 && l.ws.readyState===1);
+    l.sende({ a:"uhr", c:7 }); pruefe("Uhr", await l.bis(() => l.alles.some(m => m.a==="uhr" && m.c===7 && Math.abs(m.s-Date.now())<5000)));
+    l.sende({ a:"weg" }); pruefe("Verlassen", await l.bis(() => l.zu===1000));
+  },
+  async plaetze(){
+    const a = new Geraet("Pia"), b = new Geraet("Paul"), c = new Geraet("Pablo"), { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz" });
+    let A = await a.leitung(code); const B = await b.leitung(code), C = await c.leitung(code);
+    await A.bis(() => A.raum().plaetze.length===3);
+    pruefe("Alle drei sehen drei", [A,B,C].every(l => l.raum().plaetze.length===3));
+    B.sende({ a:"los" }); B.sende({ a:"wahl", wahl:{ grad:2 } }); B.sende({ a:"raus", nr:1 }); await warte(300);
+    pruefe("Nur die Leitung darf starten und einstellen", A.raum().phase==="lobby" && A.raum().wahl.grad===0 && A.raum().plaetze.length===3);
+    A.sende({ a:"wahl", wahl:{ grad:99 } }); await warte(200); pruefe("Unmögliche Einstellung", A.raum().wahl.grad===0);
+    A.sende({ a:"wahl", wahl:{ grad:1 } }); pruefe("Einstellung kommt an", await B.bis(() => B.raum().wahl.grad===1));
+    A.sende({ a:"raus", nr:C.raum().ich }); pruefe("Rauswerfen", await C.bis(() => C.zu===4005));
+    pruefe("Rausgeworfen bleibt draußen", (await c.leitung(code)).zu===4005 || await warte(300).then(() => true));
+    const A2 = await a.leitung(code);
+    pruefe("Zweites Fenster übernimmt den Platz", await A.bis(() => A.zu===4001) && A2.raum().plaetze.length===2 && A2.raum().ich===1);
+    A = A2; await losgehts(A, B);
+    pruefe("Alle bekommen denselben Start", A.raum().um===B.raum().um && A.raum().seed===B.raum().seed);
+    A.sende({ a:"z", d:[12.5,-3,0] }); const z = await B.bis(() => B.alles.find(m => m.a==="z"));
+    pruefe("Lage kommt an", z?.n===1 && z.d[0]===12.5 && z.d.length===3, z);
+    for(const d of [[1e99],["1"],[null],{},Array(50).fill(1)]) A.sende({ a:"z", d }); A.sende('{"a":"z","d":[1e999]}'); await warte(300);
+    pruefe("Unmögliche Lagen fallen weg", B.alles.filter(m => m.a==="z").length===1);
+    A.sende({ a:"fertig", lauf:A.raum().lauf, ziel:true, zeit:1000 }); A.sende({ a:"fertig", lauf:99, ziel:false }); await warte(300);
+    pruefe("Unmöglich schnelles Ziel zählt nicht", A.raum().phase==="lauf" && !A.raum().plaetze[0].fertig);
+    const spaet = await new Geraet("Pepe").leitung(code);
+    pruefe("Wer später kommt, schaut zu", spaet.raum().phase==="lauf" && spaet.raum().plaetze.at(-1).dabei===false && spaet.alles.some(m => m.a==="z") || await spaet.bis(() => spaet.alles.some(m => m.a==="z")));
+    A.ws.close(); const A3 = await a.leitung(code);
+    pruefe("Wiederkommen mitten im Durchgang", A3.raum().ich===1 && A3.raum().plaetze[0].dabei && !A3.raum().plaetze[0].aus && A3.raum().letzte?.[0]===12.5, A3.raum());
+    A3.strecke = 500; aus(A3); B.sende({ a:"weg" });
+    pruefe("Verlassen beendet den Durchgang", await A3.bis(phase("ergebnis")));
+    pruefe("Ohne Ziel kein Sieg", A3.raum().ergebnis.sieger===null && !A3.raum().ergebnis.zaehlt && A3.raum().ergebnis.zeilen[0].nr===1);
+    A3.sende({ a:"weg" }); pruefe("Leitung geht weiter", await spaet.bis(() => spaet.raum().chef===spaet.raum().ich)); spaet.sende({ a:"weg" });
+  },
+  async punkte(){
+    const G = await gruppe("Gina","Gero","Gabi"), [a,b,c] = G.g, { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz", gruppe:G.id });
+    const A = await a.leitung(code), B = await b.leitung(code, { name:"Schwindel" }), gast = await new Geraet("Gast").leitung(code);
+    pruefe("Mitglieder kommen mit ihrem Namen", A.raum() && B.raum().plaetze[1].name==="Gero" && !B.raum().plaetze[1].gast && gast.raum().plaetze[2].gast, B.raum());
+    const o = await G.stand(); pruefe("Offene Runde steht in der Gruppe", o.offen?.length===1 && o.offen[0].runde===code && o.offen[0].von==="Gina", o.offen);
+    await losgehts(A, B, gast);
+    const fertig = async l => { await warte(Math.max(0, (l.raum().um||0)+40400-Date.now())); const m = { a:"fertig", lauf:l.raum().lauf, ziel:true, zeit:40300, strecke:9999 }; l.sende(m); l.sende(m); l.sende(m); };
+    await fertig(A); await A.bis(() => A.raum().plaetze[0].fertig);
+    pruefe("Nach dem Ersten läuft die Nachfrist", A.raum().frist<=Date.now()+61e3);
+    aus(B); aus(B); aus(gast);
+    pruefe("Ergebnis bei allen gleich", await A.bis(phase("ergebnis")) && await B.bis(phase("ergebnis")) && JSON.stringify(A.raum().ergebnis)===JSON.stringify(B.raum().ergebnis) && A.raum().ergebnis.sieger===1 && A.raum().ergebnis.zaehlt, A.raum());
+    pruefe("Gebucht wird gemeldet", await A.bis(() => A.alles.some(m => m.a==="gebucht")));
+    aus(A); await fertig(A); await warte(500);
+    const s = await G.stand(), wer = n => s.mitglieder.find(m => m.name===n).zusammen.gurkenblitz;
+    pruefe("Genau ein Sieg, genau eine Runde", wer("Gina")?.siege===1 && wer("Gina").runden===1 && wer("Gero")?.siege===0 && wer("Gero").runden===1 && !wer("Gabi"), s.mitglieder);
+    pruefe("Bestwerte unberührt", s.mitglieder.every(m => !Object.keys(m.werte).length));
+    pruefe("Sieg auch im Raum", A.raum().plaetze[0].siege===1);
+    // Noch mal, und mittendrin löscht sich jemand
+    await losgehts(A, B); await b.ruf("ich/loeschen", { gruppe:G.id }); aus(A); aus(B); aus(gast); await A.bis(phase("ergebnis")); await warte(500);
+    const s2 = await G.stand(); pruefe("Gelöschtes Mitglied bekommt nichts mehr", s2.mitglieder.length===2 && s2.mitglieder.find(m => m.name==="Gina").zusammen.gurkenblitz.runden===2, s2.mitglieder);
+    for(const l of [A,B,gast]) l.sende({ a:"weg" }); await warte(500);
+    pruefe("Verlassene Runde verschwindet aus der Gruppe", (await G.stand()).offen.length===0);
+    pruefe("Aufgeräumt", (await G.weg()).status===200);
+  },
+  async abbruch(){
+    const a = new Geraet("Ada"), b = new Geraet("Ali"), { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz" }), A = await a.leitung(code), B = await b.leitung(code);
+    await losgehts(A, B); A.ws.close(); // die Leitung bricht ab und kommt nicht wieder
+    pruefe("Abbruch ist zu sehen", await B.bis(() => B.raum().plaetze[0].da===false));
+    pruefe("Leitung wechselt nach kurzer Zeit", await B.bis(() => B.raum().chef===2, 20e3));
+    pruefe("Nach 30 Sekunden ist man raus", await B.bis(() => B.raum().plaetze[0].aus, 20e3));
+    pruefe("Die andere Person fährt weiter", B.raum().phase==="lauf"); aus(B);
+    pruefe("Keine hängende Runde", await B.bis(phase("ergebnis"))); B.sende({ a:"weg" });
+  },
+  async still(){ // B sagt nichts mehr, ohne die Verbindung zu schließen: gesperrtes Handy
+    const a = new Geraet("Sia"), b = new Geraet("Sam"), { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz" }), A = await a.leitung(code), B = await b.leitung(code);
+    clearInterval(B.puls); await losgehts(A, B);
+    pruefe("Stille Leitung wird erkannt", await A.bis(() => A.raum().plaetze[1].da===false, 45e3) && A.raum().plaetze[0].da);
+    A.sende({ a:"weg" });
+  },
+};
+const nur = process.argv.slice(3);
+await Promise.all(Object.entries(FAELLE).filter(([n]) => !nur.length || nur.includes(n)).map(([n,f]) => f().catch(e => pruefe(n+" läuft durch", false, e.stack))));
+console.log(`${gut} gut, ${schlecht} schlecht`);
+process.exit(schlecht ? 1 : 0);

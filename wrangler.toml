@@ -15,3 +15,14 @@ binding = "DB"
 database_name = "games-rangliste-vorschau"
 database_id = "4a6ad017-f83e-42fc-976f-5b3e66b3f516"
 migrations_dir = "server/migrationen"
+
+# Gemeinsame Runden: Die Durable Objects gehören dem Worker in runden/, der zuerst veröffentlicht wird
+[[durable_objects.bindings]]
+name = "RUNDEN"
+class_name = "Runde"
+script_name = "games-runden"
+
+[[env.preview.durable_objects.bindings]]
+name = "RUNDEN"
+class_name = "Runde"
+script_name = "games-runden-vorschau"

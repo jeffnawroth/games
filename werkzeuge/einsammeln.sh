@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir dist
-cp index.html 404.html favicon.ico apple-touch-icon.png site.webmanifest linkbild.jpg rangliste.js _routes.json dist/
+cp index.html 404.html favicon.ico apple-touch-icon.png site.webmanifest linkbild.jpg rangliste.js runde.js _routes.json dist/
 cp -R icons dist/
 for seite in */index.html; do
   ordner=$(dirname "$seite")
