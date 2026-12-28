@@ -1681,7 +1681,7 @@ function tafel({bild,titel,text,hilfe="",knoepfe,zu:zuF=null}){
   const nr=++tafelNr;setTimeout(()=>{if(nr===tafelNr&&lage==="tafel")$("t1").focus({preventScroll:true})},650);
 }
 let tafelNr=0;
-$("tHeim").onclick=e=>{if(tafelT<.35)e.preventDefault()};
+$("tHeim").onclick=e=>{if(tafelT<.35)e.preventDefault();else merke()}; // sichert den Rekord wie „Zum Menü“
 const zumMenue=()=>{S=null;Meer=null;menue()};
 const GESCHICHTE=[
   ["Früher tutete jeden Abend die Schlummermuschel, und alle Megalodons schliefen friedlich ein. Seit drei Wochen ist sie still. Jetzt sind die Riesenhaie völlig übermüdet, und davon bekommen sie schlechte Laune und Riesenhunger.\nDie Muschel liegt unter dem Meeresboden. Dorthin taucht nur das U-Boot Blubberbirne, und dem fehlen drei Teile.",
