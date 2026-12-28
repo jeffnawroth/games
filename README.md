@@ -13,6 +13,7 @@ Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spi
 | [Pupspokal](pupspokal/index.html) | Albernes Fußballturnier bei 50 Grad: Elfmeter, Mini-WM und Freistoß-Finale vor 50.000 Gurken |
 | [Happs ahoi](happsahoi/index.html) | Schnellboot gegen übermüdete Megalodons: Inseln, U-Boot, Schnarchgrund, vier Kapitel, und im Hai-Modus happst du selbst |
 | [Klotzmos](klotzmos/index.html) | 3D-Abenteuer aus deinen Augen: eckige Planeten, Leuchtwaffen, Superkräfte, eigenes Raumschiff und ein Lavadrache mit kalter Stirn |
+| [Flutlichtpokal](flutlichtpokal/index.html) | Ernster 3D-Fußball im großen Stadion, die Neuauflage vom Pupspokal: Mini-WM einzeln oder zu zweit, 5 gegen 5 auf Zeit, als Feldspieler oder Torwart |
 
 ## Neues Spiel hinzufügen
 

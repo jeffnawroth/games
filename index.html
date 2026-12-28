@@ -192,6 +192,8 @@ const SPIELE = [
     farbe:"#17a398", bild:"happsahoi" },
   { ordner:"klotzmos", name:"Klotzmos", satz:"Flieg ins eckige All und zünde die Sterne wieder an!",
     farbe:"#c2459b", bild:"klotzmos" },
+  { ordner:"flutlichtpokal", name:"Flutlichtpokal", satz:"Großer Fußball unter Flutlicht: Mini-WM oder 5 gegen 5.",
+    farbe:"#6f9f1f", bild:"flutlichtpokal" },
   // Neue Spiele hier eintragen
 ];
 
@@ -1057,6 +1059,43 @@ const BILDER = {
     welle(236,"#17899b",1.3,12);
     papier(g,104+blick*17,284+Math.sin(t*1.8)*4,204,206,c=>{c.translate(0,-34);c.rotate(Math.sin(t*1.8+1)*.03);c.scale(1.06,1.06);bootSeite(c,"diangelo",{t})});
     welle(276,"#0f6c80",1.7,20);
+  },
+  flutlichtpokal(g,t,blick){
+    // Nachthimmel, Tribüne voller Menschen und zwei Flutlichtmasten
+    g.fillStyle=verlauf(g,0,0,0,120,"#081225","#1d3a63");g.fillRect(0,0,400,300);
+    for(const s of [-1,1]){const x=200+s*150+blick*3;g.fillStyle="#e9f6ff14";poly(g,x-22,34,x+22,34,x-s*70+90,220,x-s*70-90,220);strich(g,"#2b3f5c",5,x,34,x,110);g.fillStyle="#22344f";kiste(g,x-27,14,54,30,3);g.fillStyle="#f6fcff";for(let i=0;i<8;i++)ell(g,x-19+i%4*12.6,22+(i>>2)*13,4.6)}
+    g.fillStyle="#14233c";poly(g,0,78,400,78,400,196,0,196);
+    for(let r=0;r<6;r++)for(let i=-1;i<30;i++){
+      const n=r*37+i+5,x=i*14+(r%2)*7+blick*(2+r*.7),y=98+r*17-Math.max(0,Math.sin(t*4-i*.4+r))*4;
+      g.fillStyle=["#d7263d","#f3f6f1","#2b62d9","#d7263d","#ffcf3a","#8a94a6"][Math.floor(streu(n)*6)];kiste(g,x-5,y,10,14,4);g.fillStyle=["#f0c6a0","#c98d62","#7a4a2e","#e8b48c"][Math.floor(streu(n+400)*4)];ell(g,x,y-4,4.2);
+    }
+    for(let i=0;i<4;i++){g.fillStyle="#ff5a4a"+["66","44","2c","18"][i];ell(g,66+blick*4+Math.sin(t*1.4+i)*4,106-i*13,9+i*5,8+i*4)}
+    // Bande und Rasen im Streifenschnitt
+    for(let i=-1;i<6;i++){g.fillStyle=["#d4ff3a","#0c1c33","#e8308a"][(i+3)%3];g.fillRect(i*84+blick*6,184,84,15)}
+    for(let i=0;i<5;i++){g.fillStyle=i%2?"#3f9a3a":"#4aab43";g.fillRect(0,199+i*i*5+i*2,400,60)}
+    // Tor mit Netz, davor der Torwart im Hechtsprung
+    const m=238+blick*8;
+    g.strokeStyle="#ffffff70";g.lineWidth=1.3;g.beginPath();for(let i=0;i<=16;i++){g.moveTo(m-104+i*13,108);g.lineTo(m-104+i*13,214)}for(let i=0;i<=8;i++){g.moveTo(m-104,108+i*13);g.lineTo(m+104,108+i*13)}g.stroke();
+    strich(g,"#ffffffc0",3,0,216,400,216);strich(g,"#f6f9ff",7,m-106,216,m-106,105,m+106,105,m+106,216);
+    papier(g,m+6+blick*3,204+Math.sin(t*2)*3,150,96,c=>{
+      c.translate(0,-40);c.rotate(-.42);strich(c,"#17803f",11,-22,4,-42,10,-58,2);strich(c,"#17803f",11,-22,-2,-44,-6,-62,-14);strich(c,"#f4f4f4",8,-58,2,-65,-1);strich(c,"#f4f4f4",8,-62,-14,-69,-17);
+      strich(c,"#22b35a",25,-14,0,16,0);strich(c,"#22b35a",10,18,-6,38,-14,50,-20);strich(c,"#22b35a",10,18,5,40,0,54,-4);c.fillStyle="#fff";ell(c,54,-22,7);ell(c,58,-5,7);c.fillStyle="#d79a6c";ell(c,33,3,10,11);c.fillStyle="#2a1a12";c.beginPath();c.arc(33,3,11,-1.35,1.35);c.fill();
+    },3);
+    // Ball mit Leuchtspur
+    const u=(t*.5+.12)%1,bx=q=>150+q*160+blick*13,by=q=>218-Math.sin(q*1.9)*92;
+    for(let i=9;i;i--){const q=u-i*.03;if(q<0)continue;g.globalAlpha=.55-i*.055;g.fillStyle="#d4ff3a";ell(g,bx(q),by(q),11-i*.8)}g.globalAlpha=1;
+    papier(g,bx(u),by(u)+17,38,36,c=>{c.translate(0,-17);c.rotate(t*4);c.fillStyle="#fbfdff";ell(c,0,0,14);c.fillStyle="#12233d";const stern=(x,y,r)=>{c.beginPath();for(let i=0;i<10;i++){const w=i*TAU/10-TAU/4,q=i%2?r*.45:r;c.lineTo(x+Math.cos(w)*q,y+Math.sin(w)*q)}c.fill()};stern(0,0,6.6);c.save();c.beginPath();c.arc(0,0,14,0,TAU);c.clip();for(let i=0;i<5;i++){c.fillStyle=i%2?"#e8308a":"#12233d";stern(Math.cos(i*TAU/5-.3)*13,Math.sin(i*TAU/5-.3)*13,5.4)}c.restore()},2.5);
+    // Der Schütze von hinten, Nummer 10
+    papier(g,84+blick*19,294,176,214,c=>{
+      const haut="#d99b6e",dunkel="#b01226",rot="#e0182f";c.scale(1.12,1.12);
+      strich(c,haut,13,-7,-78,-12,-48);strich(c,"#f3f6f1",14,-12,-44,-15,-14);strich(c,"#d4ff3a",10,-19,-5,-6,-4);
+      strich(c,haut,14,9,-78,31,-62);strich(c,"#f3f6f1",13,33,-60,52,-40);strich(c,"#d4ff3a",10,53,-37,64,-43);
+      c.fillStyle="#f6f8fb";poly(c,-20,-100,18,-100,28,-68,8,-62,1,-78,-3,-62,-21,-64);
+      strich(c,rot,15,-20,-140,-38,-126);strich(c,haut,9,-40,-124,-58,-108);ell(c,-60,-106,6);strich(c,rot,15,18,-142,38,-146);strich(c,haut,9,40,-146,60,-156);c.fillStyle=haut;ell(c,-60,-106,6);ell(c,62,-157,6);
+      c.fillStyle=rot;c.beginPath();c.moveTo(-24,-148);c.quadraticCurveTo(0,-156,22,-150);c.lineTo(19,-96);c.lineTo(-21,-96);c.fill();c.fillStyle=dunkel;poly(c,-24,-146,-18,-149,-16,-96,-21,-96);
+      c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.font="900 30px system-ui,sans-serif";c.fillText("10",0,-118);c.font="800 9px system-ui,sans-serif";c.fillText("FRANK",0,-140);
+      c.fillStyle=haut;kiste(c,-6,-160,12,12);ell(c,1,-170,13,15);c.fillStyle="#3a2416";c.beginPath();c.ellipse(0,-173,14.5,15,0,2.7,TAU+.35);c.lineTo(8,-161);c.lineTo(-9,-160);c.fill();
+    });
   },
   klotzmos(g,t,blick){
     // Kantiger Klotz mit Fase, wie die Klötze im Spiel
