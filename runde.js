@@ -40,6 +40,7 @@ function verbinde(){
   if(ws){const alt=ws;ws=null;try{alt.close()}catch(e){}}
   const w=ws=new WebSocket(API.replace(/^http/,"ws")+code);let offen=false;
   zuletzt=performance.now();
+  setTimeout(()=>{if(w===ws&&w.readyState===0){versuch++;verbinde()}},Math.min(12000,5000+versuch*1500)); // hängt nach einem Funkloch fest: neu anfangen
   w.onopen=()=>{if(w!==ws)return;offen=true;zuletzt=performance.now();w.send(JSON.stringify({a:"hallo",platz:platz(code),...ich}));besterWeg=1e9;for(let i=0;i<5;i++)setTimeout(()=>w===ws&&w.readyState===1&&frageUhr(),i*120)};
   w.onmessage=e=>{if(w!==ws)return;zuletzt=performance.now();if(e.data!=="pong")empfange(JSON.parse(e.data))};
   w.onclose=async e=>{

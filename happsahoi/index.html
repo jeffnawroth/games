@@ -689,11 +689,11 @@ function schwimmT(h,ziel,tempo){h.a=winkel(dreh(h.a,ziel,h.d.wende*DT));h.v+=kle
    Boot: 0 Treffer, 1 x, 2 y, 3 Winkel, 4 Tempo, 5 Turbo, 6 Schüsse, 7 Schusswinkel, 8 heil (0 bis 100), 9 Figur, 10 gezählte Bisse, 11 Schutz
    Hai: 0 Happse, 1 x, 2 y, 3 Winkel, 4 Tempo, 5 unten, 6 springt, 7 Bäuerchen, 8 satt, 9 Schlafpfeile, 10 Puste, 11 Leute, 12 Bisse in Boote,
      13 bis 16 Bisse und 17 bis 20 Treffer je Boot, 21 leer, dann Badegäste (x, y, Zustand), Fische (x, y, Zahl), Retter (x, y, Winkel, Schüsse oder -1) */
-const JAGD={wach:[2,.5],leute:22,bisse:2,trocken:10,laden:2,staerke:[30,22,17,14],gast:22,fisch:22+17*3,retter:22+17*3+16*3},GASTZ=["plansch","heim","raus","sand","bauch","weg"];
+const JAGD={wach:[2,.5],leute:22,bisse:2,trocken:10,laden:2,staerke:[36,24,18,16],zaeh:{schleich:1.1,donner:.73},gast:22,fisch:22+17*3,retter:22+17*3+16*3},GASTZ=["plansch","heim","raus","sand","bauch","weg"];
 const jagdStufen=[0,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,...Array.from({length:33},(_,k)=>JAGD.gast+k*3+2),...[0,1,2].map(k=>JAGD.retter+k*4+3)],jagdWinkel=[3,...[0,1,2].map(k=>JAGD.retter+k*4+2)];
 function neueRunde({hai,figur,seed,boote,slot}){ // slot: das wievielte Boot, -1 ist der Hai. Gleicher seed, also überall dieselben Badegäste und Fische
   const S=neueHaijagd({hai,figur,seed});
-  Object.assign(S,{mit:[],slot,boote,ziel:{leute:JAGD.leute,boot:JAGD.bisse+boote},gut:[],bisse:[0,0,0,0],treffer:[0,0,0,0],schuss:[],schutz:[0,0,0,0],zahl:0,winkel:0,hd:null,bootWeg:slot<0?1e9:0});S.retter.length=Math.max(0,4-boote);S.ev.length=0;
+  Object.assign(S,{mit:[],slot,boote,ziel:{leute:JAGD.leute,boot:JAGD.bisse+boote},gut:[],bisse:[0,0,0,0],treffer:[0,0,0,0],schuss:[],schutz:[0,0,0,0],zahl:0,winkel:0,hd:null,bootWeg:slot<0?1e9:0});S.P.k.zaeh=JAGD.zaeh[hai]||1;S.retter.length=Math.max(0,4-boote);S.ev.length=0;
   if(slot>=0){S.art="meer";S.P.spieler=false;S.P.z="jagd";S.wahl="pfeil";const i=INSELN[0],w=i.pw-.6+slot*.4;Object.assign(S.B,{x:i.x+Math.cos(w)*(i.r+130),y:i.y+Math.sin(w)*(i.r+130),a:w})}
   return S;
 }
