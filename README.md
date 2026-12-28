@@ -2,6 +2,8 @@
 
 Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://games.jeffnawroth.me**. Ohne Internet geht es auch: `index.html` doppelklicken und Spiel aussuchen.
 
+Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spielen. Wie das funktioniert, steht unter [Rangliste mit Freunden](#rangliste-mit-freunden).
+
 | Spiel | Worum geht es? |
 |---|---|
 | [Kometenhüpfer](kometenhuepfer/index.html) | Jump 'n' Run über drei Planeten mit vier Helden |
@@ -57,6 +59,69 @@ node werkzeuge/linkbilder.mjs meinspiel
 
 Ohne Namen malt der Befehl alle Link-Bilder neu, mit `start` nur das der Übersicht. Er braucht Node und Google Chrome.
 
+## Rangliste mit Freunden
+
+Auf der Übersicht gründet man eine Gruppe und verschickt den Einladungslink. Wer ihn öffnet, sucht sich Spitznamen und Figur aus und ist dabei, ohne Konto. Danach melden die Spiele ihre Bestwerte von selbst.
+
+| Spiel | Was zählt |
+|---|---|
+| Kometenhüpfer | Punkte einer Reise: 1.000 je Planet, 20 je Kristall, bis zu 300 fürs Tempo |
+| Gurkenblitz | Temperatur des Eintopfs im Ziel |
+| Pupspokal | Allein gewonnene Pokale |
+| Happs ahoi | Punkte im Freien Spiel und als Hai, zwei Listen, zusammen so viel wert wie ein Spiel |
+| Klotzmos | 100 Punkte je geschafftes Kapitel, 10 je Sternschnipsel |
+| Gurkalender, Zwickmöwe | Nichts. Türchen öffnen und Fragen beantworten ist kein Wettkampf |
+
+Für die **Gesamtwertung** gibt es in jedem Spiel Punkte nach Platz: 10, 8, 6, 4 und für alle weiteren 2. So zählt jedes Spiel gleich viel, egal wie groß seine Zahlen sind.
+
+### Ein neues Spiel anschließen
+
+Freiwillig und nur, wenn es zum Spiel passt.
+
+1. In `server/regeln.js` eine Zeile in `WERTUNGEN` eintragen. Die Felder sind dort erklärt. `min` und `max` ehrlich ausrechnen: Alles außerhalb lehnt der Server ab. Mehr muss immer besser sein. Die Übersicht zeigt die neue Liste von selbst.
+2. Direkt vor `</body>` ins Spiel:
+
+   ```html
+   <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
+   <script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";document.head.append(s)}</script>
+   ```
+
+3. Am Ende einer Runde, nachdem die Endtafel zu sehen ist, den Wert melden. `kasten` ist das Element, an dessen Ende der eigene Platz erscheinen soll:
+
+   ```js
+   window.Rangliste?.runde("meinspiel",punkte,kasten);
+   ```
+
+4. Überall, wo die Tafel verschwindet oder etwas anderes zeigt: `window.Rangliste?.weg()`.
+5. Gibt es schon einen gespeicherten Rekord, ihn beim Laden nachmelden: im Schnipsel aus Schritt 2 vor `document.head` noch `s.onload=()=>Rangliste.merke("meinspiel",rekord);` einfügen.
+
+Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nicht, und das Spiel muss trotzdem laufen. Gemeldet wird immer der Bestwert, doppelt melden schadet also nicht. Wer etwas zählt, zum Beispiel Pokale, meldet die Gesamtzahl.
+
+### Wie es gebaut ist
+
+- `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
+- Gespeichert werden nur Spitzname, Figur und Punkte. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server kurz mit, dafür wird die Internetadresse nur verschlüsselt und höchstens einen Tag lang gemerkt.
+- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Seinen eigenen Eintrag kann jeder löschen. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
+- **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
+
+### Auf dem eigenen Rechner ausprobieren
+
+Braucht Node, aber kein Cloudflare-Konto:
+
+```sh
+sh werkzeuge/einsammeln.sh
+npx wrangler@4 d1 migrations apply DB --local
+npx wrangler@4 pages dev
+```
+
+Dann die angezeigte Adresse öffnen. Nach Änderungen an den Seiten den ersten Befehl wiederholen. Den Server prüft `node werkzeuge/rangliste-pruefen.mjs http://localhost:8788`, mit `--bremse` auch die Grenze für zu viele Anfragen.
+
 ## Veröffentlichen
 
-Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht und jeder Ordner mit einer `index.html`. Bei unbekannten Adressen erscheint `404.html`.
+Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Neue Dateien in `server/migrationen` ändern vorher die Datenbank.
+
+Zum Ausprobieren im Netz den Ablauf „Deploy“ auf GitHub von Hand auf einem anderen Branch starten. Er landet dann unter einer Vorschau-Adresse mit eigener Datenbank.
+
+Das Cloudflare-Token (`CLOUDFLARE_API_TOKEN`) braucht zwei Rechte: „Account · Cloudflare Pages · Edit“ und „Account · D1 · Edit“.
+
+Bei unbekannten Adressen erscheint `404.html`.
