@@ -10,6 +10,7 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. `index.html` doppelkl
 | [Zwickmöwe](zwickmoewe/index.html) | „Würdest du eher …?“ für zwei: 144 verrückte Fragen für die Fahrt nach Fehmarn und den Urlaub dort |
 | [Pupspokal](pupspokal/index.html) | Albernes Fußballturnier bei 50 Grad: Elfmeter, Mini-WM und Freistoß-Finale vor 50.000 Gurken |
 | [Happs ahoi](happsahoi/index.html) | Schnellboot gegen übermüdete Megalodons: Inseln, U-Boot, Schnarchgrund, vier Kapitel, und im Hai-Modus happst du selbst |
+| [Klotzmos](klotzmos/index.html) | 3D-Abenteuer aus deinen Augen: eckige Planeten, Leuchtwaffen, Superkräfte, eigenes Raumschiff und ein Lavadrache mit kalter Stirn |
 
 ## Neues Spiel hinzufügen
 
