@@ -18,8 +18,9 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://ga
 2. Texte auf Deutsch. Figuren, Grafik, Musik und Namen denken wir uns selbst aus.
 3. Hat das Spiel eine Figur oder ein Fahrzeug, ist die **Ich-Sicht** der Standard: Man schaut aus den Augen der Figur. Gibt es mehrere Ansichten, schaltet man jederzeit mit **V** und einem sichtbaren Knopf um ("Sicht: Ich", "Sicht: Klassisch"), auch im Menü und per Touch. Umschalten ändert nur das Bild, nie den Spielstand, und das Spiel merkt sich die Wahl.
 4. Eigenes Favicon als SVG direkt in den Kopf der Seite (`<link rel="icon" href="data:image/svg+xml,…">`), Vorbild sind die anderen Spiele. Dazu das gleiche Motiv als `apple-touch-icon.png` in den Ordner des Spiels: 180 × 180 Pixel, volle Farbfläche ohne runde Ecken. Es erscheint, wenn man das Spiel auf den Startbildschirm legt.
-5. Hier oben in die Tabelle eintragen.
-6. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
+5. Angaben für Suchmaschinen und verschickte Links in den Kopf der Seite: den Block von `theme-color` bis `twitter:card` aus einem anderen Spiel kopieren und Farbe, Name, Satz, Bildbeschreibung und alle Adressen anpassen.
+6. Hier oben in die Tabelle eintragen.
+7. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
 
    ```js
    { ordner:"meinspiel", name:"Mein Spiel", satz:"Ein kurzer Satz, was man tut.", farbe:"#2f9e6b", bild:"meinspiel" },
@@ -44,6 +45,16 @@ Ein eigenes Bild ist eine Zeichenfunktion in `BILDER`, ebenfalls in `index.html`
 - `blick` geht von -1 bis 1. Vorderes damit stärker verschieben als Hinteres, dann wirkt der Karton tief.
 - `papier(…)` schneidet eine Figur mit weißem Rand und Schatten aus.
 - Am schönsten sind die echten Figuren aus dem Spiel. Kometenhüpfer und Gurkenblitz sind gute Vorlagen.
+
+### Link-Bild
+
+Verschickt man einen Link, zum Beispiel per WhatsApp, erscheint das `linkbild.jpg` (1200 × 630 Pixel) aus dem Ordner des Spiels. Es entsteht aus dem Eintrag in `SPIELE` und dem Vorschaubild:
+
+```sh
+node werkzeuge/linkbilder.mjs meinspiel
+```
+
+Ohne Namen malt der Befehl alle Link-Bilder neu, mit `start` nur das der Übersicht. Er braucht Node und Google Chrome.
 
 ## Veröffentlichen
 
