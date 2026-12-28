@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f6a04d;color:var(--ti
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid #1f6fe0;outline-offset:3px}
 [hidden]{display:none!important}
-#hud{position:fixed;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 12px;align-items:center;pointer-events:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px 12px;align-items:center;pointer-events:none}
 #titel{background:var(--tinte);color:var(--creme);border-radius:12px;padding:7px 14px;font-size:18px;line-height:1.2;white-space:nowrap}
 #titel small{display:block;font-size:14px;color:#ffd9a0}
 #reihe{display:flex;gap:4px;justify-content:center;min-width:0}
@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #wetter svg{width:16px;height:36px;flex:none}
 #wetter b{display:block;font-size:18px;color:#c93a1c}
 #knoepfe{display:flex;gap:6px}
-#knoepfe button{pointer-events:auto;background:var(--creme);border:0;border-radius:12px;padding:12px;font-size:15px;min-height:44px;white-space:nowrap}
+#knoepfe button,#bSicht{pointer-events:auto;background:var(--creme);border:0;border-radius:12px;padding:12px;font-size:15px;min-height:44px;white-space:nowrap}
 #ansage{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;padding:0 14px;opacity:0;transform:scale(.7);transition:opacity .15s,transform .2s cubic-bezier(.3,1.7,.6,1)}
 #ansage.da{opacity:1;transform:none}
 #ansage.unten b{font-size:clamp(30px,5vw,56px)}
@@ -71,14 +71,15 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
 #bild{display:block;width:100%;max-width:580px;margin:12px auto 0;border-radius:16px}
 @media (max-width:820px){
   #hud{grid-template-columns:auto 1fr auto;gap:6px}
-  #reihe{grid-column:1/-1;grid-row:2}
+  #reihe{grid-column:1/3;grid-row:2}#bSicht{grid-column:3;grid-row:2}
   #titel{font-size:16px;padding:5px 10px}#titel small{font-size:13px}
   #wetter{justify-self:end;font-size:12px;padding:4px 8px 4px 6px;gap:5px}#wetter b{font-size:15px}#wetter svg{height:30px;width:13px}
-  #knoepfe button{padding:8px 9px;font-size:14px}
+  #knoepfe button,#bSicht{padding:8px 9px;font-size:14px}
 }
+@media (max-width:440px){#wetter{padding:4px 7px}#wetter svg{display:none}#knoepfe{gap:5px}}
 @media (max-width:385px){
   #hud{gap:5px 4px;padding-left:8px;padding-right:8px}#titel{font-size:14px;padding:6px 7px}#titel small{font-size:12px}
-  #wetter{font-size:11px;padding:4px 6px}#wetter b{font-size:14px}#wetter svg{display:none}#knoepfe{gap:4px}#knoepfe button{padding:8px 7px;font-size:13px}
+  #wetter{font-size:11px;padding:4px 6px}#wetter b{font-size:14px}#wetter svg{display:none}#knoepfe{gap:4px}#knoepfe button,#bSicht{padding:8px 7px;font-size:13px}
 }
 @media (max-width:820px){#wahl button{font-size:12.5px}}
 @media (max-width:640px){
@@ -90,10 +91,11 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
 }
 @media (max-width:640px) and (min-height:600px){#wahl canvas{aspect-ratio:92/112}}
 @media (max-height:480px) and (min-width:560px){
-  #hud{grid-template-columns:auto 1fr auto auto}#reihe{grid-column:2;grid-row:1}.chip{width:38px;height:38px}
+  #hud{grid-template-columns:auto 1fr auto auto auto}#reihe{grid-column:2;grid-row:1}#bSicht{grid-column:4;grid-row:1}.chip{width:38px;height:38px}
   #stick{width:124px;height:124px}#feuer{width:94px;height:94px;font-size:17px;margin-bottom:6px}
   #wahl{grid-template-columns:repeat(7,1fr)}#bild{max-width:360px}
 }
+@media (max-height:480px) and (min-width:560px) and (max-width:780px){#wetter{display:none}}
 @media (prefers-reduced-motion:reduce){#ansage{transition:none;transform:none}}
 </style>
 </head>
@@ -103,6 +105,7 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
   <div id="titel"></div>
   <div id="reihe"></div>
   <div id="wetter"><svg viewBox="0 0 16 36" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v17a7 7 0 1 0 8 0V6a4 4 0 0 0-4-4z" fill="#fff" stroke="#3a1236" stroke-width="2"/><path d="M8 6v22" stroke="#e33b1c" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="28.5" r="4.6" fill="#e33b1c"/></svg><div><b>50 Grad</b>50.000 Gurken</div></div>
+  <button id="bSicht" class="sicht" title="Taste V"></button>
   <div id="knoepfe"><button id="bTon">Ton an</button><button id="bPause">Pause</button></div>
 </div>
 <div id="ansage" role="status"><b></b><span></span></div>
@@ -113,6 +116,7 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
   <h1>Pupspokal</h1>
   <p>50 Grad im Schatten, alle in Daunenjacken und 50.000 Gurken auf der Tribüne. Wer holt die goldene Gurke?</p>
   <div class="modus" role="group" aria-label="Anzahl Spieler"><button id="m1" aria-pressed="true">1 Spieler</button><button id="m2" aria-pressed="false">2 an einer Tastatur</button></div>
+  <button class="alt sicht"></button>
   <div id="wahl"></div>
   <p id="wer" aria-live="polite"></p>
   <button class="go" id="bStart">Anpfiff!</button>
@@ -125,7 +129,7 @@ kbd{font:inherit;background:#ffe2ad;border-radius:6px;padding:1px 7px;white-spac
 </div></div>
 <div class="panel" id="msg" hidden><div class="box">
   <h1 id="mT"></h1><canvas id="bild" width="1160" height="400"></canvas><p id="mP"></p>
-  <button class="go" id="mGo"></button><button class="alt" id="mA"></button><button class="alt" id="mB"></button>
+  <button class="go" id="mGo"></button><button class="alt" id="mA"></button><button class="alt" id="mB"></button><button class="alt sicht"></button>
 </div></div>
 <script>
 "use strict";
@@ -531,6 +535,31 @@ function menschDran(S){
   return S.schuss.mensch>=0;
 }
 /* ===== LOGIK-ENDE ===== */
+/* ===== SICHT-ANFANG ===== (nur Rechnen: Kamera und Steuerung der Ich-Sicht, ohne Bildschirm testbar) */
+const AUGE = 2.1, AUGE_HINTEN = 1.4;       // Augenhöhe in der Mini-WM und wie weit das Auge hinter den Füßen sitzt, damit man den Ball sieht
+const DREHTEMPO = 3, DREHTEMPO_RUHIG = 1.8; // so schnell darf sich der Blick höchstens drehen (Bogenmaß pro Sekunde)
+const NAH = .35;                           // näher als das wird nichts gemalt
+/* Blick mit Richtung a: 0 schaut zum Tor, größer dreht nach rechts. Bild: Mitte cx, Horizont hor, Brennweite f */
+function kameraBau(x,y,h,a,f,cx,hor){
+  const sn=Math.sin(a),cs=Math.cos(a);
+  const tief=(px,py)=>(px-x)*sn-(py-y)*cs, quer=(px,py)=>(px-x)*cs+(py-y)*sn;
+  return {x,y,h,a,f,cx,hor,sn,cs,tief,quer,P(px,py,z=0){const d=Math.max(NAH,tief(px,py)),s=f/d;return{x:cx+quer(px,py)*s,y:hor+(h-z)*s,s,d}}};
+}
+/* Tasten im Bild (rechts, runter) werden zu Richtungen auf dem Feld */
+const zumFeld=(a,x,y)=>({x:Math.cos(a)*x-Math.sin(a)*y,y:Math.sin(a)*x+Math.cos(a)*y});
+const winkel=w=>{w=(w+Math.PI)%(2*Math.PI);return (w<0?w+2*Math.PI:w)-Math.PI};
+const richtungZu=(p,x,y)=>Math.atan2(x-p.x,p.y-y);
+const blickziel=(M,p)=>M.besitzer===p||M.jubel===p?{x:MITTE,y:-2}:M.ball;   // mit Ball zum Tor, sonst zum Ball
+const neuerBlick=(M,p)=>{const z=blickziel(M,p);return {a:richtungZu(p,z.x,z.y),v:0}};
+function drehe(k,soll,tempo,ruhe){
+  const w=winkel(soll-k.a),v=Math.abs(w)<ruhe?0:klemm((w-Math.sign(w)*ruhe)*4.5,-tempo,tempo);
+  k.v+=(v-k.v)*Math.min(1,DT*10);k.a=winkel(k.a+k.v*DT);
+}
+function blickSchritt(k,M,p,sanft){
+  const z=blickziel(M,p),d=abst(p,z),nah=M.besitzer===p?1:klemm((d-.9)/2.2,0,1);  // liegt der Ball vor den Füßen, bleibt der Blick ruhig
+  drehe(k,richtungZu(p,z.x,z.y),(sanft?DREHTEMPO_RUHIG:DREHTEMPO)*nah,sanft?.16:.05);
+}
+/* ===== SICHT-ENDE ===== */
 /* ============ FIGUREN ============ Alle frei erfunden. Ursprung = Füße, etwa 100 bis 125 hoch.
    p: {t, lauf (Schrittphase), jubel, krank, traurig, rueck (von hinten), blick (-1 bis 1)} */
 const BANDE=(()=>{
@@ -784,8 +813,8 @@ for(let art=0;art<6;art++)for(const arme of [false,true]){
   const k=document.createElement("canvas");k.width=100;k.height=150;const q=k.getContext("2d");q.translate(50,136);q.scale(1.95,1.95);malGurke(q,art,{arme});STEMPEL.push(k);
 }
 let jubel=0; // 1 direkt nach einem Tor, klingt ab
-function gurke(x,y,gr,i,t,q=g){
-  const la=ruhig?0:Math.max(0,Math.sin(x*.012-t*2.6))**6, hopp=ruhig?0:Math.abs(Math.sin(t*(5+kreisig(i)*3)+i))*(.06+.4*jubel)+la*.42;
+function gurke(x,y,gr,i,t,q=g,wo=x){
+  const la=ruhig?0:Math.max(0,Math.sin(wo*.012-t*2.6))**6, hopp=ruhig?0:Math.abs(Math.sin(t*(5+kreisig(i)*3)+i))*(.06+.4*jubel)+la*.42;
   const auf=la>.35||jubel>.25&&i%3>0;
   q.drawImage(STEMPEL[(i*7%6)*2+(auf?1:0)],x-gr*.5,y-gr*1.36-hopp*gr,gr,gr*1.5);
 }
@@ -798,13 +827,13 @@ function sonne(x,y,r,t){
 }
 /* Hitzeflimmern: Streifen des fertigen Bildes einmal abpausen und leicht verschoben zurückmalen */
 const pause1=document.createElement("canvas"),pauseG=pause1.getContext("2d");
-function flimmern(y0,y1,t){
+function flimmern(y0,y1,t,R={l:0,r:B}){
   if(ruhig)return;const n=14,h=(y1-y0)/n;if(h<1)return;
-  const oben=Math.max(0,Math.round(y0*dpr)),b=cv.width,s=Math.ceil(h*dpr),hoch=Math.min(cv.height-oben,s*n);if(hoch<n)return;
+  const oben=Math.max(0,Math.round(y0*dpr)),li=Math.round(R.l*dpr),b=Math.min(cv.width,Math.round(R.r*dpr))-li,s=Math.ceil(h*dpr),hoch=Math.min(cv.height-oben,s*n);if(hoch<n)return;
   if(pause1.width!==b||pause1.height<hoch){pause1.width=b;pause1.height=hoch}
-  pauseG.globalCompositeOperation="copy";pauseG.drawImage(cv,0,oben,b,hoch,0,0,b,hoch);
+  pauseG.globalCompositeOperation="copy";pauseG.drawImage(cv,li,oben,b,hoch,0,0,b,hoch);
   g.save();g.setTransform(1,0,0,1,0,0);
-  for(let i=0;i<n;i++){const y=i*s,z=Math.min(s,hoch-y);if(z>0)g.drawImage(pause1,0,y,b,z,Math.sin(t*5+i*1.1)*1.5*dpr*Math.sin(i/n*Math.PI),oben+y,b,z)}
+  for(let i=0;i<n;i++){const y=i*s,z=Math.min(s,hoch-y);if(z>0)g.drawImage(pause1,0,y,b,z,Math.sin(t*5+i*1.1)*1.5*dpr*Math.sin(i/n*Math.PI)+li,oben+y,b,z)}
   g.restore();
 }
 function ball(x,y,r,dreh){
@@ -823,6 +852,11 @@ function buffet(x,y,s,t){
   tE(g,"#fff",24,-43,18,4);teil(g,"#ff8fb0",q=>{q.moveTo(12,-44);q.lineTo(15,-60);q.lineTo(33,-60);q.lineTo(36,-44);q.closePath()});g.fillStyle="#7a1730";g.fillRect(14,-61,20,4);tE(g,"#e2332f",24,-65,3.6);
   teil(g,"#58b04a",q=>{q.arc(0,-44,11,Math.PI,0);q.closePath()});ell(g,"#e2433f",0,-45,7,5);g.restore();
 }
+
+function zielgurke(x,y,r){g.fillStyle="#c9ec9a";g.strokeStyle="#2f7a35";g.lineWidth=r*.24;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();g.fillStyle="#6fae4a";for(let i=0;i<6;i++){const w=i/6*TAU;g.beginPath();g.ellipse(x+Math.cos(w)*r*.48,y+Math.sin(w)*r*.48,r*.17,r*.09,w,0,TAU);g.fill()}}
+const hechtSeite=new WeakMap(); // wohin Luigi springt, gemerkt nur fürs Malen
+function luigiHecht(K){const L=K.L;if(!L.hechtet)return 0;if(!hechtSeite.has(L))hechtSeite.set(L,Math.sign(L.ziel-L.x)||1);return K.stufe==="flug"||K.t<.8?hechtSeite.get(L)*.9:0}
+const luigiArt=(K,h,t)=>({t,hecht:h,hat:K.erg==="gehalten",jubel:K.erg&&K.erg!=="tor",traurig:K.erg==="tor",iss:K.stufe==="vor"||K.stufe==="richtung"&&t%4<1.4});
 
 /* ---------- Elfmeter und Freistoß: Blick von hinten auf den Schützen ---------- */
 function kamera(K){
@@ -860,17 +894,16 @@ function malSchuss(S,K,t){
   if(hinter)ballP();
   wurst(Math.max(6,a.s*.26),c.x,c.y,a.x,a.y,b.x,b.y,e.x,e.y);
   // Luigi Buffet
-  {if(L.hechtet&&!L.richtung)L.richtung=Math.sign(L.ziel-L.x)||1;
-   const h=L.hechtet&&(K.stufe==="flug"||K.t<.8)?L.richtung*.9:0,lx=L.x-h*.6,p=P(lx,.3,Math.max(0,L.h*.7)),u=P(L.x,.3),s=p.s*2.25/125;
+  {const h=luigiHecht(K),lx=L.x-h*.6,p=P(lx,.3,Math.max(0,L.h*.7)),u=P(L.x,.3),s=p.s*2.25/125;
    schatten(u.x,u.y,p.s*1);g.save();g.translate(p.x,p.y);g.scale(s,s);
-   malLuigi(g,{t,hecht:h,hat:K.erg==="gehalten",jubel:K.erg&&K.erg!=="tor",traurig:K.erg==="tor",iss:K.stufe==="vor"||K.stufe==="richtung"&&t%4<1.4});g.restore()}
+   malLuigi(g,luigiArt(K,h,t));g.restore()}
   // Zielhilfe: zeigt, wohin der Ball fliegen würde
   const ziel=K.mensch>=0&&WERT[K.stufe];
   if(ziel){
     const kk=K.stufe==="kraft"?K.k:.52,bb=bahn(K,K.w,K.c,kk),gut=!trifftMauer(K,bahn(K,K.w,K.c,.62));
     for(let i=1;i<=16;i++){const q=bb.bei(bb.T*i/17),p=P(q.x,q.d,.06);g.fillStyle=gut?"#fffdf0":"#ff8a6b";g.strokeStyle="#3a1236";g.lineWidth=1.5;g.beginPath();g.ellipse(p.x,p.y,p.s*.13+1.4,p.s*.065+1,0,0,TAU);g.fill();g.stroke()}
     const p=P(bb.xZ,0,bb.hZ),r=Math.max(9,p.s*.36);
-    g.fillStyle="#c9ec9a";g.strokeStyle="#2f7a35";g.lineWidth=r*.24;g.beginPath();g.arc(p.x,p.y,r,0,TAU);g.fill();g.stroke();g.fillStyle="#6fae4a";for(let i=0;i<6;i++){const w=i/6*TAU;g.beginPath();g.ellipse(p.x+Math.cos(w)*r*.48,p.y+Math.sin(w)*r*.48,r*.17,r*.09,w,0,TAU);g.fill()}
+    zielgurke(p.x,p.y,r);
   }
   // Mauer aus schmelzenden Schneemännern
   const mauer=()=>{if(!K.mauer)return;const m=K.mauer,n=3,b1=(m.x1-m.x0)/n,rest=m.h/1.95;for(let i=0;i<n;i++){const p=P(m.x0+b1*(i+.5),m.d);g.save();g.translate(p.x,p.y);const w=p.s*b1*1.12/50;g.scale(w,p.s*m.h/72);malSchneemann(g,rest,i,t);g.restore()}};
@@ -952,7 +985,7 @@ function malMini(S,M,t){
   const pfosten=()=>wurst(Math.max(5,s*.34),a,y0,a,yh,b,yh,b,y0);
   for(const [y,f] of dinge){if(!torDa&&y>=0){pfosten();torDa=true}f()}if(!torDa)pfosten();
   // Pupswolken
-  wolken=wolken.filter(w=>w.t>0);for(const w of wolken){w.t-=.016;const u=1-w.t/w.d;g.globalAlpha=Math.min(1,w.t*2);for(let k=0;k<5;k++){g.fillStyle=k%2?"#cde88f":"#e2f5b0";g.beginPath();g.arc(X(w.x)+Math.cos(k*1.3)*s*(.7+u*1.8),Y(w.y)-s*.8+Math.sin(k*1.3)*s*(.4+u),s*(.6+u*.7),0,TAU);g.fill()}g.globalAlpha=1}
+  for(const w of wolken){const u=1-w.t/w.d;g.globalAlpha=Math.min(1,w.t*2);for(let k=0;k<5;k++){g.fillStyle=k%2?"#cde88f":"#e2f5b0";g.beginPath();g.arc(X(w.x)+Math.cos(k*1.3)*s*(.7+u*1.8),Y(w.y)-s*.8+Math.sin(k*1.3)*s*(.4+u),s*(.6+u*.7),0,TAU);g.fill()}g.globalAlpha=1}
   flimmern(ob-gr,ob+s*3,t);
 }
 
@@ -967,6 +1000,246 @@ function malTafel(c,drin,raus,{pokal=false,t=1}={}){
   const n=drin.length+raus.length,dx=Math.min(92,(b-30)/n),s=Math.min(1.12,dx/74+.1);let x=b/2-dx*(n-1)/2;
   for(const w of drin){auf(w,x,h-18,s,{t:t+w*.3,jubel:true});x+=dx}
   for(const w of raus){auf(w,x,h-12,s*.86,{t,traurig:true});x+=dx}
+}
+
+/* ============ ICH-SICHT ============ Dieselbe Partie aus den Augen der Spielfigur. Hier wird nur gemalt und nichts am Spielstand geändert */
+let ichSicht=true;try{ichSicht=localStorage.getItem("pupspokal-sicht")!=="klassisch"}catch(e){}
+let KAM={M:null,sp:[null,null],zu:null};      // Blickrichtungen: Spieler 1, Spieler 2, Zuschauer
+const kamNeu=M=>{KAM={M,sp:[null,null],zu:null}};
+const fremderJubel=(M,p)=>M.stand==="jubel"&&M.jubel!==p;
+function blickVon(M,p){if(KAM.M!==M)kamNeu(M);return KAM.sp[p.mensch]||(KAM.sp[p.mensch]=neuerBlick(M,p))}
+const PLATZ_ZU={x:20,y:31.2,h:4.2};           // Zuschauerplatz an der Eckfahne
+function zuZiel(M){const z=M.stand==="jubel"&&M.jubel?M.jubel:{x:mix(MITTE,M.ball.x,.65),y:mix(6,M.ball.y,.65)};return richtungZu(PLATZ_ZU,z.x,z.y)}
+function blickZu(M){if(KAM.M!==M)kamNeu(M);return KAM.zu||(KAM.zu={a:zuZiel(M),v:0})}
+/* läuft im festen Zeitschritt mit, damit die Steuerung überall gleich reagiert */
+function kameraZug(Q){
+  const M=Q.mini;if(!ichSicht||!M||Q.phase!=="mini")return;
+  for(const p of M.akt)if(p.mensch>=0){if(fremderJubel(M,p))KAM.sp[p.mensch]=null;else blickSchritt(blickVon(M,p),M,p,ruhig)}
+  drehe(blickZu(M),zuZiel(M),ruhig?.35:.8,.06);
+}
+
+/* ---------- Werkzeug: Flächen und Striche im Raum, vorn sauber abgeschnitten ---------- */
+function raum(C,ecken){ // Ecken [x,y,z] zu Bildpunkten, alles hinter dem Auge fällt weg
+  const aus=[],n=ecken.length;
+  for(let i=0;i<n;i++){
+    const a=ecken[i],b=ecken[(i+1)%n],da=C.tief(a[0],a[1]),db=C.tief(b[0],b[1]);
+    if(da>=NAH)aus.push(C.P(a[0],a[1],a[2]));
+    if(da>=NAH!==db>=NAH){const u=(NAH-da)/(db-da);aus.push(C.P(mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u)))}
+  }
+  return aus;
+}
+function weg3(C,ecken){const q=raum(C,ecken);if(q.length<3)return false;g.beginPath();for(const p of q)g.lineTo(p.x,p.y);g.closePath();return true}
+const flaeche3=(C,c,...ecken)=>{if(weg3(C,ecken)){g.fillStyle=c;g.fill()}};
+const boden=(C,c,x0,y0,x1,y1)=>flaeche3(C,c,[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]);
+function linie3(C,x0,y0,x1,y1,b=.13){const l=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/l*b/2,ny=(x1-x0)/l*b/2;flaeche3(C,"#fffdf0",[x0+nx,y0+ny,0],[x1+nx,y1+ny,0],[x1-nx,y1-ny,0],[x0-nx,y0-ny,0])}
+function strecke(C,a,b){ // Anfang und Ende im Bild oder null
+  const da=C.tief(a[0],a[1]),db=C.tief(b[0],b[1]);if(da<NAH&&db<NAH)return null;
+  const s=(p,q,dp,dq)=>{if(dp>=NAH)return C.P(...p);const u=(NAH-dp)/(dq-dp);return C.P(mix(p[0],q[0],u),mix(p[1],q[1],u),mix(p[2],q[2],u))};
+  return [s(a,b,da,db),s(b,a,db,da)];
+}
+
+/* ---------- Stadion ---------- */
+const STADION={mini:{x0:-3.6,x1:29.6,y0:-5.2,y1:33.5,m:MITTE,halb:TOR_HALB,hoch:2.8},schuss:{x0:-17,x1:17,y0:-6,y1:29,m:0,halb:TOR_B,hoch:TOR_O}};
+const RAENGE=7,RANG_T=1.35,RANG_H=1.12;
+function stadion(C,A,R,t){ // R = Bildausschnitt {l,r,o,u}
+  const b=R.r-R.l,v=g.createLinearGradient(0,R.o,0,C.hor);v.addColorStop(0,"#f58a3c");v.addColorStop(.6,"#ffc56b");v.addColorStop(1,"#ffe6ac");g.fillStyle=v;g.fillRect(R.l,R.o,b,C.hor-R.o+2);
+  const sw=winkel(.42-C.a);if(Math.abs(sw)<1.2)sonne(C.cx+Math.tan(sw)*C.f,C.hor-C.f*.52,Math.min(46,C.f*.09),t);
+  g.fillStyle="#72b545";g.fillRect(R.l,C.hor,b,R.u-C.hor);
+  const ring=o=>[[A.x0-o,A.y0-o],[A.x1+o,A.y0-o],[A.x1+o,A.y1+o],[A.x0-o,A.y1+o]];
+  for(let k=RAENGE-1;k>=0;k--){
+    const o=.7+k*RANG_T,z=.75+k*RANG_H,E=ring(o);
+    for(let w=0;w<4;w++){const a=E[w],e=E[(w+1)%4];flaeche3(C,(k+w)%2?"#8a4a7a":"#a05a8c",[...a,z-1.2],[...e,z-1.2],[...e,z+RANG_H*1.15],[...a,z+RANG_H*1.15])}
+    for(let w=0;w<4;w++){
+      const a=E[w],e=E[(w+1)%4],l=Math.hypot(e[0]-a[0],e[1]-a[1]),n=Math.floor(l/1.3);
+      for(let i=0;i<n;i++){
+        const u=(i+.5+(k%2)*.5)/n;if(u>=1)continue;const x=mix(a[0],e[0],u),y=mix(a[1],e[1],u);if(C.tief(x,y)<1.2)continue;
+        const p=C.P(x,y,z),gr=p.s*1.42;if(p.x<R.l-gr||p.x>R.r+gr||p.y-gr*2>R.u||p.y<R.o)continue;gurke(p.x,p.y,gr,i+k*53+w*17,t,g,(i+w*31)*52);
+      }
+    }
+  }
+  const E=ring(0);for(let w=0;w<4;w++){
+    const a=E[w],e=E[(w+1)%4],l=Math.hypot(e[0]-a[0],e[1]-a[1]),n=Math.round(l/2.6);
+    flaeche3(C,"#fff6e0",[...a,0],[...e,0],[...e,1],[...a,1]);
+    for(let i=0;i<n;i+=2){const p=[mix(a[0],e[0],i/n),mix(a[1],e[1],i/n)],q=[mix(a[0],e[0],(i+1)/n),mix(a[1],e[1],(i+1)/n)];flaeche3(C,"#ee5b93",[...p,0],[...q,0],[...q,1],[...p,1])}
+  }
+}
+function halme(C,R,A){ // Grasbüschel an festen Stellen, daran merkt man das Laufen
+  g.strokeStyle="#5da23b";g.lineCap="round";const cx=Math.round(C.x/1.7),cy=Math.round(C.y/1.7);
+  for(let i=-7;i<=7;i++)for(let k=-7;k<=7;k++){
+    const a=cx+i,b=cy+k,x=(a+kreisig(a*3.1+b*7.7)-.5)*1.7,y=(b+kreisig(a*5.3+b*2.9)-.5)*1.7,d=C.tief(x,y);
+    if(d<1||d>11||x<A.x0||x>A.x1||y<.4||y>A.y1||Math.hypot(x-A.m,y)<KUECHE+.4)continue;const p=C.P(x,y),s=p.s*.13;if(p.x<R.l||p.x>R.r)continue;
+    g.globalAlpha=klemm((11-d)/5,0,.8);g.lineWidth=Math.max(1,p.s*.022);g.beginPath();g.moveTo(p.x-s,p.y-s*.9);g.lineTo(p.x-s*.3,p.y);g.lineTo(p.x,p.y-s*1.4);g.moveTo(p.x-s*.1,p.y);g.lineTo(p.x+s,p.y-s*.8);g.stroke();
+  }
+  g.globalAlpha=1;
+}
+/* Netz zuerst, dann was dahinter liegt, dann das Wurstgestell */
+function netz3(C,A,t,wackel=0){
+  const h=A.hoch,l=A.m-A.halb,r=A.m+A.halb,hy=-1.9,hz=h*.8;g.lineCap="round";
+  flaeche3(C,"#3a123626",[l+.3,hy,0],[r-.3,hy,0],[r-.3,hy,hz],[l+.3,hy,hz]);
+  const s=(a,b)=>{const q=strecke(C,a,b);if(!q)return;g.strokeStyle="#ffe08a";g.lineWidth=klemm((q[0].s+q[1].s)*.02,1.1,5);g.beginPath();g.moveTo(q[0].x,q[0].y);g.lineTo(q[1].x,q[1].y);g.stroke()};
+  const w=(k,z)=>wackel*Math.sin(k*1.9+z*5+t*30);
+  for(let i=0;i<=12;i++){const u=i/12,x=mix(l,r,u),x1=mix(l+.3,r-.3,u);s([x,0,h],[x1,hy,hz]);for(let k=0;k<4;k++)s([x1+w(i,k),hy,hz*(1-k/4)],[x1+w(i,k+1),hy,hz*(1-(k+1)/4)])}
+  for(let k=0;k<5;k++){const z=hz*(1-k/5),zv=h*(1-k/5);s([l+.3,hy,z],[r-.3,hy,z]);s([l,0,zv],[l+.3,hy,z]);s([r,0,zv],[r-.3,hy,z])}
+}
+function gestell3(C,A){
+  const l=A.m-A.halb,r=A.m+A.halb,h=A.hoch;
+  for(const lage of [0,1,2])for(const [a,b] of [[[l,0,0],[l,0,h]],[[r,0,0],[r,0,h]],[[l,0,h],[r,0,h]]]){
+    const q=strecke(C,a,b);if(!q)continue;const d=klemm(Math.min(q[0].s,q[1].s)*.24,5,60),k=lage===2?d*.18:0;
+    strich(g,[RAND,"#b5532f","#e08a56"][lage],[d+4,d,d*.3][lage],q[0].x-k,q[0].y-k,q[1].x-k,q[1].y-k);
+  }
+}
+const sichtbar=(C,R,x,y,rand=2)=>{const d=C.tief(x,y);if(d<.9)return 0;const p=C.P(x,y);return p.x>R.l-p.s*rand&&p.x<R.r+p.s*rand?klemm((d-.9)/.7,0,1):0}; // ganz nah wird durchsichtig
+const pupswolke=(x,y,s,u,n=6)=>{for(let k=0;k<n;k++){g.fillStyle=k%2?"#cde88f":"#e2f5b0";g.beginPath();g.arc(x+Math.cos(k*1.05)*s*(.5+u*1.5),y-s*.7+Math.sin(k*1.05)*s*(.35+u*.8),s*(.45+u*.6),0,TAU);g.fill()}};
+
+/* ---------- Was man von sich selbst sieht: Schuhe, Ärmel und der Rand der Kopfbedeckung ---------- */
+const ICHTEIL={ // Hose, Schuh, Ärmel, Handschuh, Mütze
+  lieferando:["#3f4f86","#f4c542","#8a63d2","#f4c542","#ef6b8f"],laserluca:["#1f2657","#c9ff3f","#2d3a86","#c9ff3f","#2d3a86"],lionel:["#6d4a2c","#8a5f3a","#1f9a8e","#f2dcae","#c9742a"],
+  kilian:["#3a3a4c","#54c79b","#ee5b93","#54c79b","#54c79b"],ramien:["#35528f","#4a6cb3","#e4553f","#ffe9b8","#5a8fd6"],aleks:["#27456e","#e2553f","#2f78d1","#ffd23f","#9a6a45"],ju8lis7n:["#e6b3cc","#ffd9ec","#35b6c9","#ffd9ec","#35b6c9"],
+};
+function schuh(x,y,s,id,R){const [hose,sch]=ICHTEIL[id];tL(g,hose,s*.62,x+(x-(R.l+R.r)/2)*.12,R.u+s,x,y+s*.3);tE(g,sch,x,y,s*.44,s*.56);strich(g,"#ffffff99",s*.07,x-s*.16,y-s*.02,x+s*.16,y-s*.02);strich(g,"#ffffff99",s*.07,x-s*.17,y+s*.16,x+s*.17,y+s*.16)}
+function haende(id,R,t,s){const [,,arm,hand]=ICHTEIL[id];for(const k of [-1,1]){const w=ruhig?0:Math.sin(t*11+k)*s*.25,x=(R.l+R.r)/2+k*Math.min((R.r-R.l)*.36,s*4.2),y=mix(R.o,R.u,.52)+w;tL(g,arm,s*.62,x+k*s*.9,R.u+s,x,y);tE(g,hand,x,y-s*.25,s*.52,s*.6);tE(g,hand,x-k*s*.46,y,s*.2,s*.34,-k*.6)}}
+/* Die Kopfbedeckung rahmt das Bild oben und an den Seiten */
+function muetze(id,R,o,t){
+  const b=R.r-R.l,h=R.u-o,mx=(R.l+R.r)/2,my=o+h*.56,rx=b*.512,ry=h*.575,q=klemm(Math.min(b,h)*.05,14,34),c=ICHTEIL[id][4],T=ruhig?0:t;
+  const rand=w=>{const x=Math.cos(w),y=Math.sin(w),p=(Math.abs(x)**6+Math.abs(y)**6)**(-1/6);return [mx+x*p*rx,my+y*p*ry]};
+  const W=[];for(let i=0;i<=44;i++)W.push(rand(Math.PI*(1-.06)+i/44*Math.PI*1.12));
+  g.beginPath();g.moveTo(R.l-9,R.o-9);g.lineTo(R.l-9,W[0][1]);for(const p of W)g.lineTo(p[0],p[1]);g.lineTo(R.r+9,W[44][1]);g.lineTo(R.r+9,R.o-9);g.closePath();
+  g.fillStyle=c;g.fill();g.strokeStyle=RAND;g.lineWidth=5;g.stroke();
+  const seite=W.map(p=>[...p,p[0]<mx?-1:1]),ecke=[W];
+  if(id==="lionel")seite.forEach(([x,y,k],i)=>{if(i%2===0)tE(g,i%4?"#c9742a":"#e3a13c",x+k*q*.3,y,q*.75,q*.5,k*(y-my)/h*1.4+Math.sin(T*2+i)*.05)});
+  else if(id==="laserluca")for(const T1 of ecke){strich(g,RAND,q*.42,...T1.flat());const v=g.createLinearGradient(0,o,0,my);["#ff3fa4","#7b4dff","#29e0ff"].forEach((f,i)=>v.addColorStop(i/2,f));strich(g,v,q*.24,...T1.flat())}
+  else if(id==="ju8lis7n")seite.forEach(([x,y],i)=>{if(i%3===1)tE(g,["#ff5c7a","#ffe14d","#9dff6b"][(i+Math.floor(T*2))%3],x,y,q*.26,q*.36)});
+  else if(id==="ramien")for(const k of [-1,1])for(let i=0;i<4;i++){const x=(k<0?R.l:R.r)-k*(q*.35+i*q*.62),l=h*(.24-i*.045);tL(g,"#ffdf82",q*.2,x,o-q,x+Math.sin(T*1.6+i)*3,o+l*.5,x-Math.sin(T*1.6+i)*4,o+l)}
+  else if(id==="aleks")for(const T1 of ecke)strich(g,"#e9cfa6",q*.42,...T1.flat());
+  else if(id==="kilian")for(const T1 of ecke)strich(g,"#e9fff4",q*.36,...T1.flat());
+  else for(const T1 of ecke){strich(g,"#f4c542",q*.3,...T1.flat())}
+}
+const wegzeiger=(R,C,x,y,farbe,k,name)=>{ // Pfeil am Bildrand: k = Seite
+  g.save();g.translate(x,y);tR(g,farbe,-24,-19,48,38,13);g.fillStyle=RAND;g.beginPath();g.moveTo(k*35,0);g.lineTo(k*22,-13);g.lineTo(k*22,13);g.closePath();g.fill();
+  if(name==="ball")ball(-k*3,0,12,0);else{g.font='900 15px "Arial Rounded MT Bold","Trebuchet MS",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle=RAND;g.fillText(name,-k*3,1)}g.restore();
+};
+
+/* ---------- Mini-WM auf Augenhöhe ---------- */
+function malMiniIch(S,M,t){
+  const ich=M.akt.filter(p=>p.mensch>=0&&S.spieler.length).sort((a,b)=>a.mensch-b.mensch),o=platz.o;
+  if(ich.length<2){miniBlick(S,M,t,ich[0]||null,{l:0,r:B,o:0,u:H},o);return}
+  const quer=B>=H*.95,mx=B/2,my=(o+H)/2; // zu zweit: geteilter Bildschirm
+  const teile=quer?[[{l:0,r:mx,o:0,u:H},o],[{l:mx,r:B,o:0,u:H},o]]:[[{l:0,r:B,o:0,u:my},o],[{l:0,r:B,o:my,u:H},my+4]];
+  teile.forEach(([R,ob],i)=>{g.save();g.beginPath();g.rect(R.l,R.o,R.r-R.l,R.u-R.o);g.clip();miniBlick(S,M,t,ich[i],R,ob);
+    text(`Spieler ${ich[i].mensch+1}`,quer?(i?R.r-64:64):64,R.u-24,19,ich[i].mensch?"#7cc4ff":"#ffc629");g.restore()});
+  g.fillStyle=RAND;if(quer)g.fillRect(mx-3,o,6,H-o);else g.fillRect(0,my-3,B,6);
+}
+function miniBlick(S,M,t,p,R,o){
+  const A=STADION.mini,b=R.r-R.l,h=R.u-o,cx=(R.l+R.r)/2,eigen=p&&!fremderJubel(M,p),knapp=!$("touch").hidden&&B<=H*1.15?R.u-150:R.u;let C;
+  if(eigen){const k=blickVon(M,p),hor=o+(knapp-o)*.3;C=kameraBau(p.x-Math.sin(k.a)*AUGE_HINTEN,p.y+Math.cos(k.a)*AUGE_HINTEN,AUGE,k.a,Math.min(b*.86,(knapp-hor)*1.3),cx,hor)}
+  else{const k=blickZu(M),hor=o+h*.27,weit=M.stand==="jubel"?1.35:1;C=kameraBau(PLATZ_ZU.x,PLATZ_ZU.y,PLATZ_ZU.h,k.a,Math.min(b*1.02,h*1.05)*weit,cx,hor)}
+  stadion(C,A,R,t);
+  // Feld
+  boden(C,"#7fc24e",-.5,0,FELD_B+.5,FELD_H+.6);for(let k=1;k<7;k+=2)boden(C,"#8fce5a",-.5,k*4,FELD_B+.5,Math.min(FELD_H+.6,k*4+4));
+  halme(C,R,A);
+  {const bogen=[];for(let i=0;i<=20;i++){const w=i/20*Math.PI;bogen.push([MITTE+Math.cos(w)*KUECHE,Math.sin(w)*KUECHE,0])}
+    g.save();if(M.L.weg)g.globalAlpha=.35;if(weg3(C,bogen)){g.fillStyle="#fff0d2";g.fill();g.clip();for(let a=-6;a<6;a++)for(let c=0;c<6;c++)if((a+c)&1&&Math.hypot(a+.5,c)<KUECHE+1)boden(C,"#f7b98c",MITTE+a,c,MITTE+a+1,c+1)}g.restore();
+    for(let i=0;i<20;i++)linie3(C,bogen[i][0],bogen[i][1],bogen[i+1][0],bogen[i+1][1])}
+  linie3(C,-.5,0,FELD_B+.5,0);linie3(C,-.5,FELD_H+.6,FELD_B+.5,FELD_H+.6);linie3(C,-.5,0,-.5,FELD_H+.6);linie3(C,FELD_B+.5,0,FELD_B+.5,FELD_H+.6);
+  for(let i=0;i<28;i++){const w=i/28*TAU,v=(i+1)/28*TAU;linie3(C,MITTE+Math.cos(w)*4,16+Math.sin(w)*4,MITTE+Math.cos(v)*4,16+Math.sin(v)*4)}
+  // Alles, was steht oder fliegt, von hinten nach vorn
+  const L=M.L,q=M.ball,meiner=eigen&&M.besitzer===p,dinge=[],GR=2.45/115;
+  const dazu=(x,y,f,rand)=>{const a=sichtbar(C,R,x,y,rand);if(a)dinge.push([C.tief(x,y),y,()=>{g.globalAlpha=a;f(C.P(x,y));g.globalAlpha=1}])};
+  const ballMal=()=>{const u=C.P(q.x,q.y),z=C.P(q.x,q.y,q.z+.32);schatten(u.x,u.y,u.s*.32);ball(z.x,z.y,z.s*.34,q.x*1.3+q.y)};
+  if(!meiner)dazu(q.x,q.y+(M.besitzer?.03:0),ballMal);
+  for(const k of [-1,1])dazu(MITTE+k*5.2,-.5,u=>buffet(u.x,u.y,u.s*.018,t),3);
+  {const lx=L.weg?MITTE+6.4:L.x,ly=L.weg?.2:L.y,he=L.sprung>0&&L.wartet<=0&&Math.abs(L.ziel-L.x)>.15?Math.sign(L.ziel-L.x)*.85:0;
+    dazu(lx,ly,u=>{schatten(u.x,u.y,u.s*.8);g.save();g.translate(u.x,u.y);g.scale(u.s*GR*.95,u.s*GR*.95);malLuigi(g,{t,hecht:he*(C.cs<0?-1:1),hat:L.hat>0,iss:L.weg,traurig:M.stand==="jubel"});g.restore()})}
+  M.weiter.forEach((w,k)=>dazu(MITTE+(k%2?1:-1)*(7.9+(k>>1)*2.1),-1.4,u=>figur(FIGUREN[w].id,u.x,u.y,u.s*GR*.9,{t:t+k*.4,jubel:true})));
+  for(const a of M.akt)if(!(eigen&&a===p))dazu(a.x,a.y,u=>{
+    const v=Math.hypot(a.vx,a.vy),kr=M.krank&&M.krank.p===a,halt=kr&&M.krank.stufe==="halt",s=u.s,vor=a.bx*C.sn-a.by*C.cs,seit=a.bx*C.cs+a.by*C.sn,kopf=u.y-s*2.95,gr=klemm(s*.3,13,30);
+    schatten(u.x,u.y,s*.7);
+    if(a.mensch>=0){g.strokeStyle=a.mensch?"#1f7fd0":"#ffc629";g.lineWidth=Math.max(3,s*.1);g.beginPath();g.ellipse(u.x,u.y,s*.85,s*.27,0,0,TAU);g.stroke()}
+    if(a.wind>0)pupswolke(u.x,u.y,s*.4,.3,3);
+    g.save();g.translate(u.x,u.y);if(a.sprung>0)g.rotate(.35*(Math.sign(seit)||1));g.scale(s*GR,s*GR);
+    malFigur(g,FIGUREN[a.wer].id,{t:t+a.wer*.37,lauf:v>.6&&!halt?a.lauf:undefined,rueck:vor>.6&&v>.6&&M.stand==="spiel"&&!halt,blick:klemm(seit,-1,1),jubel:M.jubel===a,krank:kr});g.restore();
+    if(M.jubel===a)pupswolke(u.x,u.y,s*.5,klemm(1-M.uhr/2,0,1));
+    if(kr)text(halt?(a.mensch>=0?"STILLHALTEN!":"Hält still!"):"Grummel…",u.x,kopf,gr,"#ffe14d");else if(a.mensch>=0&&M.stand!=="jubel")text(a.mensch?"2":"1",u.x,kopf,gr,a.mensch?"#7cc4ff":"#ffc629");
+  });
+  dinge.sort((a,c)=>c[0]-a[0]);
+  netz3(C,A,t,M.stand==="jubel"&&!ruhig?Math.max(0,M.uhr-1.2)*.12:0);for(const d of dinge)if(d[1]<0)d[2]();gestell3(C,A);for(const d of dinge)if(d[1]>=0)d[2]();
+  flimmern(C.hor-26,C.hor+22,t,R);
+  if(eigen)ichDazu(S,M,p,C,R,o,knapp,t);
+  else if(S.spieler.length&&M.stand!=="jubel"&&M.weiter.some(w=>S.spieler.includes(w)))text("Weiter! Du schaust jetzt vom Spielfeldrand zu",cx,o+22,klemm(b/26,13,20));
+}
+function ichDazu(S,M,p,C,R,o,u,t){
+  const id=FIGUREN[p.wer].id,b=R.r-R.l,cx=C.cx,s=klemm(Math.min(b,u-o)*.13,38,84),v=Math.hypot(p.vx,p.vy),kr=M.krank&&M.krank.p===p,halt=kr&&M.krank.stufe==="halt",q=M.ball,mein=M.besitzer===p,jub=M.jubel===p;
+  const grund=u-s*.35,lauf=v>.6&&!halt?Math.sin(p.lauf):0,rutsch=p.sprung>0;
+  if(p.wind>0||jub)pupswolke(cx,u+s*.2,s*(jub?1.3:.8),jub?klemm(1-M.uhr/2,0,1):.5,jub?7:4);
+  for(const k of [-1,1]){const hoch=Math.max(0,lauf*k),vor=rutsch&&k>0;schuh(cx+k*s*(vor?.25:halt?.5:.95),grund-hoch*s*.5-(vor?s*1.1:0),s,id,R)}
+  if(mein){ // Ball am Fuß
+    const w=klemm(p.hatSeit/.16,0,1),z=C.P(q.x,q.y,q.z+.32),x=mix(klemm(z.x,R.l+30,R.r-30),cx+lauf*s*.18+klemm(p.vx*C.cs+p.vy*C.sn,-7,7)*s*.03,w),y=mix(klemm(z.y,C.hor,grund),grund-s*.75-Math.abs(lauf)*s*.12,w);
+    schatten(x,y+s*.42,s*.45);ball(x,y,s*.5,p.lauf*.9);
+  }
+  if(jub)haende(id,R,t,s);
+  muetze(id,R,o,t);
+  // Wegweiser zu Ball und Tor
+  if(M.stand!=="jubel"){
+    const zeig=(x,y,z,name,farbe,versatz)=>{
+      const w=winkel(richtungZu(C,x,y)-C.a),e=C.P(x,y,z),drin=Math.abs(w)<1.3&&e.x>R.l+44&&e.x<R.r-44,hue=ruhig?0:Math.abs(Math.sin(t*4))*5;
+      if(drin){const y1=Math.max(o+26,e.y-hue);if(name!=="ball")text(name,e.x,y1-20,17,farbe);g.fillStyle=farbe;g.strokeStyle=RAND;g.lineWidth=3;g.beginPath();g.moveTo(e.x-10,y1-11);g.lineTo(e.x+10,y1-11);g.lineTo(e.x,y1+3);g.closePath();g.stroke();g.fill()}
+      else{const k=w<0?-1:1;wegzeiger(R,C,k<0?R.l+42:R.r-42,Math.min(C.hor+versatz,u-60),farbe,k,name)}
+    };
+    zeig(MITTE,0,3.2,"Tor","#ffc629",26);if(!mein)zeig(q.x,q.y,M.besitzer?3.1:q.z+1,"ball","#9dff6b",76);
+    if(mein)for(const a of M.akt)if(a!==p&&abst(a,p)<4){const w=winkel(richtungZu(C,a.x,a.y)-C.a),e=C.P(a.x,a.y);if(Math.abs(w)>1.3||e.x<R.l||e.x>R.r)wegzeiger(R,C,w<0?R.l+42:R.r-42,Math.min(C.hor+126,u-60),"#ff8a6b",w<0?-1:1,"!")}
+  }
+  if(kr){ // Durchfall: groß in der Mitte, alles Wichtige auf einen Blick
+    const br=Math.min(330,b-60),y=o+(u-o)*.2,gr=klemm(b*.062,20,38),x=cx-br/2,rest=M.krank.t;
+    const v=g.createRadialGradient(cx,(o+u)/2,Math.min(b,u-o)*.32,cx,(o+u)/2,Math.max(b,u-o)*.68);v.addColorStop(0,"#a9b83a00");v.addColorStop(1,halt?"#7d8a1fcc":"#a9b83a88");g.fillStyle=v;g.fillRect(R.l,R.o,b,R.u-R.o);
+    for(let k=0;k<5;k++){const f=ruhig?.4:(t*.7+k/5)%1;g.globalAlpha=1-f;bogen(g,"#5d6b12",5,cx+(k-2)*s*.62+Math.sin(f*6)*5,u-s*.6-f*s*1.5,s*.16,.5,1.7)}g.globalAlpha=1;
+    if(halt){
+      text("STILLHALTEN!",cx,y,gr,"#ffe14d");g.fillStyle=RAND;g.beginPath();g.roundRect(x-6,y+gr*.8,br+12,82,16);g.fill();
+      const zeile=(n,y0,w,f)=>{g.font='900 15px "Arial Rounded MT Bold","Trebuchet MS",sans-serif';g.textAlign="left";g.textBaseline="middle";g.fillStyle="#fff6e0";g.fillText(n,x+8,y0+9);g.beginPath();g.roundRect(x+104,y0,br-112,18,9);g.fill();if(w>0){g.fillStyle=f;g.beginPath();g.roundRect(x+104,y0,Math.max(12,(br-112)*klemm(w,0,1)),18,9);g.fill()}};
+      zeile(`Noch ${Math.max(0,rest).toFixed(1).replace(".",",")} s`,y+gr*.8+14,rest/DURCHFALL_STILL,"#6cc04a");zeile("Hose voll",y+gr*.8+48,p.hose,"#b5702f");
+    }else{text("Grummel… Gleich stillhalten!",cx,y,gr*.72,"#ffe14d")}
+  }
+}
+
+/* ---------- Elfmeter und Freistoß: selbst am Ball oder als Zuschauer an der Linie ---------- */
+function schussKamera(K,zu){
+  const flach=H<480,h=platz.u-platz.o,quer=B>H*1.15;
+  if(zu){ // steht schräg hinter dem Schützen, damit Schütze, Mauer und Tor zusammen im Bild sind
+    const k=K.x0>0?-1:1,p=quer?{x:k*9,y:K.D+8}:{x:K.x0+k*2.4,y:K.D+7},w=[richtungZu(p,K.x0-k*2.3,K.D+.5),richtungZu(p,-k*(TOR_B+.6),0),richtungZu(p,k*(TOR_B+.6),0)],l=Math.min(...w),r=Math.max(...w);
+    return kameraBau(p.x,p.y,3.3,(l+r)/2,Math.min(B/2/Math.tan((r-l)/2+.05),h*1.45),B/2,platz.o+h*.36);
+  }
+  const frei=K.art==="frei",zur=frei?4.2:3.1,auge=frei?2:1.85,hor=platz.o+h*(flach?.3:.29),y1=platz.u-(flach?44:quer?136:138),a=richtungZu({x:K.x0,y:K.D},0,0);
+  return kameraBau(K.x0-Math.sin(a)*zur,K.D+Math.cos(a)*zur,auge,a,Math.min((y1-hor)*zur/auge,B*(frei?2.1:1.32)),B/2,hor);
+}
+function malSchussIch(S,K,t){
+  const zu=K.mensch<0,C=schussKamera(K,zu),A=STADION.schuss,R={l:0,r:B,o:0,u:H},L=K.L,q=K.ball,tor=K.erg==="tor",dinge=[],GR=2.25/118;
+  stadion(C,A,R,t);boden(C,"#7fc24e",A.x0,A.y0,A.x1,A.y1);for(let d=-4.4,i=0;d<A.y1;d+=2.2,i++)if(i%2)boden(C,"#8fce5a",A.x0,d,A.x1,Math.min(A.y1,d+2.2));
+  linie3(C,-16,0,16,0);linie3(C,-9,0,-9,5.5);linie3(C,9,0,9,5.5);linie3(C,-9,5.5,9,5.5);
+  const dazu=(x,y,f,rand)=>{const a=sichtbar(C,R,x,y,rand);if(a)dinge.push([C.tief(x,y),y,()=>{g.globalAlpha=a;f(C.P(x,y));g.globalAlpha=1}])};
+  for(const k of [-1,1])dazu(k*6.6,-.6,p=>buffet(p.x,p.y,p.s*.022,t),3);
+  const fliegt=K.stufe==="flug"||K.stufe==="ende";
+  dazu(q.x,K.erg==="gehalten"?Math.max(q.d,.45):q.d,()=>{const u=C.P(q.x,q.d),p=C.P(q.x,q.d,q.h);schatten(u.x,u.y,u.s*BALL*1.2);ball(p.x,p.y,p.s*BALL*1.12,fliegt&&K.erg!=="gehalten"?t*14:0)});
+  {const h=luigiHecht(K);dazu(L.x-h*.6,.3,()=>{const p=C.P(L.x-h*.6,.3,Math.max(0,L.h*.7)),u=C.P(L.x,.3),s=p.s*2.25/125;schatten(u.x,u.y,p.s);g.save();g.translate(p.x,p.y);g.scale(s,s);malLuigi(g,luigiArt(K,h,t));g.restore()})}
+  if(K.mauer){const m=K.mauer,b1=(m.x1-m.x0)/3;for(let i=0;i<3;i++)dazu(m.x0+b1*(i+.5),m.d,p=>{g.save();g.translate(p.x,p.y);g.scale(p.s*b1*1.12/50,p.s*m.h/72);malSchneemann(g,m.h/1.95,i,t);g.restore()})}
+  const lauf=K.stufe==="flug"?Math.min(1,K.t*6):fliegt?1:0,id=FIGUREN[K.wer].id;
+  if(zu){const k=C.x>K.x0?-1:1;dazu(K.x0+k*(1.15-.5*lauf),K.D+.55-.35*lauf,p=>{schatten(p.x,p.y,p.s*.75);if(tor)pupswolke(p.x,p.y,p.s*.6,Math.min(1,K.t*.9));figur(id,p.x,p.y,p.s*GR,{t,rueck:!fliegt||K.stufe==="flug",lauf:K.stufe==="flug"?K.t*16:undefined,jubel:tor,traurig:K.erg&&!tor})})}
+  dinge.sort((a,c)=>c[0]-a[0]);
+  netz3(C,A,t,tor&&!ruhig?Math.max(0,1-K.t*1.2)*.12:0);for(const d of dinge)if(d[1]<0)d[2]();gestell3(C,A);for(const d of dinge)if(d[1]>=0)d[2]();
+  flimmern(C.hor-26,C.hor+22,t,R);
+  if(zu)return;
+  // Zielhilfe liegt über der Mauer, sonst sähe man sie von hier unten nicht
+  const an=WERT[K.stufe];
+  if(an){
+    const bb=bahn(K,K.w,K.c,K.stufe==="kraft"?K.k:.52),gut=!trifftMauer(K,bahn(K,K.w,K.c,.62));
+    for(let i=2;i<=16;i++){const v=bb.bei(bb.T*i/17),p=C.P(v.x,v.d,.06);g.fillStyle=gut?"#fffdf0":"#ff8a6b";g.strokeStyle=RAND;g.lineWidth=1.5;g.beginPath();g.ellipse(p.x,p.y,Math.min(9,p.s*.1+1.6),Math.min(5,p.s*.05+1.2),0,0,TAU);g.fill();g.stroke()}
+    const p=C.P(bb.xZ,0,bb.hZ);zielgurke(p.x,p.y,Math.max(9,p.s*.36));
+  }
+  // Schuhe am unteren Rand, der rechte holt aus und schießt
+  const s=klemm(Math.min(B*.13,(platz.u-platz.o)*.13),36,80),fuss=C.P(C.x+C.sn*(C.tief(K.x0,K.D)),C.y-C.cs*(C.tief(K.x0,K.D))),grund=fuss.y+s*.85,tritt=K.stufe==="flug"?Math.sin(Math.min(1,K.t*4)*Math.PI):0;
+  if(tor)pupswolke(B/2,H,s*1.3,Math.min(1,K.t*.9),7);
+  schuh(B/2-s*1.15,grund,s,id,R);schuh(B/2+s*(1.15-tritt*.8),grund-tritt*s*1.5,s,id,R);
+  if(tor)haende(id,R,t,s);
+  muetze(id,R,platz.o,t);
+  if(an)balken(K);
 }
 
 /* ============ TON ============ Alles wird live gerechnet, es gibt keine Tondateien */
@@ -1158,9 +1431,9 @@ function karten(){
   const text=w=>{const f=FIGUREN[w],k=Math.max(f.tempo,f.schuss,f.kampf),n=pokale[f.id]||0;return `<b>${f.name}</b><br>${f.satz} Stärke: ${k===f.tempo?"flinke Beine":k===f.schuss?"strammer Schuss":"kräftiger Bauch"}.${n?` Pupspokale: ${n}.`:""}`};
   $("wer").innerHTML=zwei?`<b>Spieler ${wahlDran+1} wählt</b><br>1: ${NAME(wahl[0])}, 2: ${NAME(wahl[1])}`:text(wahl[0]);
   $("m1").setAttribute("aria-pressed",!zwei);$("m2").setAttribute("aria-pressed",zwei);
-  $("tasten").innerHTML=zwei?"Spieler 1: <kbd>WASD</kbd> und <kbd>Leertaste</kbd>. Spieler 2: <kbd>Pfeile</kbd> und <kbd>Enter</kbd>. <kbd>P</kbd> Pause, <kbd>M</kbd> Ton."
+  $("tasten").innerHTML=zwei?"Spieler 1: <kbd>WASD</kbd> und <kbd>Leertaste</kbd>. Spieler 2: <kbd>Pfeile</kbd> und <kbd>Enter</kbd>. <kbd>P</kbd> Pause, <kbd>M</kbd> Ton, <kbd>V</kbd> Sicht."
     :tipp?"Beim Schießen auf den Bildschirm tippen, wenn die Nadel gut steht. In der Mini-WM links laufen, rechts schießen oder grätschen."
-    :"Laufen: <kbd>Pfeile</kbd> oder <kbd>WASD</kbd>. Schießen und grätschen: <kbd>Leertaste</kbd>. <kbd>P</kbd> Pause, <kbd>M</kbd> Ton.";
+    :"Laufen: <kbd>Pfeile</kbd> oder <kbd>WASD</kbd>. Schießen und grätschen: <kbd>Leertaste</kbd>. <kbd>P</kbd> Pause, <kbd>M</kbd> Ton, <kbd>V</kbd> Sicht.";
 }
 function modus(z){zwei=z;wahlDran=0;if(z&&wahl[0]===wahl[1])wahl[1]=(wahl[0]+1)%7;karten()}
 function neueDemo(){demo=neuesTurnier({spieler:[],seed:Math.floor(Math.random()*1e9),durchfall:0});demo.schuss=null;starteMini(demo)}
@@ -1171,12 +1444,15 @@ function eingabe(p){
   const an=l=>zwei?tasten.has(l[p?0:1]):l.some(c=>tasten.has(c));
   let x=(an(RECHTS)?1:0)-(an(LINKS)?1:0),y=(an(RUNTER)?1:0)-(an(HOCH)?1:0);
   if(!p&&stick.id!==null&&(stick.x||stick.y)){x=stick.x;y=stick.y}
-  return {x,y,schuss:druck[p]};
+  const M=S.mini,q=ichSicht&&S.phase==="mini"&&M.stand==="spiel"&&M.akt.find(a=>a.mensch===p);
+  if(!q)return {x,y,schuss:druck[p]};
+  return {...zumFeld(blickVon(M,q).a,x,y),schuss:druck[p],ecke:Math.abs(x)>.35?Math.sign(x):0}; // in der Ich-Sicht zählt, was man im Bild sieht
 }
 const feuern=p=>{if(!S||offen)return;if(menschDran(S))druck[p]=true;else vorspulen()};
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;
   if(c==="KeyM"&&!e.repeat){tonAn();tonSchalten();return}
+  if(c==="KeyV"&&!e.repeat){sichtWechseln();return}
   if((c==="KeyP"||c==="Escape")&&!e.repeat){if(offen==="pause")weiterspielen();else pausieren();return}
   if(offen){
     tonAn();if(offen!=="menu"||e.repeat)return;
@@ -1208,6 +1484,10 @@ for(const n of ["pointerup","pointercancel","lostpointercapture"])st.addEventLis
 $("feuer").addEventListener("pointerdown",e=>{e.preventDefault();$("feuer").classList.add("on");feuern(0)});
 for(const n of ["pointerup","pointercancel","pointerleave"])$("feuer").addEventListener(n,()=>$("feuer").classList.remove("on"));
 function tonSchalten(){stumm=!stumm;if(mische)mische.gain.value=stumm?0:.6;$("bTon").textContent=stumm?"Ton aus":"Ton an";altHud="";hud()}
+/* Umschalten ändert nur das Bild: Spielstand, gedrückte Tasten und Joystick bleiben, wie sie sind */
+function sichtKnoepfe(){for(const b of document.querySelectorAll(".sicht"))b.textContent=ichSicht?"Sicht: Ich":"Sicht: Klassisch"}
+function sichtWechseln(){ichSicht=!ichSicht;KAM.M=null;try{localStorage.setItem("pupspokal-sicht",ichSicht?"ich":"klassisch")}catch(e){}sichtKnoepfe();messen()}
+for(const b of document.querySelectorAll(".sicht"))b.onclick=()=>{b.blur();sichtWechseln()};
 $("bTon").onclick=()=>{tonSchalten();$("bTon").blur()};
 $("bPause").onclick=()=>{$("bPause").blur();pausieren()};
 $("vor").onclick=()=>{$("vor").blur();vorspulen()};
@@ -1216,7 +1496,7 @@ $("bStart").onclick=start;$("m1").onclick=()=>modus(false);$("m2").onclick=()=>m
 /* ---------- Hauptschleife: fester Zeitschritt, gemalt wird einmal pro Bild ---------- */
 function schritt(){
   const phase=S.phase,inp=S.spieler.map((_,p)=>eingabe(p));druck[0]=druck[1]=false;
-  step(S,inp);ereignisse();
+  step(S,inp);kameraZug(S);ereignisse();
   if(S.schuss&&S.schuss!==altK){altK=S.schuss;const m=altK.mensch;
     if(m>=0&&S.elf.i+(S.fin?S.fin.i:0)>0)sagen(zwei?`Spieler ${m+1}!`:"Du bist dran!","",1);
     else if(m<0&&S.t>.1&&zeit>ansageBis)sagen("",`${NAME(altK.wer)} schießt`,.9)}
@@ -1240,12 +1520,13 @@ function bild(z){
   if(ansageBis&&zeit>ansageBis)stille();
   const Q=S||demo;if(Q.schuss)szene={K:Q.schuss};else if(Q.mini&&Q.phase==="mini")szene={M:Q.mini};
   g.setTransform(dpr,0,0,dpr,0,0);
-  if(szene)szene.K?malSchuss(Q,szene.K,zeit):malMini(Q,szene.M,zeit);
+  if(!pause){for(const w of wolken)w.t-=d;wolken=wolken.filter(w=>w.t>0)}
+  if(szene)(S&&ichSicht?szene.K?malSchussIch:malMiniIch:szene.K?malSchuss:malMini)(Q,szene.K||szene.M,zeit);
   if(offen==="menu"&&!ruhig){malKarte(wahl[0],zeit,true);if(zwei)malKarte(wahl[1],zeit,true)}
   if(tafelBild&&!ruhig)malTafel($("bild"),tafelBild[0],tafelBild[1],{...tafelBild[2],t:zeit});
 }
 if(tipp&&!matchMedia("(any-pointer:fine)").matches)$("m1").parentElement.hidden=true;
-karten();neueDemo();anpassen();requestAnimationFrame(bild);
+sichtKnoepfe();karten();neueDemo();anpassen();requestAnimationFrame(bild);
 </script>
 </body>
 </html>
