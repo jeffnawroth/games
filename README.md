@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Kleine Browserspiele, zusammen mit meinem Neffen erfunden. `index.html` doppelklicken und Spiel aussuchen.
+Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://games.jeffnawroth.me**. Ohne Internet geht es auch: `index.html` doppelklicken und Spiel aussuchen.
 
 | Spiel | Worum geht es? |
 |---|---|
@@ -43,3 +43,7 @@ Ein eigenes Bild ist eine Zeichenfunktion in `BILDER`, ebenfalls in `index.html`
 - `blick` geht von -1 bis 1. Vorderes damit stärker verschieben als Hinteres, dann wirkt der Karton tief.
 - `papier(…)` schneidet eine Figur mit weißem Rand und Schatten aus.
 - Am schönsten sind die echten Figuren aus dem Spiel. Kometenhüpfer und Gurkenblitz sind gute Vorlagen.
+
+## Veröffentlichen
+
+Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht und jeder Ordner mit einer `index.html`.
