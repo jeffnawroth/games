@@ -75,7 +75,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:#2b2f6c;border-radi
   <h1>Kometenhüpfer</h1>
   <p>Drei Planeten, ein Portal nach Hause. Wer springt?</p>
   <div id="heroes" role="radiogroup" aria-label="Held wählen"></div>
-  <button class="go" id="bStart">Losspringen</button><a class="alt" href="../index.html">Alle Spiele</a>
+  <button class="go" id="bStart">Losspringen</button><button class="alt" id="bZusammen" hidden>Mit Freunden hüpfen</button><a class="alt" href="../index.html">Alle Spiele</a>
   <p class="keys"><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd> laufen &nbsp; <kbd>Leertaste</kbd> springen &nbsp; <kbd>X</kbd> oder <kbd>K</kbd> Spezialkraft &nbsp; <kbd>V</kbd> Sicht &nbsp; <kbd>P</kbd> Pause<span id="ichHilfe"><br>In der Ich-Sicht heißt rechts: vorwärts zum Portal. Links halten: umdrehen. Der Ring zeigt, wo du landest.</span></p>
 </div></div>
 <div class="panel" id="msg" hidden><div class="box">
@@ -454,6 +454,7 @@ function render(){
   for(const c of S.gems)if(c.on){const y=c.y+Math.sin(t*3+c.x*.02)*3,w=5+4*Math.abs(Math.cos(t*2+c.x*.01));g.fillStyle="#8df3ff";poly(g,c.x,y-13,c.x+w,y,c.x,y+13,c.x-w,y);g.fillStyle="#fff";poly(g,c.x,y-13,c.x+w*.4,y,c.x-w*.6,y)}
   for(const f of S.foes)if(f.on)drawFoe(f,t);
   for(const s of S.shots){g.strokeStyle="#b8ffe9";g.lineWidth=3;g.fillStyle="#45e0b880";dot(g,s.x+8,s.y+8,10);g.stroke()}
+  for(const f of freunde()){g.save();g.translate(f.d[1]+14,f.d[2]+34);malFreund(g,f,t,Math.abs(f.d[1]-p.x)<34&&Math.abs(f.d[2]-p.y)<40?.5:1);g.restore()}
   if(!S.dead&&(p.inv<=0||Math.floor(t*14)%2)){
     const h=HEROES[S.hero];
     if(p.dash>0)for(let i=3;i>0;i--){g.globalAlpha=.15*i;drawHero(g,h.id,p.x+14-p.face*(4-i)*20,p.y+p.h,p.face,t,1,1,0)}
@@ -624,6 +625,7 @@ function sammle(L,t){ // alles, was auf der Bahn steht, nach Spalten
   for(const f of S.foes)if(f.on){const y=bodenUnter(f.x+16,f.y+20);if(y<H)da(naeher(f.x+16,y,15),()=>scheibe(f.x+16,y-.5,0,15,"#0000004d"));da(f.x+16,()=>{schild(f.x+16,f.y+28,0,()=>gegnerVorn(f,t))})}
   for(const s of S.shots)da(s.x+8,()=>schild(s.x+8,s.y+8,0,()=>{g.strokeStyle="#b8ffe9";g.lineWidth=3;g.fillStyle="#45e0b880";dot(g,0,0,10);g.stroke()}));
   for(const q of parts)da(q.x,()=>{const a=klemm(q.l/q.m,0,1);g.globalAlpha=a;if(q.r)scheibe(q.x,q.y-1,0,Math.max(1,q.r*(1-a)),null,q.c,5);else{const p=punkt(q.x,q.y,q.z||0);if(p&&p.d>24){const s=Math.min(16,q.s*p.k);g.fillStyle=q.c;g.fillRect(p.x-s/2,p.y-s/2,s,s)}}g.globalAlpha=1});
+  for(const f of freunde())da(f.d[1]+14,()=>schild(f.d[1]+14,f.d[2]+34,f.nr%2?-24:24,()=>malFreund(g,f,t,1)));
   const p=S.p,mx=p.x+p.w/2;
   if(mode!=="menu"&&!S.dead){
     const y=bodenUnter(mx,p.y+p.h-2);if(y<H)da(naeher(mx,y,15),()=>scheibe(mx,y-.6,0,15,"#00000059"));
@@ -676,6 +678,7 @@ function kleineKarte(L,t){ // Seitenblick: was über, unter und hinter einem ist
   if(S.goal){g.strokeStyle="#ffe27a";g.lineWidth=11;g.beginPath();g.ellipse(S.goal.x,S.goal.y,26,42,0,0,7);g.stroke()}
   g.fillStyle="#ff5570";for(const q of S.foes)if(q.on)dot(g,q.x+16,q.y+14,17);g.fillStyle="#b8ffe9";for(const s of S.shots)dot(g,s.x+8,s.y+8,10);
   if(I.land&&!p.ground){g.strokeStyle=I.land.tot?"#ff5a4a":"#fff";g.lineWidth=8;g.beginPath();g.ellipse(I.land.x,Math.min(I.land.y,H-16)-3,22,9,0,0,7);g.stroke()}
+  for(const f of freunde()){g.fillStyle=f.farbe;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(f.d[1]+14,f.d[2]+16,19,0,7);g.fill();g.stroke()}
   if(!S.dead){const x=p.x+14,y=p.y+16,k=p.face*24;g.fillStyle="#fff";g.strokeStyle="#0b0d28";g.lineWidth=8;g.beginPath();g.moveTo(x+k,y);g.lineTo(x-k*.8,y-24);g.lineTo(x-k*.8,y+24);g.closePath();g.stroke();g.fill()}
   g.restore();
   if(I.blick<0){g.font="700 14px "+getSchrift();g.textAlign="right";g.textBaseline="top";g.lineWidth=4;g.lineJoin="round";g.strokeStyle="#0b0d28";g.fillStyle="#ffb545";const s="◀ Blick zurück zum Start";g.strokeText(s,BR-16,ry+h+8);g.fillText(s,BR-16,ry+h+8)}
@@ -766,10 +769,41 @@ function show(m){
   $("hud").hidden=$("touch").hidden=m!=="play";document.body.classList.toggle("spielt",m==="play");
   if(document.activeElement)document.activeElement.blur();
   const b=m==="menu"?$("bStart"):$("mGo");
-  if(m!=="play")setTimeout(()=>{if(mode===m)b.focus()},m==="pause"?0:500);
+  if(m!=="play")setTimeout(()=>{if(mode===m&&!window.Runde?.offen)b.focus()},m==="pause"?0:500);
 }
 function startLevel(i){S=newGame(i,hero);cam=0;parts=[];after=0;hud();show("play")}
 function message(m,t,p,btn){$("mT").textContent=t;$("mP").textContent=p;$("mGo").textContent=btn;show(m)}
+/* Wettlauf mit Freunden (runde.js): Alle hüpfen für sich durch denselben Planeten und sehen die anderen, ohne sie anzustoßen.
+   schritte zählt die gerechneten Schritte seit dem gemeinsamen Start. So hüpft ein langsames Gerät nicht in Zeitlupe. */
+let rennen=null,gewaehlt=false;
+function rennStart(l){
+  const r=Runde.raum,h=HEROES.findIndex(h=>h.id===r.plaetze.find(p=>p.nr===r.ich)?.figur);
+  if(!gewaehlt&&h>=0)hero=h;
+  S=newGame(l.wahl.planet,hero);cam=0;parts=[];after=0;rennen={schritte:0,tot:0,weit:0,gemeldet:false};
+  if(l.schon>1000){rennen.schritte=Math.floor(l.schon/1000/DT);S.t=rennen.schritte*DT}
+  if(l.letzte){ // nach dem Neuladen geht es an der letzten Fahne weiter
+    for(const f of S.flags)if(f.x<=l.letzte[1]+30){f.on=true;S.cp={x:f.x+6,y:f.y-10}}
+    S.p.x=S.cp.x;S.p.y=S.cp.y;
+  }
+  hud();show("play");
+}
+function rennSchritte(){
+  const soll=Math.floor(Runde.zeit()/1000/DT);if(soll<=0)inp.jp=inp.ap=0;
+  for(let n=0;rennen.schritte<soll&&n<900;n++){
+    rennen.schritte++;step(S,inp);inp.jp=inp.ap=0;
+    for(const e of S.ev)play(e);S.ev.length=0;
+    if(S.dead&&++rennen.tot*DT>1.5){rennen.tot=0;S.dead=false;S.hearts=START_HEARTS;Object.assign(S.p,{x:S.cp.x,y:S.cp.y,vx:0,vy:0,inv:1.6,dash:0,slam:false,jumping:false,ride:-1})} // im Wettlauf kostet das nur Zeit
+    if(S.done&&!rennen.gemeldet){rennen.gemeldet=true;Runde.melde({a:"fertig",ziel:true,zeit:Math.round(rennen.schritte*DT*1000),strecke:Math.round(S.w*T)})}
+  }
+  rennen.weit=Math.max(rennen.weit,S.p.x);
+}
+const freunde=()=>rennen?Runde.leute().filter(f=>HEROES[f.d[5]]):[];
+function malFreund(c,f,t,neben){ // Ursprung zwischen den Füßen
+  const [,,,face,wie,h]=f.d;c.globalAlpha*=f.alt?.4:neben;
+  drawHero(c,HEROES[h].id,0,0,face<0?-1:1,t+f.nr,wie===1,wie===2,0);
+  c.font="800 13px "+getSchrift();c.textAlign="center";c.textBaseline="middle";const b=c.measureText(f.name).width/2+7;
+  c.fillStyle=f.farbe;rr(c,-b,-66,b*2,18,7);c.fillStyle="#fff";c.fillText(f.name,0,-56.5);
+}
 function finish(){
   const all=S.got===S.total?" Alle Kristalle gefunden, Wahnsinn!":"";
   if(S.dead)return message("over","Autsch!","Kein Herz mehr übrig. "+LEVELS[S.i].name+" wartet auf den nächsten Versuch.","Nochmal springen");
@@ -779,21 +813,22 @@ function finish(){
   window.Rangliste?.runde("kometenhuepfer",punkte,$("mMenu").parentNode);
 }
 const reset=()=>{gemSum=0;timeSum=0;punkte=0};
+const rennLage=()=>rennen&&[Math.round(rennen.weit),S.p.x,S.p.y,S.p.face,S.p.ground?+(Math.abs(S.p.vx)>30):2,S.hero];
 $("bStart").onclick=()=>{wake();reset();startLevel(0)};
 $("mGo").onclick=()=>{wake();if(mode==="pause")show("play");else if(mode==="over")startLevel(S.i);else if(mode==="clear")startLevel(S.i+1);else{reset();startLevel(0)}};
 $("mMenu").onclick=()=>show("menu");
-const pause=()=>{if(mode==="play"&&!after)message("pause","Pause","Kurz durchatmen. Dein Held wartet genau hier.","Weiterspielen")};
+const pause=()=>{if(rennen)return window.Runde.menue();if(mode==="play"&&!after)message("pause","Pause","Kurz durchatmen. Dein Held wartet genau hier.","Weiterspielen")};
 $("bPause").onclick=pause;
 const toggleMute=()=>{mute=!mute;$("bMute").textContent=mute?"Ton aus":"Ton an";$("bMute").blur()};
 $("bMute").onclick=toggleMute;
 
-function pick(i){hero=(i+HEROES.length)%HEROES.length;[...$("heroes").children].forEach((b,k)=>b.setAttribute("aria-checked",k===hero))}
+function pick(i){gewaehlt=true;hero=(i+HEROES.length)%HEROES.length;[...$("heroes").children].forEach((b,k)=>b.setAttribute("aria-checked",k===hero))}
 HEROES.forEach((h,i)=>{
   const b=document.createElement("button");b.className="hero";b.setAttribute("role","radio");
   b.innerHTML='<canvas width="260" height="220"></canvas><b style="color:'+h.col+'">'+h.name+'</b><span>'+h.power+': '+h.text+'</span>';
   b.onclick=()=>pick(i);$("heroes").appendChild(b);h.cv=b.querySelector("canvas").getContext("2d");
 });
-pick(0);
+pick(0);gewaehlt=false;
 
 const KEYS={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"j",KeyW:"j",Space:"j",KeyX:"a",KeyK:"a"};
 const press=(k,on)=>{if(on&&!inp[k]){if(k==="j")inp.jp=1;if(k==="a")inp.ap=1}inp[k]=on?1:0};
@@ -810,7 +845,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyM"&&!e.repeat)toggleMute();
 });
 addEventListener("keyup",e=>{const k=KEYS[e.code];if(k)press(k,false)});
-addEventListener("blur",()=>{clearInp();pause()});
+addEventListener("blur",()=>{clearInp();if(!rennen)pause()});
 document.querySelectorAll("#touch button").forEach(b=>{
   const k=b.dataset.k,off=()=>{press(k,false);b.classList.remove("on")};
   b.addEventListener("pointerdown",e=>{e.preventDefault();wake();press(k,true);b.classList.add("on")});
@@ -825,7 +860,8 @@ addEventListener("contextmenu",e=>e.preventDefault());
 
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;
-  if(mode==="play"){
+  if(rennen){rennSchritte();hud();$("time").textContent=fmt(Math.max(0,rennen.schritte*DT));music()}
+  else if(mode==="play"){
     acc+=dt;
     while(acc>=DT){
       acc-=DT;step(S,inp);inp.jp=inp.ap=0;
@@ -845,6 +881,14 @@ function frame(now){
 zeigeSicht();resize();requestAnimationFrame(frame);
 </script>
 <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";document.head.append(s)}</script>
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{
+  // Wettlauf mit Freunden
+  const r=document.createElement("script");r.src="../runde.js";document.head.append(r);r.onload=()=>Runde.spiel({
+    id:"kometenhuepfer",knopf:$("bZusammen"),so:"Alle hüpfen gleichzeitig über denselben Planeten. Wer zuerst am Portal ist, gewinnt.",
+    wahl:{planet:{titel:"Planet",namen:LEVELS.map(l=>l.name)}},stufen:[3,4,5],leiste:{left:"max(14px,env(safe-area-inset-left))",top:"104px"},
+    start:rennStart,lage:rennLage,ende(){rennen=null;show("menu")},heim(){if(rennen){rennen=null;show("menu")}},
+    piep:los=>tone(los?880:440,.15),
+    zeile:z=>z.zeit?(z.zeit/1000).toLocaleString("de",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"nicht am Portal",
+  })};document.head.append(s)}</script>
 </body>
 </html>
