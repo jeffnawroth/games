@@ -103,7 +103,7 @@ h2{margin:0 0 8px;font:800 21px/1.15 var(--fett)}
 @media (max-width:560px){#links{width:calc(100% - 150px)}#ziel{font-size:14px;padding:7px 10px}#ziel b{font-size:17px}#karte{width:120px;height:90px}#knoepfe button{padding:0 10px;font-size:15px}}
 @media (max-height:480px) and (min-width:560px){#stick{width:112px;height:112px}#tA{width:88px;height:88px}#tasten{grid-template-columns:64px 88px}#tF{width:64px;height:64px}#tF canvas{width:48px;height:48px}#tW{width:44px;height:44px}
   #links{width:250px}#ziel{font-size:14px;padding:7px 11px}#ziel b{font-size:17px}#karte{width:112px;height:84px}body.touch #eknopf{bottom:20px}#sagt{top:max(12px,env(safe-area-inset-top));max-width:calc(100% - 590px)}
-  .brett{grid-template-columns:230px 1fr;align-items:start}#tW{font-size:12px}#logo{max-width:200px}#modi{grid-template-columns:1fr;gap:6px}#modi button{padding:9px 14px}#modi b{font-size:20px}#modi span{display:none}.rechtsM .zeile{position:sticky;bottom:-14px;background:var(--tinte);padding:10px 0;margin-bottom:-12px}#wahl{grid-template-columns:repeat(6,1fr)}#kapitel,#haie{grid-template-columns:repeat(4,1fr)}}
+  .brett{grid-template-columns:230px 1fr;align-items:start}#tW{font-size:11px!important}#logo{max-width:200px}#modi{grid-template-columns:1fr;gap:6px}#modi button{padding:9px 14px}#modi b{font-size:20px}#modi span{display:none}.rechtsM .zeile{position:sticky;bottom:-14px;background:var(--tinte);padding:10px 0;margin-bottom:-12px}#wahl{grid-template-columns:repeat(6,1fr)}#kapitel,#haie{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.leiste.knapp{animation:none;border-color:var(--himbeer)}#sagt{transition:none}}
 </style>
 </head>
@@ -1187,7 +1187,9 @@ function sagAn(text){if(finger)text=text.replace(/mit E /,"mit dem gelben Knopf 
 function sagSchritt(dt){sagT-=dt;if(sagSchlange.length&&sagT<1.9){const t=sagSchlange.shift();$("sagt").textContent=t;$("sagt").classList.add("da");sagT=2.6+t.length*.045}else if(sagT<=0)$("sagt").classList.remove("da")}
 const stelle=(c,b,h)=>{c.width=b;c.height=h;return c.getContext("2d")};
 SACHENLISTE.forEach((k,i)=>{const b=document.createElement("button"),c=document.createElement("canvas"),z=document.createElement("b");b.append(c,z);b.title=SACHEN[k].name+" ("+(i+1)+"): "+SACHEN[k].satz;b.addEventListener("click",()=>{if(S&&S.art==="meer"){if(S.wahl===k)kurz.add("ausruestung");else direkt=k}b.blur()});$("sachen").append(b);const q=stelle(c,120,120);q.translate(60,62);q.scale(2,2);HAPPSBANDE.sache(q,k,1)});
-$("eknopf").addEventListener("click",()=>{kurz.add("e");$("eknopf").blur()});
+// Schon beim Berühren, denn ein zweiter Finger löst auf dem Handy oft kein "click" aus. Der Klick zählt nur noch für die Tastatur.
+$("eknopf").addEventListener("pointerdown",ev=>{ev.preventDefault();kurz.add("e")});
+$("eknopf").addEventListener("click",ev=>{if(ev.detail===0)kurz.add("e");$("eknopf").blur()});
 const leisten=[0,1,2].map(i=>{const el=$("l"+i);return{el,i:el.children[0],s:el.children[1]}});
 function leiste(n,name,wert,farbe,knapp){const l=leisten[n];l.el.hidden=!name;if(!name)return;setzText(l.s,name);l.i.style.setProperty("--w",klemm(wert,0,1).toFixed(3));l.i.style.setProperty("--f",farbe);l.el.classList.toggle("knapp",!!knapp)}
 const HAINAME=id=>HAIE.find(h=>h.id===id).name;
@@ -1245,7 +1247,7 @@ function wegweiser(){
   if(S.art!=="meer")return;
   for(const h of S.haie){const p=aufs(h),d=abst(h,S.B),jagt=["jagd","ansage","schnapp","sog"].includes(h.z);if(p.x>-20&&p.y>-20&&p.x<BR+20&&p.y<HO+20)continue;if(jagt&&d<1500||S.F.spuer>1&&d<1700&&h.z!=="schlaf")rand(p,()=>{g.scale(.5,.5);g.translate(0,16);HAPPSBANDE.flosseOben(g,h.id,52,uhr)},jagt?"#ff3b5c":"#8fd0ff")}
 }
-function rand(p,mal,farbe){const cx=BR/2,cy=HO/2,dx=p.x-cx,dy=p.y-cy,oben=finger||BR<700?190:60,s=Math.min((BR/2-40)/Math.abs(dx||1),(HO/2-(dy<0?Math.min(oben,HO/2-60):54))/Math.abs(dy||1)),x=cx+dx*s,y=cy+dy*s,w=Math.atan2(dy,dx);bei(g,x,y,1,0,()=>{bei(g,0,0,1,w,()=>tP(g,farbe,38,0,20,-15,20,15));tE(g,"#fff6df",0,0,25);mal()})}
+function rand(p,mal,farbe){const cx=BR/2,cy=HO/2,dx=p.x-cx,dy=p.y-cy,oben=BR<700?190:HO<480?74:60,s=Math.min((BR/2-40)/Math.abs(dx||1),(HO/2-(dy<0?Math.min(oben,HO/2-60):54))/Math.abs(dy||1)),x=cx+dx*s,y=cy+dy*s,w=Math.atan2(dy,dx);bei(g,x,y,1,0,()=>{bei(g,0,0,1,w,()=>tP(g,farbe,38,0,20,-15,20,15));tE(g,"#fff6df",0,0,25);mal()})}
 
 /* ============ WAS PASSIERT, WIRD GESEHEN UND GEHÖRT ============ */
 function ereignisse(){
