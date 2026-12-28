@@ -6,12 +6,12 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "games-rangliste"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3ee34978-11c0-4c58-8105-bf12c521e175"
 migrations_dir = "server/migrationen"
 
 # Vorschau: eigene Datenbank, damit beim Ausprobieren nie echte Gruppen angefasst werden
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "games-rangliste-vorschau"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "4a6ad017-f83e-42fc-976f-5b3e66b3f516"
 migrations_dir = "server/migrationen"
