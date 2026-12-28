@@ -2,7 +2,7 @@
 
 Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://games.jeffnawroth.me**. Ohne Internet geht es auch: `index.html` doppelklicken und Spiel aussuchen.
 
-Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spielen. Wie das funktioniert, steht unter [Rangliste mit Freunden](#rangliste-mit-freunden).
+Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spielen. Und man kann gleichzeitig gegeneinander spielen, jeder am eigenen Gerät. Wie das funktioniert, steht unter [Rangliste mit Freunden](#rangliste-mit-freunden) und [Zusammen spielen](#zusammen-spielen).
 
 | Spiel | Worum geht es? |
 |---|---|
@@ -100,7 +100,7 @@ Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nich
 ### Wie es gebaut ist
 
 - `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
-- Gespeichert werden nur Spitzname, Figur und Punkte. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
+- Gespeichert werden nur Spitzname, Figur, Punkte und die Siege aus gemeinsamen Runden. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
 - Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Seinen eigenen Eintrag kann jeder löschen. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
 - **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
 
@@ -111,17 +111,63 @@ Braucht Node, aber kein Cloudflare-Konto:
 ```sh
 sh werkzeuge/einsammeln.sh
 npx wrangler@4 d1 migrations apply DB --local
-npx wrangler@4 pages dev
+npx wrangler@4 pages dev -c wrangler.toml -c runden/wrangler.toml --port 8788
 ```
 
-Dann die angezeigte Adresse öffnen. Nach Änderungen an den Seiten den ersten Befehl wiederholen. Den Server prüft `node werkzeuge/rangliste-pruefen.mjs http://localhost:8788`, mit `--bremse` auch die Grenze für zu viele Anfragen.
+Dann die angezeigte Adresse öffnen. Nach Änderungen an den Seiten den ersten Befehl wiederholen. Den Server prüft `node werkzeuge/rangliste-pruefen.mjs http://localhost:8788`, mit `--bremse` auch die Grenze für zu viele Anfragen. Die gemeinsamen Runden prüft `node werkzeuge/runden-pruefen.mjs http://localhost:8788`. Mitspieler sind zwei verschiedene Browser oder Browserprofile, denn das Cookie gilt je Browser.
+
+## Zusammen spielen
+
+Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf „Los geht’s“ tippen. Wer in derselben Gruppe ist, sieht die offene Runde auch auf der Übersicht. Ohne Gruppe geht es genauso, dann mit Spitznamen und Figur nur für diese Runde.
+
+| Spiel | Was man zusammen macht | Leute |
+|---|---|---|
+| Gurkenblitz | Rennen auf derselben Strecke, man sieht die anderen Autos | 2 bis 6 |
+| Kometenhüpfer | Wettlauf auf demselben Planeten | 2 bis 6 |
+| Klotzmos | Wettlauf durch dasselbe Kapitel, jeder mit eigenen Gegnern | 2 bis 6 |
+| Pupspokal | Elfmeterschießen reihum, einer schießt, einer steht im Tor | 2 bis 4 |
+| Happs ahoi | Reihum ist einer der Hai, die anderen halten ihn mit Booten auf | 2 bis 5 |
+| Zwickmöwe | Gleichzeitig antworten und zählen, wer gleich denkt. Hier gewinnt niemand | 2 bis 6 |
+| Gurkalender | Nichts. Türchen öffnet jeder für sich | |
+
+**Punkte:** Siege stehen in der Rangliste der Gruppe unter „Zusammen“. Eine Runde zählt dort, wenn mindestens zwei aus der Gruppe mitgespielt haben. Gesamtwertung, Bestwerte und Spielstände bleiben unberührt.
+
+### Wie es gebaut ist
+
+- `runde.js` läuft im Browser: Warteraum, Verbindung, gemeinsame Uhr, Rangfolge, Ergebnis. `functions/api/runde/[[pfad]].js` prüft die Anfrage und reicht sie an den Worker in `runden/` weiter. Dort ist jede Runde ein eigenes Durable Object, mit dem alle über WebSockets verbunden sind. Welche Spiele es gibt und wer gewinnt, steht in `server/runden.js`.
+- **Warum nicht direkt von Gerät zu Gerät (WebRTC)?** Dabei könnten die Geräte der Kinder gegenseitig ihre Internetadressen sehen. So sieht sie nur der Server.
+- Eine Runde findet man nur über ihren zufälligen Link oder die eigene Gruppe. Es gibt keinen Chat, nur sechs feste Smileys. Verlassene Runden löschen sich selbst.
+- Bricht die Verbindung ab, verbindet sich das Gerät von selbst wieder, auch nach dem Neuladen. Wer zu lange weg ist, scheidet aus, und die anderen spielen weiter. Eine Pause gibt es nicht.
+- Alles bleibt im kostenlosen Rahmen: ungefähr 28 Stunden Rundenzeit am Tag, alle Runden zusammengerechnet. Ist er aufgebraucht, gehen bis zum nächsten Tag keine neuen Runden auf. Das Spielen allein merkt davon nichts.
+- **Schummelsicher ist es nicht.** Der Server prüft, ob jemand zur Runde gehört, wie groß und wie häufig Nachrichten sind und ob ein Ergebnis möglich ist. Beim Elfmeterschießen rechnet er selbst aus, ob der Ball drin ist. Wie weit jemand ist und ob der Hai zubeißt, meldet aber das eigene Gerät. Wer sich auskennt, kann da etwas erfinden.
+
+### Ein Spiel an die Runden anschließen
+
+1. In `server/runden.js` das Spiel in `SPIELE` eintragen. `art` sagt, wie gespielt wird: `rennen` (jeder für sich, der Erste gewinnt), `fragen`, `elfer` oder `jagd`. Für einen Wettlauf reicht `rennen`. Passt nichts, dort eine neue Art schreiben.
+2. In `runde.js` den Namen in `NAMEN` ergänzen, in `index.html` das Spiel in `ZUSAMMEN`.
+3. Einen versteckten Knopf ins Startmenü setzen: `<button id="bZusammen" hidden>Mit Freunden spielen</button>`. Er erscheint nur, wenn es einen Server gibt.
+4. Am Ende der Seite `../runde.js` nach `../rangliste.js` laden, nur bei http(s), und das Spiel anmelden:
+
+   ```js
+   Runde.spiel({ id:"meinspiel", knopf:$("bZusammen"), so:"Ein Satz, wer gewinnt.",
+     start(l){ … },            // neue Runde: l.lauf, l.seed (für alle gleich), l.wahl
+     lage:()=>[weg,x,y],       // zehnmal je Sekunde: zuerst der Fortschritt, dann was die anderen zum Zeichnen brauchen
+     ende(ergebnis){ … },      // Spiel anhalten, die Ergebnistafel zeigt runde.js
+     heim(){ … },              // zurück ins eigene Menü
+     zeile:z=>"…" });          // rechte Spalte im Ergebnis
+   ```
+
+5. Im Spiel läuft die Zeit nach `Runde.zeit()`, in Millisekunden seit dem Start und auf allen Geräten gleich. `Runde.leute()` liefert die anderen zum Zeichnen, `Runde.melde(…)` meldet das Ziel, `Runde.menue()` ersetzt die Pause.
+6. In einer Runde nichts vom Einzelspiel speichern oder melden, auch keine Rekorde. Wegschauen darf die Runde nicht anhalten.
+
+Gurkenblitz ist die beste Vorlage.
 
 ## Veröffentlichen
 
-Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Neue Dateien in `server/migrationen` ändern vorher die Datenbank.
+Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste, `runde.js` und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Vorher kommen neue Dateien aus `server/migrationen` in die Datenbank und der Worker aus `runden/` ins Netz.
 
-Zum Ausprobieren im Netz den Ablauf „Deploy“ auf GitHub von Hand auf einem anderen Branch starten. Er landet dann unter einer Vorschau-Adresse mit eigener Datenbank.
+Zum Ausprobieren im Netz den Ablauf „Deploy“ auf GitHub von Hand auf einem anderen Branch starten. Er landet dann unter einer Vorschau-Adresse mit eigener Datenbank und eigenem Worker.
 
-Das Cloudflare-Token (`CLOUDFLARE_API_TOKEN`) braucht zwei Rechte: „Account · Cloudflare Pages · Edit“ und „Account · D1 · Edit“.
+Das Cloudflare-Token (`CLOUDFLARE_API_TOKEN`) braucht drei Rechte: „Account · Cloudflare Pages · Edit“, „Account · D1 · Edit“ und „Account · Workers Scripts · Edit“.
 
 Bei unbekannten Adressen erscheint `404.html`.
