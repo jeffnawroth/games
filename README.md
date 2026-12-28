@@ -100,7 +100,7 @@ Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nich
 ### Wie es gebaut ist
 
 - `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
-- Gespeichert werden nur Spitzname, Figur und Punkte. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server kurz mit, dafür wird die Internetadresse nur verschlüsselt und höchstens einen Tag lang gemerkt.
+- Gespeichert werden nur Spitzname, Figur und Punkte. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
 - Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Seinen eigenen Eintrag kann jeder löschen. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
 - **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
 
