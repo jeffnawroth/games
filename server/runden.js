@@ -1,10 +1,12 @@
 /* Regeln der gemeinsamen Runden. Hier steht reine Logik ohne Netz und Speicher, der Raum dazu ist runden/raum.js.
    art: wie der Server den Durchgang leitet (ARTEN weiter unten).
    wahl: was die Leitung vor dem Start einstellen darf, je Einstellung die Zahl der Möglichkeiten und der Vorschlag.
-   zahlen: wie viele Zahlen eine Lage höchstens hat. dauer: Sekunden, nach denen der Durchgang spätestens endet. */
+   zahlen: wie viele Zahlen eine Lage höchstens hat. dauer: Sekunden, nach denen der Durchgang spätestens endet.
+   nachlauf: Sekunden für die anderen, wenn jemand im Ziel ist (sonst RAUM.nachlauf). */
 export const SPIELE = {
   gurkenblitz: { name:"Gurkenblitz", art:"rennen", max:6, zahlen:8, dauer:420, mindest:40, wahl:{} },
   kometenhuepfer: { name:"Kometenhüpfer", art:"rennen", max:6, zahlen:8, dauer:420, mindest:15, wahl:{ planet:[3,0] } },
+  klotzmos: { name:"Klotzmos", art:"rennen", max:6, zahlen:8, dauer:1500, mindest:20, nachlauf:120, wahl:{ kapitel:[5,0], stufe:[2,0] } },
   pupspokal: { name:"Pupspokal", art:"elfer", max:4, zahlen:1, dauer:1500, bedenken:15, zeigen:3.8, anzahl:[3,5], stechen:5, wahl:{ laenge:[2,1] } },
   zwickmoewe: { name:"Zwickmöwe", art:"fragen", max:6, zahlen:1, dauer:1200, bedenken:30, zeigen:4.5, anzahl:[10,20], wahl:{ ort:[3,2], laenge:[2,0] } },
 };
@@ -65,7 +67,7 @@ export const ARTEN = {
       if(m.ziel!==true){ p.aus = true; p.strecke = Math.max(p.strecke||0, strecke); return true; }
       if(!zahl(m.zeit,0,1e7) || echt<mindest*1000) return false;            // so schnell kann niemand sein
       p.fertig = true; p.zeit = Math.round(Math.min(echt, Math.max(m.zeit, echt-5000))); // höchstens 5 s Nachsicht für langsames Netz
-      if(!r.sp.nachlauf){ r.sp.nachlauf = true; r.frist = Math.min(r.frist, t+RAUM.nachlauf); }
+      if(!r.sp.nachlauf){ r.sp.nachlauf = true; r.frist = Math.min(r.frist, t+(SPIELE[r.spiel].nachlauf*1000||RAUM.nachlauf)); }
       return true;
     },
     frist: () => null, weiter(){},

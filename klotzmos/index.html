@@ -94,7 +94,7 @@ kbd{display:inline-block;font:700 13px/1 var(--schrift);background:var(--hell);c
 #ziel.neu{animation:neu .7s}@keyframes neu{0%{background:var(--bernstein);color:#2a1536}}
 #marke{left:0;top:0;width:0;height:0;text-align:center;font:700 14px/1 var(--schrift);text-shadow:0 1px 3px #1a1030,0 0 2px #1a1030}
 #marke svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;filter:drop-shadow(0 1px 2px #1a1030)}#marke span{position:absolute;top:20px;left:-40px;width:80px}
-.feindmarke{left:0;top:0;width:0;height:0}.feindmarke svg{position:absolute;left:-22px;top:-22px;width:44px;height:44px}
+.feindmarke,.schild{left:0;top:0;width:0;height:0}.schild b{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;line-height:1.2;padding:2px 9px;border-radius:9px;background:var(--farbe);color:#fff}.feindmarke svg{position:absolute;left:-22px;top:-22px;width:44px;height:44px}
 #kreuz{left:50%;top:50%;width:0;height:0}#kreuz svg{position:absolute;left:-22px;top:-22px;width:44px;height:44px;opacity:.9;filter:drop-shadow(0 0 1.5px #1a1030)}
 #kreuz.greif path{stroke:var(--minze)}#kreuz.traf svg{transform:scale(1.3)}#kreuz.traf path{stroke:var(--bernstein)}
 #werte{left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:112px;height:112px}
@@ -169,7 +169,7 @@ body:not(.tipp):not(.frei) #pauseknopf,body.tipp #lock{display:none}
   <h1 style="font-size:0"><svg class="titel" viewBox="0 0 452 84" role="img" aria-label="Klotzmos"><g id="titelzug"></g></svg></h1>
   <p class="leit">Der Orden der Kalten Kerze pustet die Sterne aus. Schnapp dir eine Leuchtwaffe und flieg hinterher!</p>
   <div class="tafel">
-    <button id="weiter" class="knopf haupt"></button>
+    <button id="weiter" class="knopf haupt"></button><button id="bZusammen" class="knopf" style="margin-top:8px" hidden>Mit Freunden um die Wette</button>
     <h3 id="h_figur">Wer fliegt?</h3><div id="figuren" class="reihe" role="radiogroup" aria-labelledby="h_figur"></div><p id="figursatz" class="satz"></p>
     <h3 id="h_waffe">Leuchtwaffe</h3><div id="waffen" class="reihe" role="radiogroup" aria-labelledby="h_waffe"></div><p id="waffensatz" class="satz"></p>
     <h3 id="h_stufe">Schwierigkeit</h3><div id="stufen" class="reihe" role="radiogroup" aria-labelledby="h_stufe"></div>
@@ -1319,6 +1319,7 @@ function planet(z,a,ui,dt){const w=z.welt,s=z.sp,t=an.t,auge=G.K.auge,weit=ui.we
     else{in_(()=>{hin(p[0],p[1],p[2]);dy(-b.gier);gross(1.12);M.qualma(b,t)});G.blitz=0;punkt(p[0],b.y0+.05,p[2],1.6,"#000000",.4,1)}
     if(b.zust==="liegt")sterne(p[0],p[1]+(b.art==="drache"?2.4:4.4),p[2],t);if(b.strahl)feuerStrahl(b,p,t);
     if(b.strahl&&!b.strahl.wind)lampen.push({x:p[0]+sin(b.strahl.w)*8,y:b.y0+2,z:p[2]-cos(b.strahl.w)*8,r:16,f:[2.4,1,.2],w:9});else lampen.push({x:p[0],y:p[1]+1,z:p[2],r:9,f:b.zust==="frei"?[1.8,1.1,.3]:[.3,.9,1.4],w:1.5})}
+  for(const q of ui.freunde)if(nah(q.x,q.z,2)&&hypot(q.x-s.x,q.y-s.y,q.z-s.z)>1.1){in_(()=>{hin(q.x,q.y,q.z);dy(-q.gier);M.figur(q.fig,t+q.nr,{gang:q.weg})});schatten(w,q.x,q.y,q.z,.5)}
   const bu=s.bumerang;if(bu){const p=lage(bu,a,6);in_(()=>{hin(p[0],p[1],p[2]);dx(PI/2-.25);dz(t*22);hin(0,-.35,0);gross(1.5);M.waffe.bumerang(t)});punkt(p[0],p[1],p[2],1.4,"#ff3fb8",.45);if(Math.random()<.8)teil(p[0],p[1],p[2],{max:.3,g:.12,farbe:"#ff8fdc",art:"funke"});lampen.push({x:p[0],y:p[1],z:p[2],r:7,f:[1.6,.4,1.1],w:4})}
   wegweiser(z,t);
   // Luft: Pollen, Asche oder Eisfunken
@@ -1337,6 +1338,7 @@ function flug(z,a,ui,dt){const f=z.flug,s=z.sp,t=an.t,auge=G.K.auge,lampen=[],si
   f.bojen.forEach((o,i)=>{if(da(o,20)&&!(o.an&&o.z>s.z))reifen(o,o.r,24,o.traf?"#7dffb0":"#ffb52e",t,1)});
   const e=f.ring;if(da(e,60)){reifen(e,e.r,32,"#ff5cc8",t,1.2,1.5);reifen({x:e.x,y:e.y,z:e.z-9},e.r*.8,26,"#4df0c0",-t,1,1.1);reifen({x:e.x,y:e.y,z:e.z-18},e.r*.62,20,"#ffd166",t,1,.9);punkt(e.x,e.y,e.z-12,e.r*1.8,"#ff9ad8",.25)}
   for(const q of f.schiffe){if(!da(q,20))continue;const p=lage(q,a,12),x=p[0],y=p[1],zz=p[2];G.blitz=q.blitz>0?(an.ruhig?.15:.4):0;in_(()=>{hin(x,y,zz);if(q.art==="drache")dy(-klemm(s.gier,-.7,.7));else if(q.freund){if(q.vz>0)dy(PI);dz(sin(q.t*.7)*.1)}else{dy(-atan2(s.x-x,-(s.z-zz)));dz(sin(q.t*1.1)*.35)}M.schiff[q.art](t+(q.nr||0));if(q.art==="segler")gross(1.2)});G.blitz=0;if(!q.freund){const g=.5+.5*sin(t*6);punkt(x,y,zz,5,"#6fe3ff",.12+.1*g)}}
+  for(const q of ui.freunde)if(da(q,20)&&hypot(q.x-s.x,q.y-s.y,q.z-s.z)>7)in_(()=>{hin(q.x,q.y,q.z);dy(-q.gier);dx(q.neigung);M.schiffEigen(q.fig,t+q.nr)});
   for(const q of f.schuesse){const p=lage(q,a,14),x=p[0],y=p[1],zz=p[2],v=hypot(q.vx,q.vy,q.vz)||1,c=q.mein?q.stark?"#ff7a1c":M.FARBEN[z.figur].licht:"#b08cff",g=q.stark?1.1:q.mein?.3:.7;k(x,y,zz,g,g,g*(q.mein&&!q.stark?2.6:1),c,{g:1.3,ry:q.mein?-atan2(q.vx,-q.vz):t*5,rx:q.mein?Math.asin(klemm(q.vy/v,-1,1)):t*4});punkt(x,y,zz,g*3.2,c,.6)}
   const n=ui.sparsam?50:110;const v=f.tempo/26;for(let i=0;i<n;i++){const h=i*13.7,ex=((h*3.3-auge[0])%90+90)%90-45,ey=((h*7.1-auge[1])%60+60)%60-30,ez=((h*5.9-auge[2])%110+110)%110-95,x=auge[0]+ex,y=auge[1]+ey,q=auge[2]+ez;if(hypot(ex,ey)<3)continue;if(f.schub>0&&!an.ruhig)band([x,y,q],[x,y+.08,q],[x+s.vx*.05,y+s.vy*.05,q+s.vz*.05],[x+s.vx*.05,y+.08+s.vy*.05,q+s.vz*.05],"#cfe6ff",.8,0);else punkt(x,y,q,.07+.05*(i%3)*v,i%4?"#cfe0ff":"#ffd9a0",.7,2)}
   return lampen}
@@ -1524,8 +1526,8 @@ const wenigBewegung=window.matchMedia?matchMedia("(prefers-reduced-motion: reduc
 const ruhig=()=>stand.opt.ruhig===null?wenigBewegung.matches:stand.opt.ruhig;
 
 /* ---------- Zustand der Oberfläche ---------- */
-let seite="lade",z=null,rest=0,letzteZeit=0,neuMalen=true,titelWelt=0,etappe=null,lief=0;
-const ui={gier:0,neigung:0,feld:78,weite:85,sicht:260,ruhig:false,seite:0,sparsam:false};
+let seite="lade",z=null,rest=0,letzteZeit=0,neuMalen=true,titelWelt=0,etappe=null,lief=0,rennen=null,ohneBild=false;
+const ui={gier:0,neigung:0,feld:78,weite:85,sicht:260,ruhig:false,seite:0,sparsam:false,freunde:[]};
 let tipp=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches),skala=1,masse={b:0,h:0};
 const WEITEN=[40,60,85,120],WEITNAMEN=["nah","mittel","weit","sehr weit"];
 
@@ -1552,7 +1554,7 @@ function fangen(){ // Maus einfangen; klappt es nicht, wird mit gedrückter Tast
   if(tipp||ziehen||gefangen||!bild.requestPointerLock){if(!bild.requestPointerLock)ziehen=true;return}
   const nein=()=>{fangFehler++;if(fangFehler>=3)ziehen=true;schlossHinweis()};
   try{const p=bild.requestPointerLock();if(p&&p.then)p.then(()=>{fangFehler=0},nein)}catch(e){nein()}}
-document.addEventListener("pointerlockchange",()=>{const vorher=gefangen;gefangen=document.pointerLockElement===bild;if(gefangen){fangFehler=0;ziehen=false}else if(vorher&&seite==="spiel"){sperreBis=performance.now()+350;pausieren()}schlossHinweis()});
+document.addEventListener("pointerlockchange",()=>{const vorher=gefangen;gefangen=document.pointerLockElement===bild;if(gefangen){fangFehler=0;ziehen=false}else if(vorher&&seite==="spiel"){sperreBis=performance.now()+350;if(!rennen||document.hasFocus()&&!z?.aus)pausieren()}schlossHinweis()});
 document.addEventListener("pointerlockerror",()=>schlossHinweis());
 function frei(){if(document.pointerLockElement&&document.exitPointerLock)try{document.exitPointerLock()}catch(e){}}
 function schlossHinweis(){const zeig=seite==="spiel"&&!gefangen&&!tipp;koerper.classList.toggle("frei",zeig);$("lock").hidden=!zeig||lief>14;$("lock").textContent=ziehen?"Zum Umsehen ziehen. Kurz klicken schlägt zu.":"Klick ins Bild, dann folgt der Blick deiner Maus."}
@@ -1565,8 +1567,8 @@ window.addEventListener("keydown",e=>{
   if(seite!=="spiel")return;const n=TASTEN[e.code];if(!n)return;e.preventDefault();KLANG.wecken();if(tipp)tippModus(false);if(!e.repeat){halt.add(n);kurz.add(n)}});
 window.addEventListener("keyup",e=>{if(e.key==="Meta"||e.key==="Control"||e.key==="Alt"){halt.clear();return}
   const n=TASTEN[e.code];if(!n)return;if(n==="abwehr"&&e.code!=="KeyC"&&e.shiftKey)return;halt.delete(n)});
-window.addEventListener("blur",()=>{loslassen();if(seite==="spiel")pausieren()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();if(seite==="spiel")pausieren();KLANG.ruhe()}else if(KLANG.zustand!=="aus")KLANG.wecken()});
+window.addEventListener("blur",()=>{loslassen();if(seite==="spiel"&&!rennen)pausieren()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){loslassen();if(seite==="spiel"&&!rennen)pausieren();KLANG.ruhe()}else if(KLANG.zustand!=="aus")KLANG.wecken()});
 window.addEventListener("contextmenu",e=>e.preventDefault());
 window.addEventListener("pointerdown",()=>KLANG.wecken(),true);window.addEventListener("keydown",e=>{if(!e.metaKey&&!e.ctrlKey&&e.code!=="Escape")KLANG.wecken()},true);
 
@@ -1604,11 +1606,12 @@ const spaeter=f=>setTimeout(()=>{try{f()}catch(e){fehler("Da ist ein Klotz verru
 function fehler(titel,text){$("fehlertitel").textContent=titel;$("fehlertext").textContent=text;$("fehler").hidden=false}
 
 const STUECK=["moosaik","slalom","glutnest","russwolke","dochtfeste"];
-function starte(kap,ziel){KLANG.wecken();fangen();const plan=K.KAPITEL[kap];$("ladetext").textContent=plan.art==="flug"?"Triebwerke werden warm …":`${plan.name} wird aufgebaut …`;zeige("lade");
-  spaeter(()=>{const ohne=plan.art==="flug"?[]:stand.schnipsel[plan.welt];z=K.neu(kap,stand.figur,stand.stufe,stand.waffe,{ziel,gesammelt:ohne});stand.kap=kap;stand.ziel=z.ziel;stand.laeuft=true;stand.frei=max(stand.frei,kap);sichern();
+function starte(kap,ziel){fangen();aufbauen(kap,plan=>{const ohne=plan.art==="flug"?[]:stand.schnipsel[plan.welt];z=K.neu(kap,stand.figur,stand.stufe,stand.waffe,{ziel,gesammelt:ohne});stand.kap=kap;stand.ziel=z.ziel;stand.laeuft=true;stand.frei=max(stand.frei,kap);sichern()})}
+function aufbauen(kap,neuesSpiel){KLANG.wecken();const plan=K.KAPITEL[kap];$("ladetext").textContent=plan.art==="flug"?"Triebwerke werden warm …":`${plan.name} wird aufgebaut …`;zeige("lade");
+  spaeter(()=>{if(neuesSpiel(plan)===false)return;
     if(plan.art==="planet"){S.weltLaden(z.welt,plan.welt);titelWelt=plan.welt}S.leeren();etappe={t:0,schnipsel:z.gesammelt.size,besiegt:0};rest=0;lief=0;blickHolen();anzeigeNeu();S.merken(z);KLANG.musik(STUECK[kap]);zeige("spiel");$("stickhilfe").textContent=plan.art==="flug"?"Links Gas, rechts lenken":"Links laufen, rechts umsehen";$("stickhilfe").hidden=!tipp;bild.focus&&koerper.focus()})}
 function blickHolen(){if(z.gierNeu){ui.gier=z.sp.gier;ui.neigung=z.sp.neigung;z.gierNeu=false}}
-function pausieren(){if(seite!=="spiel")return;const q=K.KAPITEL[z.kap];$("pausetext").textContent=`${q.name}: ${zielSatz()}`;$("p_punkt").hidden=false;zeige("pause");KLANG.musik("");KLANG.laut("knopf");$("p_weiter").focus({preventScroll:true})}
+function pausieren(){if(seite!=="spiel")return;if(rennen){frei();lief=min(lief,8);return Runde.menue()}const q=K.KAPITEL[z.kap];$("pausetext").textContent=`${q.name}: ${zielSatz()}`;$("p_punkt").hidden=false;zeige("pause");KLANG.musik("");KLANG.laut("knopf");$("p_weiter").focus({preventScroll:true})}
 function fortsetzen(){KLANG.wecken();fangen();lief=min(lief,8);zeige("spiel");musikWahl();rest=0}
 function insMenue(){KLANG.wecken();zeige("lade");$("ladetext").textContent="Klötze werden gestapelt …";spaeter(()=>{z=null;menueWelt();menueZeigen();zeige("menue");KLANG.musik("menue")})}
 function menueWelt(){const q=K.KAPITEL[stand.kap],nr=q.art==="planet"?q.welt:max(0,K.KAPITEL[max(0,stand.kap-1)].welt||0);titelWelt=nr;S.weltLaden(K.baueWelt(nr),nr);S.leeren()}
@@ -1636,7 +1639,7 @@ let zielAlt="",sprechBis=0,rotT=0,woherT=0,woherW=0,trafT=0,aus=0;
 const zielListe=()=>K.WELTEN[z.welt.nr].ziele;
 function zielSatz(){if(z.modus==="flug")return z.flug.boje<4?"Flieg durch die Ringe":"Lande im großen Zielring";const q=zielListe()[z.ziel];return q?q.text:"Geschafft!"}
 function zielText(neu){let n="";if(z.modus==="flug")n=`Ring ${min(5,z.flug.boje+1)} von 5`;else{const q=zielListe()[z.ziel];if(q&&q.art==="kampf"){const c=z.feinde.filter(f=>f.g===q.g&&!f.weg).length;n=c?`noch ${c}`:""}else if(q&&q.art==="platte"){const p=z.welt.platten;if(p.length>1)n=`${p.filter(p=>p.an).length} von ${p.length} beschwert`}
-    const s=z.gesammelt.size;n+=(n?" · ":"")+`Sternschnipsel ${s}/6`}
+    const s=z.gesammelt.size;if(!rennen)n+=(n?" · ":"")+`Sternschnipsel ${s}/6`}
   const t=satz(zielSatz());setz($("zieltext"),t);setz($("zielneben"),n);if(t!==zielAlt||neu){zielAlt=t;const e=$("ziel");e.classList.remove("neu");void e.offsetWidth;e.classList.add("neu")}}
 const SPRECHER={freund:'<path d="M9 8h16l4 5v10l-5 6H10l-5-6V13z" fill="#ffcf5a"/><path d="M12 15v4M22 15v4M13 23h8" stroke="#2a1536" stroke-width="3"/>',funk:'<path d="M5 14h24v14H5zM12 14 7 4M22 14l5-10" fill="#5b4590" stroke="#7dffd0" stroke-width="2.500"/><path d="M10 21h5M19 21h5" stroke="#ffb52e" stroke-width="3"/>',ton:'<path d="M4 13h6l8-7v22l-8-7H4zM23 11l4 6-4 6" fill="none" stroke="#ffb52e" stroke-width="3"/>',tipp:'<path d="M17 3l4 9 10 5-10 5-4 9-4-9-10-5 10-5z" fill="#ffb52e"/>'};
 function melde(text,wer="tipp",dauer){const t=satz(text);$("sprechtext").textContent=t;$("sprechbild").innerHTML=SPRECHER[wer]||SPRECHER.tipp;$("sprech").hidden=false;sprechBis=S.an.t+(dauer||3.5+t.length*.055)}
@@ -1652,6 +1655,7 @@ function anzeige(dt){const s=z.sp,b=masse.b,h=masse.h,t=S.an.t;aus+=dt;
   let i=0;if(z.modus==="flug")for(const q of z.flug.schiffe){if(q.freund||i>3)continue;const p=G.aufSchirm(q.x,q.y,q.z,b,h);if(p.vorn&&abs(p.X)<1&&abs(p.Y)<1){MARKER[i].hidden=false;ort(MARKER[i],p.x,p.y);i++}}for(;i<4;i++)MARKER[i].hidden=true;
   trafT=max(0,trafT-dt);const ziel=z.modus==="fuss"&&!s.haelt?K.zielSuchen(z):null,kreuz=$("kreuz").classList;kreuz.toggle("traf",trafT>0);kreuz.toggle("greif",!!ziel);
   rotT=max(0,rotT-dt);$("rand").style.opacity=(min(1,rotT*1.6)*(ruhig()?.45:.8)).toFixed(2);woherT=max(0,woherT-dt);const wo=$("woher");wo.style.opacity=min(1,woherT*1.8).toFixed(2);if(woherT>0)wo.style.transform=`rotate(${woherW}rad)`;
+  if(rennen)namenZeigen(b,h);
   if(!$("sprech").hidden&&t>sprechBis)$("sprech").hidden=true;
   if(aus<.08)return;aus=0; // Rest reicht zwölfmal pro Sekunde
   zielText();const l=s.leben/s.max,e=s.energie/s.maxEnergie;$("lebenring").style.strokeDasharray=`${(l*100).toFixed(1)} 200`;$("energiering").style.strokeDasharray=`${(e*100).toFixed(1)} 200`;$("werte").classList.toggle("knapp",l<.3);setz($("lebentext"),`${z.modus==="flug"?"Hülle":"Leben"} ${Math.ceil(l*100)}`);setz($("energietext"),`Kraft ${floor(s.energie)}`);
@@ -1671,19 +1675,58 @@ function folgen(){const s=z.sp;for(const e of z.ev){S.ereignis(z,e);
     if(e.a==="aua"||e.a==="huelle"){rotT=.6;if(Number.isFinite(e.w)){woherT=.9;woherW=e.w}}
     if(e.a==="platsch"&&e.ich)rotT=.4;
     if(e.a==="zuschwer")melde("Uff, der ist zu schwer zum Heben. Schwäche ihn erst!");
-    if(e.a==="schnipsel"){const q=K.KAPITEL[z.kap].welt;if(!stand.schnipsel[q].includes(e.id))stand.schnipsel[q].push(e.id);sichern();window.Rangliste?.merke("klotzmos",fortschritt());if(z.gesammelt.size===6)melde("Alle 6 Sternschnipsel auf diesem Planeten gefunden!")}
-    if(e.a==="zielfertig"){stand.kap=z.kap;stand.ziel=z.ziel;sichern()}}
+    if(e.a==="schnipsel"&&!rennen){const q=K.KAPITEL[z.kap].welt;if(!stand.schnipsel[q].includes(e.id))stand.schnipsel[q].push(e.id);sichern();window.Rangliste?.merke("klotzmos",fortschritt());if(z.gesammelt.size===6)melde("Alle 6 Sternschnipsel auf diesem Planeten gefunden!")}
+    if(e.a==="zielfertig"&&!rennen){stand.kap=z.kap;stand.ziel=z.ziel;sichern()}}
   z.ev.length=0}
-function spielen(dt){rest+=dt;let n=0;while(rest>=K.DT&&n<6){if(an("guckl")||an("guckr")||an("guckh")||an("guckt"))drehen(((halt.has("guckr")?1:0)-(halt.has("guckl")?1:0))*K.DT*2.1,((halt.has("guckt")?1:0)-(halt.has("guckh")?1:0))*K.DT*1.6,1);
+const umsehen=()=>{if(an("guckl")||an("guckr")||an("guckh")||an("guckt"))drehen(((halt.has("guckr")?1:0)-(halt.has("guckl")?1:0))*K.DT*2.1,((halt.has("guckt")?1:0)-(halt.has("guckh")?1:0))*K.DT*1.6,1)};
+function spielen(dt){if(rennen)return rennSchritte(dt);rest+=dt;let n=0;while(rest>=K.DT&&n<6){umsehen();
     S.merken(z);K.schritt(z,eingabe());kurz.clear();rest-=K.DT;n++;blickHolen();folgen();if(z.aus)break}
   if(n>=6)rest=0;lief+=dt;if(!z.aus)musikWahl()}
+
+/* ---------- Wettlauf mit Freunden (runde.js) ----------
+   Alle spielen für sich dasselbe Kapitel mit eigenen Gegnern und sehen die anderen, ohne sie anzustoßen. Vom Einzelspiel wird nichts gespeichert.
+   schritte zählt die gerechneten Schritte seit dem gemeinsamen Start. So läuft ein langsames Gerät nicht in Zeitlupe. */
+const FIGUR=Object.keys(K.FIGUREN),STUFE=Object.keys(K.STUFEN);
+function rennStart(l){
+  const {kapitel,stufe}=l.wahl;rennen={schritte:max(0,floor(l.schon/1000/K.DT)),umgefallen:0,weit:0,gemeldet:false};window.Rangliste?.weg();
+  aufbauen(kapitel,()=>{if(!rennen)return false;const baue=ziel=>z=K.neu(kapitel,stand.figur,STUFE[stufe],stand.waffe,{ziel});baue(0);
+    const da=(l.letzte?.[0]||0)/1000; // nach dem Neuladen geht es am letzten Speicherpunkt weiter
+    const ziel=z.modus==="flug"?z.flug.bojen.filter(o=>o.s<=da*z.flug.v.laenge).length:min(zielListe().length-1,floor(da*zielListe().length+1e-6));if(ziel)baue(ziel);rennen.weit=da;
+    if(!da){const alle=Runde.raum.plaetze.filter(p=>p.dabei),i=(alle.findIndex(p=>p.nr===Runde.raum.ich)-(alle.length-1)/2)*(z.flug?8:1.25),s=z.sp;s.x+=cos(s.gier)*i;s.z+=sin(s.gier)*i}}); // nebeneinander aufstellen
+}
+function wieWeit(){ // 0 bis 1
+  if(z.aus==="gewonnen")return 1;if(z.modus==="flug")return klemm(-z.sp.z/z.flug.v.laenge,0,.999);
+  const l=zielListe(),q=l[z.ziel],n=l[z.ziel+1];if(!q)return .999;const s=K.wegNah(z.welt.weg,z.sp.x,z.sp.z).s;return min(.999,(z.ziel+klemm((s-q.sp)/max(6,(n?n.sp:q.sp+30)-q.sp),0,.95))/l.length)}
+function rennSchritte(dt){
+  const ziel=Runde.zeit()/1000/K.DT;if(ziel<1)kurz.clear();
+  for(let n=0;rennen.schritte+1<=ziel&&n<900;n++){rennen.schritte++;umsehen();if(z.aus==="gewonnen")continue;
+    S.merken(z);K.schritt(z,eingabe());kurz.clear();blickHolen();folgen();
+    if(z.aus==="verloren"&&(rennen.umgefallen+=K.DT)>1.5){rennen.umgefallen=0;zumPunkt();melde("Weiter geht’s vom letzten Speicherpunkt!")} // im Wettlauf kostet das nur Zeit
+    if(z.aus==="gewonnen"){rennen.gemeldet=true;Runde.melde({a:"fertig",ziel:true,zeit:round(rennen.schritte*K.DT*1000),strecke:1000});frei()}}
+  rest=klemm(ziel-rennen.schritte,0,1)*K.DT;rennen.weit=max(rennen.weit,wieWeit());lief+=dt;if(!z.aus)musikWahl();
+  ui.freunde=Runde.leute().filter(f=>f.d.length===8&&FIGUR[f.d[7]]).map(f=>({nr:f.nr,name:f.name,farbe:f.farbe,alt:f.alt,x:f.d[1],y:f.d[2],z:f.d[3],gier:f.d[4],neigung:f.d[5],weg:f.d[6],fig:FIGUR[f.d[7]]}));
+}
+const rennLage=()=>{if(!rennen||seite!=="spiel"||!z)return null;const s=z.sp;return[round(rennen.weit*1000),s.x,s.y,s.z,s.gier,s.neigung,z.modus==="flug"?0:s.weg,FIGUR.indexOf(z.figur)]};
+const SCHILDER=new Map();
+function namenZeigen(b,h){
+  for(const [nr,e] of SCHILDER)if(!ui.freunde.some(f=>f.nr===nr))e.hidden=true;
+  for(const f of ui.freunde){let e=SCHILDER.get(f.nr);if(!e){e=document.createElement("div");e.className="schild";e.append(document.createElement("b"));$("hud").prepend(e);SCHILDER.set(f.nr,e)}
+    const p=G.aufSchirm(f.x,f.y+(z.modus==="flug"?2.4:2.15),f.z,b,h),d=hypot(f.x-z.sp.x,f.y-z.sp.y,f.z-z.sp.z);e.hidden=!p.vorn||abs(p.X)>1.1||abs(p.Y)>1.1;if(e.hidden)continue;
+    setz(e.firstChild,f.name);e.style.setProperty("--farbe",f.farbe);e.style.opacity=f.alt?.4:1;ort(e,p.x,p.y);e.firstChild.style.fontSize=`${klemm(20-d*.14,11,17).toFixed(1)}px`}}
+function rennEnde(){if(!rennen)return;rennen=null;ui.freunde=[];for(const e of SCHILDER.values())e.remove();SCHILDER.clear();insMenue()}
+function zusammen(){if(ohneBild)return;Runde.spiel({
+  id:"klotzmos",knopf:$("bZusammen"),so:"Alle starten gleichzeitig im selben Kapitel, jeder mit eigenen Gegnern. Wer es zuerst schafft, gewinnt.",
+  wahl:{kapitel:{titel:"Kapitel",namen:K.KAPITEL.map(k=>k.name)},stufe:{titel:"Schwierigkeit",namen:STUFE.map(s=>K.STUFEN[s].name)}},winkel:[4],stufen:[7],
+  get leiste(){return innerWidth<620?{left:"auto",right:"12px",top:"196px"}:{right:"auto",left:"max(12px,env(safe-area-inset-left))",top:"104px"}},
+  start:rennStart,lage:rennLage,ende:rennEnde,heim:rennEnde,piep:()=>KLANG.laut("knopf"),hilfe:{text:"Zum letzten Speicherpunkt",tun:()=>{if(rennen&&z&&!z.aus)zumPunkt()}},
+  zeile:q=>q.zeit?zeitText(q.zeit/1000):`${floor((q.strecke||0)/10)} % geschafft`})}
 
 /* ---------- Bildtakt, mit Bremse für langsame Rechner ---------- */
 let langsam=0,schnell=0,bildzeit=16;
 function messen(dt){bildzeit+=(min(dt,.2)*1000-bildzeit)*.05;if(bildzeit>21.5){langsam+=dt;schnell=0}else langsam=max(0,langsam-dt*2);if(langsam>1.6){langsam=0;bildzeit=16;if(skala>.55){skala=max(.5,skala-.15);anpassen()}else ui.sparsam=true}}
 function bildlauf(jetzt){requestAnimationFrame(bildlauf);const dt=min(.1,max(0,(jetzt-letzteZeit)/1000));letzteZeit=jetzt;if(G.verloren)return;KLANG.lauf();
   ui.ruhig=ruhig();ui.feld=stand.opt.feld;ui.weite=WEITEN[stand.opt.weite];ui.sicht=[170,230,300,400][stand.opt.weite];const b=bild.width,h=bild.height;
-  if(seite==="spiel"){spielen(dt);messen(dt);S.zeichne(z,ui,z.aus?1:rest/K.DT,dt,b,h);anzeige(dt);if(z.aus==="gewonnen")gewonnen();else if(z.aus==="verloren")verloren()}
+  if(seite==="spiel"){spielen(dt);messen(dt);S.zeichne(z,ui,z.aus?1:rest/K.DT,dt,b,h);anzeige(dt);if(rennen){}else if(z.aus==="gewonnen")gewonnen();else if(z.aus==="verloren")verloren()}
   else if(seite==="menue"){messen(dt);S.titel(S.an.netzWelt,titelWelt,stand.figur,ui,dt,b,h)}
   else if(seite==="ende")S.ende(stand.figur,ui,dt,b,h);
   else if(neuMalen&&z&&(seite==="pause"||seite==="karte"))S.zeichne(z,ui,1,0,b,h);
@@ -1720,19 +1763,21 @@ function hilfeText(){const t=tipp?[["Links ziehen","Laufen. Im Flug: Tempo und z
   const e=document.createElement("p");e.textContent="Folge den Glühpunkten und der gelben Raute zum Ziel.";e.style.marginTop="16px";el.append(liste(t),h,p,liste(kr),e)}
 for(const b of document.querySelectorAll("[data-auf]"))b.addEventListener("click",()=>oeffnen(b.dataset.auf));for(const b of document.querySelectorAll("[data-zu]"))b.addEventListener("click",schliessen);
 $("weiter").onclick=()=>starte(stand.laeuft?stand.kap:0,stand.laeuft?stand.ziel:0);$("p_weiter").onclick=fortsetzen;$("p_menue").onclick=insMenue;$("kartenein").onclick=insMenue;
-$("p_punkt").onclick=()=>{K.zumSpeicher(z,true);z.ev=[];S.leeren();blickHolen();S.merken(z);zielText(true);fortsetzen()};
+function zumPunkt(){K.zumSpeicher(z,true);z.ev=[];S.leeren();blickHolen();S.merken(z);zielText(true)}
+$("p_punkt").onclick=()=>{zumPunkt();fortsetzen()};
 
 /* ---------- Start ---------- */
 bild.addEventListener("webglcontextlost",e=>{e.preventDefault();G.verloren=true;if(seite==="spiel")pausieren();fehler("Kurz gestolpert","Die Grafikkarte macht eine kleine Pause. Meist geht es gleich von selbst weiter, sonst lade die Seite neu.")});
 bild.addEventListener("webglcontextrestored",()=>{G.aufbauen();S.neuAufbauen(titelWelt);$("fehler").hidden=true;neuMalen=true});
 function los(){koerper.classList.toggle("tipp",tipp);titelZug();KLANG.stellen(stand.opt);anpassen();let ok=false;try{ok=G.einrichten(bild)}catch(e){console.error(e)}
-  if(!ok){$("lade").hidden=true;fehler("Hier fehlt WebGL 2","Klotzmos zeichnet seine 3D-Welt mit WebGL 2, und das ist in diesem Browser aus oder nicht vorhanden. Probier einen aktuellen Browser oder schalte in den Einstellungen die Hardwarebeschleunigung ein.");return}
+  if(!ok){$("lade").hidden=true;ohneBild=true;fehler("Hier fehlt WebGL 2","Klotzmos zeichnet seine 3D-Welt mit WebGL 2, und das ist in diesem Browser aus oder nicht vorhanden. Probier einen aktuellen Browser oder schalte in den Einstellungen die Hardwarebeschleunigung ein.");return}
   spaeter(()=>{bilderMachen();wahlen("figuren",K.FIGUREN,"figur",[200,200],menueZeigen);wahlen("waffen",K.WAFFEN,"waffe",[240,130],menueZeigen);wahlen("stufen",K.STUFEN,"stufe",null,menueZeigen);menueWelt();menueZeigen();zeige("menue");KLANG.musik("menue");letzteZeit=performance.now();requestAnimationFrame(bildlauf)})}
 los();
-return{fortschritt,get z(){return z},get stand(){return stand},get seite(){return seite},ui,starte,get skala(){return skala},get bildzeit(){return bildzeit}}
+return{fortschritt,zusammen,get z(){return z},get stand(){return stand},get seite(){return seite},ui,starte,get skala(){return skala},get bildzeit(){return bildzeit}}
 })();
 </script>
 <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>Rangliste.merke("klotzmos",SPIEL.fortschritt());document.head.append(s)}</script>
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{Rangliste.merke("klotzmos",SPIEL.fortschritt());
+  const r=document.createElement("script");r.src="../runde.js";r.onload=()=>SPIEL.zusammen();document.head.append(r)};document.head.append(s)}</script>
 </body>
 </html>

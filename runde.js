@@ -231,7 +231,7 @@ function male(){
   const chef=raum.chef===raum.ich,da=raum.plaetze.filter(x=>x.da),leitung=raum.plaetze.find(x=>x.nr===raum.chef);
   if(raum.phase==="lauf"){
     const noch=raum.plaetze.filter(x=>x.dabei&&!x.fertig&&!x.aus),gibAuf=knopf(p.dabei&&!p.fertig&&!p.aus?"Aufgeben und gehen":"Runde verlassen",verlasse);
-    if(offenMenue)return zeigeKarte(neu("h2","","Die Runde läuft weiter"),neu("p","","Beim Zusammenspielen gibt es keine Pause."),reihe(knopf("Weiterspielen",()=>{offenMenue=false;male()},"haupt"),gibAuf));
+    if(offenMenue)return zeigeKarte(neu("h2","","Die Runde läuft weiter"),neu("p","","Beim Zusammenspielen gibt es keine Pause."),reihe(knopf("Weiterspielen",()=>{offenMenue=false;male()},"haupt"),spiel.hilfe&&p.dabei&&!p.fertig&&!p.aus?knopf(spiel.hilfe.text,()=>{offenMenue=false;male();spiel.hilfe.tun()}):null,gibAuf));
     if(!p.dabei)return zeigeKarte(neu("h2","","Die anderen spielen gerade"),neu("p","","Beim nächsten Mal bist du dabei."),reihe(gibAuf));
     if((p.fertig||p.aus)&&spiel.warten!==false){
       zeigeKarte(neu("h2","",p.fertig?spiel.imZiel?.(p)||"Geschafft!":"Du bist raus"),neu("p","","Warte noch auf "+aufzaehlung(noch.map(x=>x.name))+"."),reihe(gibAuf));
