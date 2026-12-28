@@ -15,8 +15,9 @@ Kleine Browserspiele, zusammen mit meinem Neffen erfunden. `index.html` doppelkl
 
 1. Eigener Ordner mit einer einzigen `index.html`, die per Doppelklick läuft: ohne Installation, ohne Internet, ohne Build.
 2. Texte auf Deutsch. Figuren, Grafik, Musik und Namen denken wir uns selbst aus.
-3. Hier oben in die Tabelle eintragen.
-4. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
+3. Hat das Spiel eine Figur oder ein Fahrzeug, ist die **Ich-Sicht** der Standard: Man schaut aus den Augen der Figur. Gibt es mehrere Ansichten, schaltet man jederzeit mit **V** und einem sichtbaren Knopf um ("Sicht: Ich", "Sicht: Klassisch"), auch im Menü und per Touch. Umschalten ändert nur das Bild, nie den Spielstand, und das Spiel merkt sich die Wahl.
+4. Hier oben in die Tabelle eintragen.
+5. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
 
    ```js
    { ordner:"meinspiel", name:"Mein Spiel", satz:"Ein kurzer Satz, was man tut.", farbe:"#2f9e6b", bild:"meinspiel" },
