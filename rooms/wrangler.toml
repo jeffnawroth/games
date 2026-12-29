@@ -1,13 +1,14 @@
-# Eigener Worker für die gemeinsamen Runden. Eine Pages-Seite darf Durable Objects nur benutzen, nicht selbst anlegen.
-# Er hat keine eigene Adresse im Netz: Erreichbar ist er nur über functions/api/runde.
+# A worker of its own for the multiplayer rooms. A Pages site may only use Durable Objects, not create them.
+# It has no public address: it can only be reached through functions/api/room.
+# The German resource names are the ones that exist at Cloudflare, room.js exports the class under that name.
 name = "games-runden"
-main = "raum.js"
+main = "room.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
 
 [[durable_objects.bindings]]
-name = "RUNDEN"
+name = "ROOMS"
 class_name = "Runde"
 
 [[migrations]]
@@ -19,12 +20,12 @@ binding = "DB"
 database_name = "games-rangliste"
 database_id = "3ee34978-11c0-4c58-8105-bf12c521e175"
 
-# Vorschau: eigener Worker mit eigenem Speicher und eigener Datenbank
+# Preview: its own worker with its own storage and its own database
 [env.preview]
 name = "games-runden-vorschau"
 
 [[env.preview.durable_objects.bindings]]
-name = "RUNDEN"
+name = "ROOMS"
 class_name = "Runde"
 
 [[env.preview.migrations]]

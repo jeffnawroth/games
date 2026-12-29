@@ -1,6 +1,6 @@
 name: Deploy
 
-# main geht ins Netz. Von Hand auf einem anderen Branch gestartet entsteht eine Vorschau mit eigener Datenbank.
+# main goes live. Started by hand on another branch, this creates a preview with its own database.
 on:
   push:
     branches: [main]
@@ -18,11 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Seiten einsammeln
-        run: sh werkzeuge/einsammeln.sh
+      - name: Build
+        run: sh tools/build.sh
 
-      # Erst die Datenbank, dann die Seiten: Scheitert das hier, bleibt im Netz alles, wie es war.
-      - name: Datenbank der Rangliste auf den neuesten Stand bringen
+      # Database first, then the pages: if this fails, everything online stays as it was.
+      - name: Apply database migrations
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -30,14 +30,14 @@ jobs:
           wranglerVersion: "4.177.0"
           command: d1 migrations apply DB --remote ${{ github.ref_name != 'main' && '--env preview' || '' }}
 
-      # Die Seiten verweisen auf diesen Worker, deshalb kommt er vorher
-      - name: Worker für gemeinsame Runden veröffentlichen
+      # The pages refer to this worker, so it comes first
+      - name: Deploy rooms worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.177.0"
-          command: deploy --config runden/wrangler.toml ${{ github.ref_name != 'main' && '--env preview' || '' }}
+          command: deploy --config rooms/wrangler.toml ${{ github.ref_name != 'main' && '--env preview' || '' }}
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

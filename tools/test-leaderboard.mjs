@@ -1,88 +1,88 @@
-/* Prüft den Server der Rangliste: node werkzeuge/rangliste-pruefen.mjs [Adresse]
-   Vorher lokal starten, siehe README. Legt eine Testgruppe an und löscht sie wieder.
-   Mit --bremse zusätzlich die Bremse: Danach nimmt der Server von dieser Adresse eine Stunde lang keine neuen Gruppen an. */
-import { WERTUNGEN } from "../server/regeln.js";
+/* Tests the leaderboard server: node tools/test-leaderboard.mjs [address]
+   Start it locally first, see README. Creates a test group and deletes it again.
+   With --rate-limit it also tests the rate limit: afterwards the server accepts no new groups from this address for an hour. */
+import { BOARDS } from "../server/scores.js";
 const START=(process.argv.slice(2).find(a=>!a.startsWith("--"))||"http://localhost:8788").replace(/\/$/,"");
-let gut=0,schlecht=0;
-const pruefe=(was,ok,mehr="")=>{ok?gut++:schlecht++;console.log((ok?"  ok      ":"  FEHLER  ")+was+(ok?"":" "+JSON.stringify(mehr)))};
-class Geraet{
-  keks="";
-  async ruf(weg,inhalt,kopf={}){
-    const r=await fetch(START+"/api/"+weg,{method:inhalt===undefined?"GET":"POST",body:inhalt===undefined?undefined:typeof inhalt==="string"?inhalt:JSON.stringify(inhalt),
-      headers:{...(inhalt===undefined?{}:{"content-type":"application/json",origin:START}),...(this.keks?{cookie:this.keks}:{}),...kopf}});
-    const c=r.headers.get("set-cookie");if(c){this.kopf=c;this.keks=/Max-Age=0/.test(c)?"":c.split(";")[0]}
-    const roh=await r.text();let j={};try{j=JSON.parse(roh)}catch{}
-    return {s:r.status,j,roh};
+let passed=0,failed=0;
+const check=(what,ok,details="")=>{ok?passed++:failed++;console.log((ok?"  ok      ":"  FAILED  ")+what+(ok?"":" "+JSON.stringify(details)))};
+class Device{
+  cookie="";
+  async call(path,body,headers={}){
+    const r=await fetch(START+"/api/"+path,{method:body===undefined?"GET":"POST",body:body===undefined?undefined:typeof body==="string"?body:JSON.stringify(body),
+      headers:{...(body===undefined?{}:{"content-type":"application/json",origin:START}),...(this.cookie?{cookie:this.cookie}:{}),...headers}});
+    const c=r.headers.get("set-cookie");if(c){this.cookieHeader=c;this.cookie=/Max-Age=0/.test(c)?"":c.split(";")[0]}
+    const raw=await r.text();let j={};try{j=JSON.parse(raw)}catch{}
+    return {s:r.status,j,raw};
   }
 }
-const a=new Geraet(),b=new Geraet(),c=new Geraet(),fremd=new Geraet(),A={name:"Turbogurke",figur:"gurke"};
-const w0=WERTUNGEN[0],werte=v=>({werte:{[w0.id]:v}});
-let r=await a.ruf("stand");pruefe("ohne Gruppe: leerer Stand, kein Cookie",r.s===200&&!r.j.gruppen.length&&!a.keks,r);
+const a=new Device(),b=new Device(),c=new Device(),stranger=new Device(),A={name:"Turbogurke",character:"gurke"};
+const w0=BOARDS[0],scores=v=>({scores:{[w0.id]:v}});
+let r=await a.call("state");check("without a group: empty state, no cookie",r.s===200&&!r.j.groups.length&&!a.cookie,r);
 
-console.log("Eingaben");
-for(const [was,name] of [["zu kurz","a"],["zu lang","a".repeat(17)],["riesig","a".repeat(3000)],["HTML","<b>Mia</b>"],["Skript","<script>1"],["Adresse","a@b.de"],["Telefonnummer","Mia 01701234"],["Zahl statt Text",5],["leer",""],["nur Leerzeichen","     "],["Steuerzeichen","Mia\u202Eabc"]])
-  {r=await a.ruf("gruppe/neu",{...A,name});pruefe("Name "+was+" abgelehnt",r.s===400&&r.j.art==="name",r)}
-r=await a.ruf("gruppe/neu",{...A,figur:"<img>"});pruefe("fremde Figur abgelehnt",r.s===400,r);
-r=await a.ruf("gruppe/neu","kein json");pruefe("kaputtes JSON abgelehnt",r.s===400,r);
-r=await a.ruf("gruppe/neu",JSON.stringify({...A,x:"y".repeat(5000)}));pruefe("zu großer Körper abgelehnt",r.s===413,r);
-r=await a.ruf("gruppe/neu",A,{origin:"https://boese.example"});pruefe("fremde Herkunft abgelehnt",r.s===403,r);
-r=await a.ruf("gruppe/neu",JSON.stringify(A),{"content-type":"text/plain"});pruefe("falsches Format abgelehnt",r.s===415,r);
-r=await a.ruf("gibtsnicht",{});pruefe("unbekannter Weg abgelehnt",r.s===404,r);
-r=await a.ruf("constructor",{});pruefe("eingebaute Namen sind keine Wege",r.s===404,r);
-r=await a.ruf("werte");pruefe("Werte per GET abgelehnt",r.s===405,r);
+console.log("Input");
+for(const [what,name] of [["too short","a"],["too long","a".repeat(17)],["huge","a".repeat(3000)],["HTML","<b>Mia</b>"],["script","<script>1"],["email address","a@b.de"],["phone number","Mia 01701234"],["number instead of text",5],["empty",""],["only spaces","     "],["control characters","Mia\u202Eabc"]])
+  {r=await a.call("group/create",{...A,name});check("name rejected: "+what,r.s===400&&r.j.kind==="name",r)}
+r=await a.call("group/create",{...A,character:"<img>"});check("unknown character rejected",r.s===400,r);
+r=await a.call("group/create","not json");check("broken JSON rejected",r.s===400,r);
+r=await a.call("group/create",JSON.stringify({...A,x:"y".repeat(5000)}));check("body that is too large rejected",r.s===413,r);
+r=await a.call("group/create",A,{origin:"https://evil.example"});check("foreign origin rejected",r.s===403,r);
+r=await a.call("group/create",JSON.stringify(A),{"content-type":"text/plain"});check("wrong format rejected",r.s===415,r);
+r=await a.call("doesnotexist",{});check("unknown route rejected",r.s===404,r);
+r=await a.call("constructor",{});check("built-in names are not routes",r.s===404,r);
+r=await a.call("scores");check("scores by GET rejected",r.s===405,r);
 
-console.log("Gruppe");
-r=await a.ruf("gruppe/neu",A);const g=r.j.gruppen?.[0];pruefe("Gruppe gegründet",r.s===200&&g?.mitglieder[0].chef,r);
-pruefe("Cookie ist für Skripte unsichtbar",/HttpOnly/.test(a.kopf)&&/SameSite=Lax/.test(a.kopf)&&(!START.startsWith("https")||/__Host-.*Secure/.test(a.kopf)));
-pruefe("Antwort verrät den Geräte-Schlüssel nicht",!r.roh.includes(a.keks.split("=")[1])&&!/geheim/.test(r.roh));
-r=await b.ruf("gruppe/ansehen",{code:g.code});pruefe("Einladung ansehen zeigt Name und Größe",r.j.gruppe?.anzahl===1&&!r.roh.includes("Turbogurke")&&!r.j.gruppe.dabei,r);
-r=await b.ruf("gruppe/ansehen",{code:"A".repeat(22)});pruefe("erratener Link abgelehnt",r.s===404,r);
-r=await b.ruf("gruppe/beitreten",{...A,name:"TURBOGURKE",code:g.code});pruefe("doppelter Name abgelehnt",r.s===409,r);
-const [b1,b2]=await Promise.all([1,2].map(()=>b.ruf("gruppe/beitreten",{name:"Mia",figur:"oma",code:g.code})));pruefe("beigetreten",b1.s===200,b1);
-const beide=b1.j.gruppen[0];const mia=beide.mitglieder.find(m=>m.name==="Mia");
-r=await b.ruf("gruppe/beitreten",{name:"Mia2",figur:"oma",code:g.code});pruefe("zweimal beitreten macht nichts doppelt",r.s===200&&r.j.gruppen[0].mitglieder.filter(m=>/^Mia/.test(m.name)).length<=2,r);
+console.log("Group");
+r=await a.call("group/create",A);const g=r.j.groups?.[0];check("group created",r.s===200&&g?.members[0].owner,r);
+check("cookie is invisible to scripts",/HttpOnly/.test(a.cookieHeader)&&/SameSite=Lax/.test(a.cookieHeader)&&(!START.startsWith("https")||/__Host-.*Secure/.test(a.cookieHeader)));
+check("response does not reveal the device key",!r.raw.includes(a.cookie.split("=")[1])&&!/secret/i.test(r.raw));
+r=await b.call("group/preview",{code:g.code});check("invitation preview shows name and size",r.j.group?.count===1&&!r.raw.includes("Turbogurke")&&!r.j.group.joined,r);
+r=await b.call("group/preview",{code:"A".repeat(22)});check("guessed link rejected",r.s===404,r);
+r=await b.call("group/join",{...A,name:"TURBOGURKE",code:g.code});check("duplicate name rejected",r.s===409,r);
+const [b1,b2]=await Promise.all([1,2].map(()=>b.call("group/join",{name:"Mia",character:"oma",code:g.code})));check("joined",b1.s===200,b1);
+const both=b1.j.groups[0];const mia=both.members.find(m=>m.name==="Mia");
+r=await b.call("group/join",{name:"Mia2",character:"oma",code:g.code});check("joining twice duplicates nothing",r.s===200&&r.j.groups[0].members.filter(m=>/^Mia/.test(m.name)).length<=2,r);
 
-console.log("Punkte");
-r=await a.ruf("werte",werte(w0.min+240));pruefe("Punkte angekommen",r.j.gruppen?.[0].mitglieder[0].werte[w0.id]===w0.min+240,r);
-r=await a.ruf("werte",werte(w0.min));pruefe("weniger Punkte ändern nichts",r.j.gruppen[0].mitglieder[0].werte[w0.id]===w0.min+240,r);
-for(const w of WERTUNGEN)for(const [was,v] of [["zu viel",w.max+1],["zu wenig",w.min-1],["Kommazahl",w.min+.5],["Text","9"],["null",null]]){r=await a.ruf("werte",{werte:{[w.id]:v}});pruefe(w.id+" "+was+" abgelehnt",r.s===400,r)}
-r=await a.ruf("werte",{werte:{quatsch:5}});pruefe("unbekannte Wertung abgelehnt",r.s===400,r);
-r=await a.ruf("werte",{werte:[1]});pruefe("Liste statt Werte abgelehnt",r.s===400,r);
-r=await fremd.ruf("werte",werte(w0.max));pruefe("ohne Gruppe landet nichts",r.s===200&&!r.j.gruppen.length,r);
-r=await b.ruf("gruppe/ansehen",{code:g.code,wertung:w0.id,von:g.ich});pruefe("Herausforderung nennt den echten Wert",r.j.duell?.von.wert===w0.min+240,r);
+console.log("Scores");
+r=await a.call("scores",scores(w0.min+240));check("score arrived",r.j.groups?.[0].members[0].scores[w0.id]===w0.min+240,r);
+r=await a.call("scores",scores(w0.min));check("a lower score changes nothing",r.j.groups[0].members[0].scores[w0.id]===w0.min+240,r);
+for(const w of BOARDS)for(const [what,v] of [["too much",w.max+1],["too little",w.min-1],["fraction",w.min+.5],["text","9"],["null",null]]){r=await a.call("scores",{scores:{[w.id]:v}});check(w.id+" rejected: "+what,r.s===400,r)}
+r=await a.call("scores",{scores:{nonsense:5}});check("unknown board rejected",r.s===400,r);
+r=await a.call("scores",{scores:[1]});check("list instead of scores rejected",r.s===400,r);
+r=await stranger.call("scores",scores(w0.max));check("without a group nothing is stored",r.s===200&&!r.j.groups.length,r);
+r=await b.call("group/preview",{code:g.code,board:w0.id,from:g.me});check("challenge states the real score",r.j.challenge?.from.score===w0.min+240,r);
 
-console.log("Rechte");
-for(const [was,gruppenname] of [["zu kurz","a"],["zu lang","a".repeat(31)],["HTML","<b>Wir</b>"],["Telefonnummer","Ruf 0171234"],["kein Text",5],["null",null]])
-  {r=await c.ruf("gruppe/neu",{name:"Fremd",figur:"farn",gruppenname});pruefe("Gruppenname "+was+" abgelehnt",r.s===400&&r.j.art==="gruppenname",r)}
-const h=(await c.ruf("gruppe/neu",{name:"Fremd",figur:"farn",gruppenname:"Klasse 4b"})).j.gruppen[0];pruefe("eigener Gruppenname beim Gründen",h?.name==="Klasse 4b",h);
-r=await a.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"  Mia &  die Bande "});pruefe("Leitung benennt die Gruppe um",r.j.gruppen?.[0].name==="Mia & die Bande",r);
-r=await b.ruf("stand");pruefe("neuer Name kommt bei allen an",r.j.gruppen[0].name==="Mia & die Bande"&&r.j.gruppen[0].code===g.code,r);
-r=await b.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"Meine"});pruefe("ohne Leitung: umbenennen geht nicht",r.s===403,r);
-r=await c.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"Meine"});pruefe("fremde Gruppe: umbenennen geht nicht",r.s===403,r);
-r=await c.ruf("ich/loeschen",{gruppe:g.id});pruefe("fremde Gruppe: verlassen geht nicht",r.s===403,r);
-r=await c.ruf("gruppe/loeschen",{gruppe:g.id});pruefe("fremde Gruppe: löschen geht nicht",r.s===403,r);
-r=await c.ruf("mitglied/entfernen",{gruppe:h.id,id:mia.id});pruefe("Mitglied fremder Gruppe entfernen geht nicht",r.s===404,r);
-r=await b.ruf("gruppe/loeschen",{gruppe:g.id});pruefe("ohne Leitung: löschen geht nicht",r.s===403,r);
-r=await b.ruf("mitglied/entfernen",{gruppe:g.id,id:g.ich});pruefe("ohne Leitung: entfernen geht nicht",r.s===403,r);
-r=await c.ruf("stand");pruefe("fremde Gruppe ist nicht zu sehen",!r.roh.includes(g.id)&&!r.roh.includes("Mia"),r);
-r=await b.ruf("ich/aendern",{gruppe:g.id,name:"turbogurke",figur:"oma"});pruefe("umbenennen auf vergebenen Namen abgelehnt",r.s===409,r);
-r=await b.ruf("ich/aendern",{gruppe:g.id,name:"Zoé-Mia",figur:"zisch"});pruefe("umbenennen",r.j.gruppen?.[0].mitglieder.some(m=>m.name==="Zoé-Mia"&&m.figur==="zisch"),r);
+console.log("Permissions");
+for(const [what,groupName] of [["too short","a"],["too long","a".repeat(31)],["HTML","<b>Wir</b>"],["phone number","Ruf 0171234"],["not text",5],["null",null]])
+  {r=await c.call("group/create",{name:"Fremd",character:"farn",groupName});check("group name rejected: "+what,r.s===400&&r.j.kind==="groupName",r)}
+const h=(await c.call("group/create",{name:"Fremd",character:"farn",groupName:"Klasse 4b"})).j.groups[0];check("own group name when creating",h?.name==="Klasse 4b",h);
+r=await a.call("group/rename",{group:g.id,groupName:"  Mia &  die Bande "});check("owner renames the group",r.j.groups?.[0].name==="Mia & die Bande",r);
+r=await b.call("state");check("everybody gets the new name",r.j.groups[0].name==="Mia & die Bande"&&r.j.groups[0].code===g.code,r);
+r=await b.call("group/rename",{group:g.id,groupName:"Meine"});check("not the owner: cannot rename",r.s===403,r);
+r=await c.call("group/rename",{group:g.id,groupName:"Meine"});check("other group: cannot rename",r.s===403,r);
+r=await c.call("me/delete",{group:g.id});check("other group: cannot leave",r.s===403,r);
+r=await c.call("group/delete",{group:g.id});check("other group: cannot delete",r.s===403,r);
+r=await c.call("member/remove",{group:h.id,id:mia.id});check("cannot remove a member of another group",r.s===404,r);
+r=await b.call("group/delete",{group:g.id});check("not the owner: cannot delete",r.s===403,r);
+r=await b.call("member/remove",{group:g.id,id:g.me});check("not the owner: cannot remove",r.s===403,r);
+r=await c.call("state");check("other group is not visible",!r.raw.includes(g.id)&&!r.raw.includes("Mia"),r);
+r=await b.call("me/update",{group:g.id,name:"turbogurke",character:"oma"});check("changing to a taken name rejected",r.s===409,r);
+r=await b.call("me/update",{group:g.id,name:"Zoé-Mia",character:"zisch"});check("changed own name",r.j.groups?.[0].members.some(m=>m.name==="Zoé-Mia"&&m.character==="zisch"),r);
 
-console.log("Löschen");
-r=await a.ruf("mitglied/entfernen",{gruppe:g.id,id:mia.id});pruefe("entfernt, Link ist neu",r.j.gruppen?.[0].mitglieder.length===1&&r.j.gruppen[0].code!==g.code,r);
-const code=r.j.gruppen[0].code;
-r=await b.ruf("stand");pruefe("Entfernte sehen nichts mehr",!r.j.gruppen.length&&!b.keks,r);
-r=await b.ruf("gruppe/beitreten",{name:"Mia",figur:"oma",code:g.code});pruefe("alter Link gilt nicht mehr",r.s===404,r);
-await b.ruf("gruppe/beitreten",{name:"Mia",figur:"oma",code});
-r=await a.ruf("ich/loeschen",{gruppe:g.id});pruefe("eigener Eintrag gelöscht",r.s===200&&!r.j.gruppen.length,r);
-r=await b.ruf("stand");pruefe("Leitung ist übergegangen, Punkte sind weg",r.j.gruppen[0].mitglieder.length===1&&r.j.gruppen[0].mitglieder[0].chef&&!r.roh.includes("Turbogurke"),r);
-r=await b.ruf("ich/loeschen",{gruppe:g.id});r=await a.ruf("gruppe/ansehen",{code});pruefe("letzte Person nimmt die Gruppe mit",r.s===404,r);
+console.log("Deleting");
+r=await a.call("member/remove",{group:g.id,id:mia.id});check("removed, link is new",r.j.groups?.[0].members.length===1&&r.j.groups[0].code!==g.code,r);
+const code=r.j.groups[0].code;
+r=await b.call("state");check("removed members see nothing any more",!r.j.groups.length&&!b.cookie,r);
+r=await b.call("group/join",{name:"Mia",character:"oma",code:g.code});check("old link no longer works",r.s===404,r);
+await b.call("group/join",{name:"Mia",character:"oma",code});
+r=await a.call("me/delete",{group:g.id});check("own entry deleted",r.s===200&&!r.j.groups.length,r);
+r=await b.call("state");check("ownership has passed on, scores are gone",r.j.groups[0].members.length===1&&r.j.groups[0].members[0].owner&&!r.raw.includes("Turbogurke"),r);
+r=await b.call("me/delete",{group:g.id});r=await a.call("group/preview",{code});check("the last person takes the group with them",r.s===404,r);
 
-console.log("Grenzen");
-const viele=await Promise.all(Array.from({length:24},(_,i)=>new Geraet().ruf("gruppe/beitreten",{name:"Gast "+i,figur:"farn",code:h.code})));
-r=await c.ruf("stand");pruefe("höchstens 20 pro Gruppe, auch gleichzeitig",r.j.gruppen[0].mitglieder.length===20&&viele.filter(x=>x.s===409).length===5,viele.map(x=>x.s));
-let bremse=0;for(let i=0;i<8;i++)bremse+=(await Promise.all(Array.from({length:10},()=>c.ruf("werte",werte(w0.min))))).filter(x=>x.s===429).length;
-pruefe("zu viele Anfragen werden gebremst",bremse===20,bremse);
-r=await c.ruf("gruppe/loeschen",{gruppe:h.id});pruefe("Leitung löscht die ganze Gruppe",r.s===200&&!r.j.gruppen.length,r);
-if(process.argv.includes("--bremse")){const s=[];for(let i=0;i<22;i++){const x=new Geraet(),y=await x.ruf("gruppe/neu",A);s.push(y.s);if(y.s===200)await x.ruf("gruppe/loeschen",{gruppe:y.j.gruppe})}pruefe("zu viele neue Gruppen werden gebremst",s.at(-1)===429,s)}
-console.log(`\n${gut} in Ordnung, ${schlecht} Fehler`);process.exit(schlecht?1:0);
+console.log("Limits");
+const many=await Promise.all(Array.from({length:24},(_,i)=>new Device().call("group/join",{name:"Gast "+i,character:"farn",code:h.code})));
+r=await c.call("state");check("at most 20 per group, even at the same time",r.j.groups[0].members.length===20&&many.filter(x=>x.s===409).length===5,many.map(x=>x.s));
+let limited=0;for(let i=0;i<8;i++)limited+=(await Promise.all(Array.from({length:10},()=>c.call("scores",scores(w0.min))))).filter(x=>x.s===429).length;
+check("too many requests are limited",limited===20,limited);
+r=await c.call("group/delete",{group:h.id});check("owner deletes the whole group",r.s===200&&!r.j.groups.length,r);
+if(process.argv.includes("--rate-limit")){const s=[];for(let i=0;i<22;i++){const x=new Device(),y=await x.call("group/create",A);s.push(y.s);if(y.s===200)await x.call("group/delete",{group:y.j.group})}check("too many new groups are limited",s.at(-1)===429,s)}
+console.log(`\n${passed} passed, ${failed} failed`);process.exit(failed?1:0);

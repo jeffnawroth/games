@@ -16,7 +16,7 @@
 <meta property="og:title" content="Kometenhüpfer">
 <meta property="og:description" content="Hüpf mit vier Helden über drei Planeten nach Hause.">
 <meta property="og:url" content="https://games.jeffnawroth.me/kometenhuepfer/">
-<meta property="og:image" content="https://games.jeffnawroth.me/kometenhuepfer/linkbild.jpg">
+<meta property="og:image" content="https://games.jeffnawroth.me/kometenhuepfer/link-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,8 +32,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070818;color:var(--in
 #hud .sp{flex:1}
 #hearts{color:var(--hot);letter-spacing:2px;font-size:22px}
 #hud button{pointer-events:auto;font:inherit;font-size:15px;color:var(--ink);background:#1b1e4acc;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
-#bSicht{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#1b1e4ae6;border:2px solid var(--sun);border-radius:8px;min-height:38px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
-body.spielt #bSicht{top:calc(max(10px,env(safe-area-inset-top)) + 44px)}
+#bView{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#1b1e4ae6;border:2px solid var(--sun);border-radius:8px;min-height:38px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+body.playing #bView{top:calc(max(10px,env(safe-area-inset-top)) + 44px)}
 .panel{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;overflow:auto;padding:16px;background:#070818b8}
 .box{width:min(880px,100%);text-align:center}
 h1{margin:0;font-size:clamp(34px,7vw,72px);line-height:1;font-weight:900;letter-spacing:-.02em;color:var(--sun)}
@@ -70,13 +70,13 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:#2b2f6c;border-radi
   <div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div>
   <div><button data-k="a" aria-label="Spezialkraft">Kraft</button><button data-k="j" aria-label="Springen">Hopp</button></div>
 </div>
-<button id="bSicht" title="Sicht wechseln (V)">Sicht: Ich</button>
+<button id="bView" title="Sicht wechseln (V)">Sicht: Ich</button>
 <div class="panel" id="menu"><div class="box">
   <h1>Kometenhüpfer</h1>
   <p>Drei Planeten, ein Portal nach Hause. Wer springt?</p>
   <div id="heroes" role="radiogroup" aria-label="Held wählen"></div>
-  <button class="go" id="bStart">Losspringen</button><button class="alt" id="bZusammen" hidden>Mit Freunden hüpfen</button><a class="alt" href="../index.html">Alle Spiele</a>
-  <p class="keys"><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd> laufen &nbsp; <kbd>Leertaste</kbd> springen &nbsp; <kbd>X</kbd> oder <kbd>K</kbd> Spezialkraft &nbsp; <kbd>V</kbd> Sicht &nbsp; <kbd>P</kbd> Pause<span id="ichHilfe"><br>In der Ich-Sicht heißt rechts: vorwärts zum Portal. Links halten: umdrehen. Der Ring zeigt, wo du landest.</span></p>
+  <button class="go" id="bStart">Losspringen</button><button class="alt" id="bMultiplayer" hidden>Mit Freunden hüpfen</button><a class="alt" href="../index.html">Alle Spiele</a>
+  <p class="keys"><kbd>←</kbd> <kbd>→</kbd> oder <kbd>A</kbd> <kbd>D</kbd> laufen &nbsp; <kbd>Leertaste</kbd> springen &nbsp; <kbd>X</kbd> oder <kbd>K</kbd> Spezialkraft &nbsp; <kbd>V</kbd> Sicht &nbsp; <kbd>P</kbd> Pause<span id="firstPersonHelp"><br>In der Ich-Sicht heißt rechts: vorwärts zum Portal. Links halten: umdrehen. Der Ring zeigt, wo du landest.</span></p>
 </div></div>
 <div class="panel" id="msg" hidden><div class="box">
   <h1 id="mT"></h1><p id="mP"></p>
@@ -85,11 +85,11 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:#2b2f6c;border-radi
 
 <script>
 "use strict";
-/* ============ EINSTELLUNGEN – hier darf geschraubt werden! ============ */
-const RUN = 260;        // Lauftempo
-const JUMP = 650;       // Sprungkraft
-const GRAV = 1500;      // Schwerkraft (kleiner = mehr Mondgefühl)
-const START_HEARTS = 4; // Leben
+/* ============ SETTINGS – feel free to tinker here! ============ */
+const RUN = 260;        // running speed
+const JUMP = 650;       // jump strength
+const GRAV = 1500;      // gravity (smaller = more of a moon feeling)
+const START_HEARTS = 4; // lives
 
 const HEROES = [
   { id:"funka",   name:"Funka",   col:"#ff8a3c", power:"Raketensprung", text:"Zündet mitten in der Luft den Rucksack.", cd:1.6 },
@@ -98,9 +98,9 @@ const HEROES = [
   { id:"blubb",   name:"Blubb",   col:"#45e0b8", power:"Blubberschuss", text:"Schießt platzende Blasen.",                cd:0.45 },
 ];
 
-/* ============ LEVEL ============
-   g(breite,höhe) Boden · gap(breite) Loch · Rest relativ zum letzten Stück:
-   c Kristalle · block · crack (zerbrechlich) · spike · foe · fly · pad · flag · mov · goal */
+/* ============ LEVELS ============
+   g(width,height) ground · gap(width) hole · everything else relative to the last piece:
+   c crystals · block · crack (breakable) · spike · foe · fly · pad · flag · mov · goal */
 const LEVELS = [
   { name:"Mond Murmel", sky:["#141640","#3b3f8c"], rock:"#6d74b8", edge:"#d9defc", pit:"#5a63d8", planet:"#ffb98a",
     make:b=>b
@@ -162,7 +162,7 @@ const LEVELS = [
       .g(14,4).c(3,0,5).goal(11) },
 ];
 
-/* ============ SPIELLOGIK (ohne Grafik) ============ */
+/* ============ GAME LOGIC (without graphics) ============ */
 const T=40, ROWS=13, W=960, H=ROWS*T, DT=1/60;
 const top_=y=>(ROWS-1-y)*T;
 
@@ -276,7 +276,7 @@ function step(S,inp){
   if(p.jumping&&!inp.j&&p.vy<-250)p.vy=-250;
   if(p.vy>=0)p.jumping=false;
 
-  if(p.dash>0){ // Sprint zerbricht rissige Blöcke
+  if(p.dash>0){ // The dash breaks cracked blocks
     const cx=Math.floor((p.x+p.w/2+p.face*30)/T);
     for(const yy of [p.y+4,p.y+p.h-4])crackCell(S,cx,Math.floor(yy/T));
   }
@@ -293,7 +293,7 @@ function step(S,inp){
     else if(!was&&vy>250)S.ev.push(["land",p.x+14,p.y+p.h]);
   }
 
-  // Stacheln
+  // Spikes
   for(let cy=Math.floor(p.y/T);cy<=Math.floor((p.y+p.h-.01)/T);cy++)
     for(let cx=Math.floor(p.x/T);cx<=Math.floor((p.x+p.w)/T);cx++)
       if(cellAt(S,cx,cy)===3&&hits(p,{x:cx*T+8,y:cy*T+18,w:24,h:22})){hurt(S);if(S.dead)return}
@@ -329,16 +329,16 @@ function step(S,inp){
   if(p.y>H+40)hurt(S,true);
   if(S.goal&&Math.abs(S.goal.x-p.x-14)<28&&Math.abs(S.goal.y-p.y-17)<60){S.done=true;S.ev.push(["goal",S.goal.x,S.goal.y])}
 }
-/* ============ ANZEIGE ============ */
+/* ============ DISPLAY ============ */
 const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let mode="menu",hero=0,S=newGame(0,0),cam=0,parts=[],shake=0,clock=0,scale=1,gemSum=0,timeSum=0,punkte=0;
+let mode="menu",hero=0,S=newGame(0,0),cam=0,parts=[],shake=0,clock=0,scale=1,gemSum=0,timeSum=0,score=0;
 const inp={l:0,r:0,j:0,a:0,jp:0,ap:0};
 
 function resize(){
-  if(sicht==="ich"){ // ganze Fensterfläche, auch hochkant
-    BR=innerWidth||960;HO=innerHeight||520;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(2.2e6/(BR*HO)))*fein;
-    cv.style.width=BR+"px";cv.style.height=HO+"px";cv.width=Math.round(BR*d);cv.height=Math.round(HO*d);return;
+  if(view==="first"){ // the whole window area, also in portrait
+    VW=innerWidth||960;VH=innerHeight||520;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(2.2e6/(VW*VH)))*detail;
+    cv.style.width=VW+"px";cv.style.height=VH+"px";cv.width=Math.round(VW*d);cv.height=Math.round(VH*d);return;
   }
   const s=Math.min(innerWidth/W,innerHeight/H),d=Math.min(devicePixelRatio||1,2);
   cv.style.width=W*s+"px";cv.style.height=H*s+"px";cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);scale=cv.width/W;
@@ -350,11 +350,11 @@ const dot=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 const poly=(c,...a)=>{c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fill()};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s)};
 
-// Figuren: Ursprung = Füße, Blick nach rechts, ca. 36 breit und 44 hoch
+// Characters: origin = feet, looking to the right, about 36 wide and 44 high
 function drawHero(c,id,x,y,face,t,run,air,act){
   c.save();c.translate(x,y);c.scale(face,1);
   const sw=run?Math.sin(t*18):0,bob=run?Math.abs(sw)*2:Math.sin(t*3)*1;
-  if(id==="funka"){ // Kapselroboter mit Raketenrucksack
+  if(id==="funka"){ // capsule robot with a rocket backpack
     c.fillStyle="#5a3a78";rr(c,-19,-30+bob,9,20,4);
     if(act){c.fillStyle="#ffe27a";poly(c,-19,-9,-10,-9,-14.5,8+Math.sin(t*60)*4)}
     c.fillStyle="#7a4a2c";rr(c,-9+sw*4,-8,7,8,2);rr(c,3-sw*4,-8,7,8,2);
@@ -364,7 +364,7 @@ function drawHero(c,id,x,y,face,t,run,air,act){
     c.fillStyle="#8df3ff";rr(c,1,-30-bob,4,7,2);rr(c,7,-30-bob,4,7,2);
     c.strokeStyle="#7a4a2c";c.lineWidth=2;c.beginPath();c.moveTo(-2,-38-bob);c.lineTo(-5,-46-bob);c.stroke();
     c.fillStyle="#ffe27a";dot(c,-5,-47-bob,3);
-  }else if(id==="zisch"){ // Kometenfuchs mit Leuchtschweif
+  }else if(id==="zisch"){ // comet fox with a glowing tail
     const w=Math.sin(t*8)*4;
     c.fillStyle="#ff9ad1";poly(c,-6,-10,-32,-26+w,-22,-14+w,-34,-8+w,-8,-3);
     c.fillStyle="#ffe6f6";poly(c,-20,-15+w,-32,-26+w,-24,-15+w);
@@ -374,14 +374,14 @@ function drawHero(c,id,x,y,face,t,run,air,act){
     rr(c,-11,-35+bob,24,18,8);
     c.fillStyle="#ffe6f6";poly(c,4,-25+bob,19,-21+bob,5,-17+bob);
     c.fillStyle="#2a1040";dot(c,18,-21+bob,2);c.fillRect(4,-31+bob,3,6);
-  }else if(id==="brocken"){ // Meteoritenkoloss mit Riesenfäusten
+  }else if(id==="brocken"){ // meteorite colossus with giant fists
     c.fillStyle="#47557a";rr(c,-12+sw*3,-8,10,8,2);rr(c,2-sw*3,-8,10,8,2);
     c.fillStyle="#7185b0";poly(c,-17,-12,-19,-28,-10,-41-bob,8,-42-bob,18,-29,16,-9,-10,-6);
     c.fillStyle="#92a6d0";poly(c,-19,-28,-10,-41-bob,8,-42-bob,4,-33);
     c.strokeStyle="#ffd84a";c.lineWidth=2.5;c.beginPath();c.moveTo(-12,-24);c.lineTo(-6,-18);c.lineTo(-9,-11);c.moveTo(3,-15);c.lineTo(9,-11);c.stroke();
     c.fillStyle="#ffd84a";c.fillRect(1,-29,5,5);c.fillRect(10,-29,5,5);
     const f=air?-10:0;c.fillStyle="#5b6d97";rr(c,-26,-20+f+sw*4,13,13,4);rr(c,13,-20+f-sw*4,13,13,4);
-  }else{ // Blubb: Glibberwesen mit Stielaugen
+  }else{ // Blubb: jelly creature with eyes on stalks
     const q=air?4:bob*1.5,w=17-q*.5,h=26+q;
     c.fillStyle="#45e0b8";c.beginPath();c.moveTo(-w,0);c.bezierCurveTo(-w-3,-h*1.25,w+3,-h*1.25,w,0);
     for(let i=0;i<4;i++)c.quadraticCurveTo(w-(i+.5)*w/2,(i%2?-4:3)+sw,w-(i+1)*w/2,0);
@@ -415,7 +415,7 @@ function drawTile(L,cx,cy,v,x,y){
     return;
   }
   g.fillStyle=v===2?"#e8a54a":L.rock;g.fillRect(x,y,T+.5,T+.5);
-  // Schräge Facetten statt Pixeltextur
+  // Slanted facets instead of a pixel texture
   g.fillStyle="#ffffff14";poly(g,x,y,x+T,y,x,y+T*(.4+r*.6));
   g.fillStyle="#00000024";poly(g,x+T,y+T,x+T,y+T*(.3+r*.5),x+T*(r*.5),y+T);
   if(v===2){
@@ -454,7 +454,7 @@ function render(){
   for(const c of S.gems)if(c.on){const y=c.y+Math.sin(t*3+c.x*.02)*3,w=5+4*Math.abs(Math.cos(t*2+c.x*.01));g.fillStyle="#8df3ff";poly(g,c.x,y-13,c.x+w,y,c.x,y+13,c.x-w,y);g.fillStyle="#fff";poly(g,c.x,y-13,c.x+w*.4,y,c.x-w*.6,y)}
   for(const f of S.foes)if(f.on)drawFoe(f,t);
   for(const s of S.shots){g.strokeStyle="#b8ffe9";g.lineWidth=3;g.fillStyle="#45e0b880";dot(g,s.x+8,s.y+8,10);g.stroke()}
-  for(const f of freunde()){g.save();g.translate(f.d[1]+14,f.d[2]+34);malFreund(g,f,t,Math.abs(f.d[1]-p.x)<34&&Math.abs(f.d[2]-p.y)<40?.5:1);g.restore()}
+  for(const f of friends()){g.save();g.translate(f.d[1]+14,f.d[2]+34);drawFriend(g,f,t,Math.abs(f.d[1]-p.x)<34&&Math.abs(f.d[2]-p.y)<40?.5:1);g.restore()}
   if(!S.dead&&(p.inv<=0||Math.floor(t*14)%2)){
     const h=HEROES[S.hero];
     if(p.dash>0)for(let i=3;i>0;i--){g.globalAlpha=.15*i;drawHero(g,h.id,p.x+14-p.face*(4-i)*20,p.y+p.h,p.face,t,1,1,0)}
@@ -470,185 +470,190 @@ function render(){
 }
 function burst(x,y,c,n,v=200){for(let i=0;i<n;i++){const a=Math.random()*6.28,k=v*(.3+Math.random()*.7),m=.3+Math.random()*.4;parts.push({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k-60,l:m,m,s:3+Math.random()*5,c,z:Math.random()*80-40})}}
 
-/* ============ ICH-SICHT ============ Zweite Darstellung derselben Logik: Hier wird nur gelesen, nie etwas am Spiel geändert.
-   Die Bahn ist drei Felder breit, x zeigt am Level entlang (vorwärts = zum Portal), y nach unten, z quer (rechts, wenn man vorwärts schaut). */
-const BAHN=60, WEIT=32, NAH=6, HOCH=40, ZURUECK=56; // halbe Bahnbreite, Sichtweite in Feldern, Auge über dem Kopf und hinter der Figur
-let sicht="ich";try{if(localStorage.getItem("kometenhuepfer-sicht")==="klassisch")sicht="klassisch"}catch(e){}
-let BR=0,HO=0,fein=1,lahm=0; // Bildgröße der Ich-Sicht in CSS-Pixeln, Feinheit und Zähler für ruckelnde Bilder
-const I={S:null,x:0,y:0,w:0,c:1,s:0,f:1,hor:0,blick:1,gegen:0,zur:ZURUECK,blende:0,px:0,py:0,cd:0};
+/* ============ FIRST-PERSON VIEW ============ A second way to show the same logic: it only reads and never changes anything about the game.
+   The track is three tiles wide, x points along the level (forward = towards the portal), y down, z across (to the right when looking forward). */
+const TRACK=60, VIEW_TILES=32, NEAR=6, EYE_ABOVE=40, EYE_BEHIND=56; // half the track width, viewing distance in tiles, eye above the head and behind the character
+let view="first";
+try{ // Before the code was translated to English the view was stored in German, converted once
+  const saved=localStorage.getItem("kometenhuepfer-view")||{ich:"first",klassisch:"classic"}[localStorage.getItem("kometenhuepfer-sicht")];
+  if(saved==="classic")view="classic";
+  if(saved)localStorage.setItem("kometenhuepfer-view",saved);
+}catch(e){}
+let VW=0,VH=0,detail=1,slowFrames=0; // Image size of the first-person view in CSS pixels, level of detail and a counter for stuttering frames
+const eye={S:null,x:0,y:0,w:0,c:1,s:0,f:1,horizon:0,facing:1,turnTime:0,behind:EYE_BEHIND,fade:0,px:0,py:0,cd:0};
 const TOUCH=matchMedia("(pointer:coarse)");
-const klemm=(v,a,b)=>v<a?a:v>b?b:v;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const misch=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
-const FARBEN=LEVELS.map(L=>{const r=rgb(L.rock),e=rgb(L.edge),fern=misch(rgb(L.sky[0]),rgb(L.sky[1]),.75);
-  return {fern,oben:[misch(r,e,.42),misch(r,e,.26)],vorn:[r,misch(r,[0,0,0],.12)],unten:misch(r,[0,0,0],.42),kante:e,riss:rgb("#e8a54a"),rissOben:rgb("#ffc877"),rissUnten:rgb("#8f5a1e")}});
-const farbe=(c,d,F)=>{const m=misch(c,F.fern,klemm((d-260)/1150,0,.86));return"rgb("+Math.round(m[0])+","+Math.round(m[1])+","+Math.round(m[2])+")"};
+const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+const COLORS=LEVELS.map(L=>{const r=rgb(L.rock),e=rgb(L.edge),far=mix(rgb(L.sky[0]),rgb(L.sky[1]),.75);
+  return {far,top:[mix(r,e,.42),mix(r,e,.26)],front:[r,mix(r,[0,0,0],.12)],bottom:mix(r,[0,0,0],.42),edge:e,crack:rgb("#e8a54a"),crackTop:rgb("#ffc877"),crackBottom:rgb("#8f5a1e")}});
+const fogged=(c,d,C)=>{const m=mix(c,C.far,clamp((d-260)/1150,0,.86));return"rgb("+Math.round(m[0])+","+Math.round(m[1])+","+Math.round(m[2])+")"};
 
-function punkt(x,y,z){ // Welt -> Bild, null wenn hinter dem Auge
-  const dx=x-I.x,d=dx*I.c+z*I.s;if(d<NAH)return null;
-  const k=I.f/d;return{x:BR/2+(z*I.c-dx*I.s)*k,y:I.hor+(y-I.y)*k,k,d};
+function project(x,y,z){ // world -> image, null when behind the eye
+  const dx=x-eye.x,d=dx*eye.c+z*eye.s;if(d<NEAR)return null;
+  const k=eye.f/d;return{x:VW/2+(z*eye.c-dx*eye.s)*k,y:eye.horizon+(y-eye.y)*k,k,d};
 }
-function flaeche(p,fuell,strich,dicke){ // Vieleck im Raum, vorn am Auge abgeschnitten
+function polygon(p,fill,stroke,lineWidth){ // polygon in space, clipped in front of the eye
   const n=p.length/3,q=[];
-  for(let i=0;i<n;i++){const dx=p[i*3]-I.x,z=p[i*3+2];q.push([dx*I.c+z*I.s,z*I.c-dx*I.s,p[i*3+1]-I.y])}
+  for(let i=0;i<n;i++){const dx=p[i*3]-eye.x,z=p[i*3+2];q.push([dx*eye.c+z*eye.s,z*eye.c-dx*eye.s,p[i*3+1]-eye.y])}
   const r=[];
-  for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n],da=a[0]>=NAH,db=b[0]>=NAH;if(da)r.push(a);if(da!==db){const u=(NAH-a[0])/(b[0]-a[0]);r.push([NAH,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u])}}
+  for(let i=0;i<n;i++){const a=q[i],b=q[(i+1)%n],aIn=a[0]>=NEAR,bIn=b[0]>=NEAR;if(aIn)r.push(a);if(aIn!==bIn){const u=(NEAR-a[0])/(b[0]-a[0]);r.push([NEAR,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u])}}
   if(r.length<3)return;
-  g.beginPath();for(const a of r)g.lineTo(BR/2+a[1]*I.f/a[0],I.hor+a[2]*I.f/a[0]);g.closePath();
-  if(fuell){g.fillStyle=fuell;g.fill()}if(strich){g.strokeStyle=strich;g.lineWidth=dicke;g.stroke()}
+  g.beginPath();for(const a of r)g.lineTo(VW/2+a[1]*eye.f/a[0],eye.horizon+a[2]*eye.f/a[0]);g.closePath();
+  if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lineWidth;g.stroke()}
 }
-const boden=(x0,x1,y,c,z0=-BAHN,z1=BAHN)=>flaeche([x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z1],c);
-const wand=(x,y0,y1,c,z0=-BAHN,z1=BAHN)=>flaeche([x,y0,z0,x,y0,z1,x,y1,z1,x,y1,z0],c);
-function scheibe(x,y,z,r,fuell,strich,dicke){const p=[];for(let i=0;i<22;i++){const w=i/22*6.2832;p.push(x+Math.cos(w)*r,y,z+Math.sin(w)*r)}flaeche(p,fuell,strich,dicke)}
-function schild(x,y,z,mal){ // aufrechtes Bild, das immer zum Auge schaut. Ursprung = Punkt im Raum
-  const q=punkt(x,y,z);if(!q||q.d<16||q.x<-400*q.k||q.x>BR+400*q.k)return;
-  g.save();g.globalAlpha=klemm((q.d-16)/24,0,1)*klemm((WEIT*T-q.d)/200,0,1);g.translate(q.x,q.y);g.scale(q.k,q.k);mal(q);g.restore();
+const floorQuad=(x0,x1,y,c,z0=-TRACK,z1=TRACK)=>polygon([x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z1],c);
+const wallQuad=(x,y0,y1,c,z0=-TRACK,z1=TRACK)=>polygon([x,y0,z0,x,y0,z1,x,y1,z1,x,y1,z0],c);
+function disc(x,y,z,r,fill,stroke,lineWidth){const p=[];for(let i=0;i<22;i++){const w=i/22*6.2832;p.push(x+Math.cos(w)*r,y,z+Math.sin(w)*r)}polygon(p,fill,stroke,lineWidth)}
+function billboard(x,y,z,draw){ // upright picture that always faces the eye. Origin = point in space
+  const q=project(x,y,z);if(!q||q.d<16||q.x<-400*q.k||q.x>VW+400*q.k)return;
+  g.save();g.globalAlpha=clamp((q.d-16)/24,0,1)*clamp((VIEW_TILES*T-q.d)/200,0,1);g.translate(q.x,q.y);g.scale(q.k,q.k);draw(q);g.restore();
 }
 
-/* Wo landet man, wenn man so weitermacht? Gerechnet mit der echten Spiellogik, aber auf einer Kopie. */
-function landung(S,e,springen){
+/* Where do you land if you carry on like this? Calculated with the real game logic, but on a copy. */
+function predictLanding(S,e,jump){
   const q={...S,p:{...S.p},grid:S.grid.slice(),gems:[],foes:[],flags:[],shots:[],goal:null,ev:[],hearts:9,pads:S.pads.map(a=>({...a})),movs:S.movs.map(m=>({...m}))};
   for(let i=0;i<150;i++){
-    q.ev.length=0;step(q,{l:e.l,r:e.r,j:springen?1:e.j,a:0,jp:springen&&!i?1:0,ap:0});
-    const aua=q.ev.find(v=>v[0]==="hurt"),hopp=q.ev.find(v=>v[0]==="pad");
-    if(aua)return{x:aua[1],y:aua[2]>=H-21?H+30:aua[2]+17,tot:true};
-    if(hopp)return{x:hopp[1],y:hopp[2]};
+    q.ev.length=0;step(q,{l:e.l,r:e.r,j:jump?1:e.j,a:0,jp:jump&&!i?1:0,ap:0});
+    const hurtEvent=q.ev.find(v=>v[0]==="hurt"),padEvent=q.ev.find(v=>v[0]==="pad");
+    if(hurtEvent)return{x:hurtEvent[1],y:hurtEvent[2]>=H-21?H+30:hurtEvent[2]+17,deadly:true};
+    if(padEvent)return{x:padEvent[1],y:padEvent[2]};
     if(q.p.ground)return{x:q.p.x+14-(q.p.ride>=0?q.movs[q.p.ride].x-S.movs[q.p.ride].x:0),y:q.p.y+q.p.h};
   }
   return null;
 }
-function bodenUnter(x,y){ // Oberkante des nächsten Bodens unter einem Punkt
+function groundBelow(x,y){ // top edge of the next ground below a point
   let b=Infinity;for(let cy=Math.max(0,Math.floor(y/T));cy<ROWS;cy++)if(solid(cellAt(S,Math.floor(x/T),cy))){b=cy*T;break}
   for(const m of S.movs)if(x>=m.x&&x<=m.x+m.w&&m.y>=y-2&&m.y<b)b=m.y;
   return b;
 }
 
-function schaue(dt){ // Auge, Blickrichtung und Horizont
-  const p=S.p;let sprung=false;
-  if(I.S!==S){I.S=S;I.blick=p.face;I.gegen=0;I.w=p.face>0?0:-Math.PI;I.zur=ZURUECK;I.hor=HO*.36;I.px=p.x;I.py=p.y;I.cd=p.cd;sprung=true}
-  I.f=Math.min(HO*.57,BR*.85);
-  if(mode==="menu"){ // im Menü schwebt man am Level entlang
-    I.w=0;I.c=1;I.s=0;I.hor=HO*.4;I.x=calm?200:klemm(cam+120,40,S.w*T-200);
-    let y=H-160;for(let k=-1;k<6;k++)for(let cy=0;cy<ROWS;cy++)if(solid(cellAt(S,Math.floor(I.x/T)+k,cy))){y=Math.min(y,cy*T-110);break}
-    I.y=sprung||I.y>y+200?y:I.y+(y-I.y)*(1-Math.exp(-1.6*dt));I.S=null;return;
+function updateEye(dt){ // Eye, viewing direction and horizon
+  const p=S.p;let cut=false;
+  if(eye.S!==S){eye.S=S;eye.facing=p.face;eye.turnTime=0;eye.w=p.face>0?0:-Math.PI;eye.behind=EYE_BEHIND;eye.horizon=VH*.36;eye.px=p.x;eye.py=p.y;eye.cd=p.cd;cut=true}
+  eye.f=Math.min(VH*.57,VW*.85);
+  if(mode==="menu"){ // in the menu you float along the level
+    eye.w=0;eye.c=1;eye.s=0;eye.horizon=VH*.4;eye.x=calm?200:clamp(cam+120,40,S.w*T-200);
+    let y=H-160;for(let k=-1;k<6;k++)for(let cy=0;cy<ROWS;cy++)if(solid(cellAt(S,Math.floor(eye.x/T)+k,cy))){y=Math.min(y,cy*T-110);break}
+    eye.y=cut||eye.y>y+200?y:eye.y+(y-eye.y)*(1-Math.exp(-1.6*dt));eye.S=null;return;
   }
-  if(Math.abs(p.x-I.px)>120||Math.abs(p.y-I.py)>160){I.blende=.35;I.blick=p.face;I.w=p.face>0?0:-Math.PI} // zurück zur Fahne
-  I.px=p.x;I.py=p.y;
-  // Umdrehen: erst wenn man wirklich in die andere Richtung will, ein kurzes Gegenlenken im Sprung dreht den Kopf nicht
-  if(p.face!==I.blick){
-    const will=p.face>0?inp.r:inp.l;I.gegen+=will?dt:0;
-    if(p.cd>I.cd||I.gegen>(p.ground?.22:.6)){I.blick=p.face;I.gegen=0;if(calm){I.blende=.2;I.w=I.blick>0?0:-Math.PI}}
-  }else I.gegen=0;
-  I.cd=p.cd;
-  const ziel=I.blick>0?0:-Math.PI,rest=ziel-I.w;I.w=Math.abs(rest)<.004?ziel:I.w+Math.sign(rest)*Math.min(Math.abs(rest),Math.max(.5,Math.abs(rest)*9)*dt);
-  I.c=Math.cos(I.w);I.s=Math.sin(I.w);
-  // Auge: etwas über und hinter dem Kopf, aber nie in einem Stein
-  const mx=p.x+p.w/2,frei=(x,y)=>!solid(cellAt(S,Math.floor(x/T),Math.floor(y/T)));
-  let hoch=0;while(hoch<HOCH&&frei(p.x+1,p.y-hoch-12)&&frei(p.x+p.w-1,p.y-hoch-12))hoch+=2;
-  I.y=Math.min(p.y-hoch+2,H-14);
-  let z=0;const r=I.c<0?1:-1,weit=ZURUECK*Math.abs(I.c);while(z<weit&&frei(mx+r*(z+12),I.y-8)&&frei(mx+r*(z+12),I.y+8)&&mx+r*z>12&&mx+r*z<S.w*T-12)z+=2;
-  I.zur=z<I.zur?z:Math.min(z,I.zur+160*dt);I.x=mx+r*I.zur;
-  // Horizont: sanft nach unten schauen beim Landen, nach oben vor hohen Stufen
-  let h=HO*.36;const L=I.land;
-  if(!p.ground&&L){const d=Math.max(60,Math.abs(L.x-I.x));h+=(klemm(HO*.74-I.f*(L.y-I.y)/d,HO*.1,h)-h)*klemm((d-62)/24,0,1)} // beim Hüpfen auf der Stelle bleibt der Blick ruhig
-  else for(let k=1;k<7;k++){const cx=Math.floor(mx/T)+k*I.blick;let o=-1;for(let cy=ROWS-1;cy>=0&&solid(cellAt(S,cx,cy));cy--)o=cy*T;if(o>=0&&o<I.y&&cx>=0&&cx<S.w){const d=Math.max(40,Math.abs(cx*T+(I.blick>0?0:T)-I.x));h=Math.max(h,Math.min(HO*.62,HO*.24+I.f*(I.y-o)/d))}}
-  I.hor=sprung||I.hor>HO?h:I.hor+(h-I.hor)*(1-Math.exp(-(calm?2:3.4)*dt));
+  if(Math.abs(p.x-eye.px)>120||Math.abs(p.y-eye.py)>160){eye.fade=.35;eye.facing=p.face;eye.w=p.face>0?0:-Math.PI} // back to the flag
+  eye.px=p.x;eye.py=p.y;
+  // Turning around: only when the player really wants to go the other way, a short counter-steer in mid-air does not turn the head
+  if(p.face!==eye.facing){
+    const wants=p.face>0?inp.r:inp.l;eye.turnTime+=wants?dt:0;
+    if(p.cd>eye.cd||eye.turnTime>(p.ground?.22:.6)){eye.facing=p.face;eye.turnTime=0;if(calm){eye.fade=.2;eye.w=eye.facing>0?0:-Math.PI}}
+  }else eye.turnTime=0;
+  eye.cd=p.cd;
+  const target=eye.facing>0?0:-Math.PI,remaining=target-eye.w;eye.w=Math.abs(remaining)<.004?target:eye.w+Math.sign(remaining)*Math.min(Math.abs(remaining),Math.max(.5,Math.abs(remaining)*9)*dt);
+  eye.c=Math.cos(eye.w);eye.s=Math.sin(eye.w);
+  // Eye: slightly above and behind the head, but never inside a block
+  const mx=p.x+p.w/2,isFree=(x,y)=>!solid(cellAt(S,Math.floor(x/T),Math.floor(y/T)));
+  let up=0;while(up<EYE_ABOVE&&isFree(p.x+1,p.y-up-12)&&isFree(p.x+p.w-1,p.y-up-12))up+=2;
+  eye.y=Math.min(p.y-up+2,H-14);
+  let z=0;const r=eye.c<0?1:-1,maxBack=EYE_BEHIND*Math.abs(eye.c);while(z<maxBack&&isFree(mx+r*(z+12),eye.y-8)&&isFree(mx+r*(z+12),eye.y+8)&&mx+r*z>12&&mx+r*z<S.w*T-12)z+=2;
+  eye.behind=z<eye.behind?z:Math.min(z,eye.behind+160*dt);eye.x=mx+r*eye.behind;
+  // Horizon: look down gently when landing, up in front of high steps
+  let h=VH*.36;const L=eye.landing;
+  if(!p.ground&&L){const d=Math.max(60,Math.abs(L.x-eye.x));h+=(clamp(VH*.74-eye.f*(L.y-eye.y)/d,VH*.1,h)-h)*clamp((d-62)/24,0,1)} // the view stays calm while hopping on the spot
+  else for(let k=1;k<7;k++){const cx=Math.floor(mx/T)+k*eye.facing;let o=-1;for(let cy=ROWS-1;cy>=0&&solid(cellAt(S,cx,cy));cy--)o=cy*T;if(o>=0&&o<eye.y&&cx>=0&&cx<S.w){const d=Math.max(40,Math.abs(cx*T+(eye.facing>0?0:T)-eye.x));h=Math.max(h,Math.min(VH*.62,VH*.24+eye.f*(eye.y-o)/d))}}
+  eye.horizon=cut||eye.horizon>VH?h:eye.horizon+(h-eye.horizon)*(1-Math.exp(-(calm?2:3.4)*dt));
 }
 
-function malWeite(L,t){ // Himmel, Planet, Berge, Leuchtnebel unten
-  const F=FARBEN[S.i],h=I.hor,quer=w=>{let r=w-I.w;while(r>Math.PI)r-=6.28319;while(r<-Math.PI)r+=6.28319;return Math.abs(r)<1.3?BR/2+Math.tan(r)*I.f:null};
-  const v=g.createLinearGradient(0,h-HO*.75,0,h);v.addColorStop(0,L.sky[0]);v.addColorStop(1,L.sky[1]);g.fillStyle=v;g.fillRect(-20,-20,BR+40,HO+40);
-  for(let i=0;i<170;i++){const x=quer(rnd(i)*6.2832);if(x===null||x<0||x>BR)continue;g.fillStyle="#fff";g.globalAlpha=.35+.5*Math.abs(Math.sin(t*(.4+rnd(i+9))+i));dot(g,x,h-(.04+rnd(i+400)*1.1)*I.f,.8+rnd(i+77)*1.5)}
+function drawBackdrop(L,t){ // Sky, planet, mountains, glowing mist below
+  const C=COLORS[S.i],h=eye.horizon,screenX=w=>{let r=w-eye.w;while(r>Math.PI)r-=6.28319;while(r<-Math.PI)r+=6.28319;return Math.abs(r)<1.3?VW/2+Math.tan(r)*eye.f:null};
+  const v=g.createLinearGradient(0,h-VH*.75,0,h);v.addColorStop(0,L.sky[0]);v.addColorStop(1,L.sky[1]);g.fillStyle=v;g.fillRect(-20,-20,VW+40,VH+40);
+  for(let i=0;i<170;i++){const x=screenX(rnd(i)*6.2832);if(x===null||x<0||x>VW)continue;g.fillStyle="#fff";g.globalAlpha=.35+.5*Math.abs(Math.sin(t*(.4+rnd(i+9))+i));dot(g,x,h-(.04+rnd(i+400)*1.1)*eye.f,.8+rnd(i+77)*1.5)}
   g.globalAlpha=1;
-  const r=I.f*.15,vor=quer(-.33);
-  if(vor!==null){const y=h-I.f*.36;g.fillStyle=L.planet;dot(g,vor,y,r);g.fillStyle="#00000030";g.beginPath();g.arc(vor,y,r,-.6,2.2);g.arc(vor-r*.34,y-r*.28,r*1.03,1.9,-.3,true);g.fill();g.strokeStyle="#ffffffa0";g.lineWidth=r*.08;g.beginPath();g.ellipse(vor,y,r*1.62,r*.31,-.3,-.25,Math.PI+.25);g.stroke()}
-  for(const [w,s] of [[Math.PI-.3,.5],[Math.PI+.12,.28]]){const x=quer(w);if(x!==null){g.fillStyle="#cfd3f0";dot(g,x,h-I.f*.4*(.6+s),r*s);g.fillStyle="#00000022";dot(g,x-r*s*.3,h-I.f*.4*(.6+s)+r*s*.1,r*s*.28)}} // zwei Monde: hier geht es zurück
-  for(const [n,a,hh] of [[80,"50",.17],[56,"90",.1]]){g.fillStyle=L.rock+a;for(let k=0;k<n;k++){const w=k/n*6.2832,a0=quer(w-.09),a1=quer(w),a2=quer(w+.1);if(a0===null||a1===null||a2===null)continue;poly(g,a0,h+2,a1,h-I.f*hh*(.25+rnd(k+n)),a2,h+2)}}
-  const u=g.createLinearGradient(0,h,0,h+HO*.8);u.addColorStop(0,"rgb("+F.fern.map(Math.round).join()+")");u.addColorStop(.3,L.sky[0]);u.addColorStop(1,L.pit);g.fillStyle=u;g.fillRect(-20,h,BR+40,HO+40-h);
-  // schwebende Brocken neben der Bahn, damit man das Tempo spürt
-  const mitte=Math.floor(I.x/170);
-  for(let j=12;j>=-12;j--){const k=mitte+(I.c>=0?j:-j);for(const q of [-1,1]){const n=k*2+q*.5,z=q*(190+rnd(n)*420),y=90+rnd(n+5)*430,b=12+rnd(n+3)*30;schild(k*170+rnd(n+1)*120,y+Math.sin(t*.5+n)*6,z,()=>{g.globalAlpha*=.75;g.fillStyle=L.rock;poly(g,-b,-b*.2,-b*.5,-b*.8,b*.4,-b*.7,b,b*.1,b*.4,b*.8,-b*.6,b*.6);g.fillStyle="#ffffff22";poly(g,-b,-b*.2,-b*.5,-b*.8,b*.4,-b*.7,0,-b*.1)})}}
+  const r=eye.f*.15,planetX=screenX(-.33);
+  if(planetX!==null){const y=h-eye.f*.36;g.fillStyle=L.planet;dot(g,planetX,y,r);g.fillStyle="#00000030";g.beginPath();g.arc(planetX,y,r,-.6,2.2);g.arc(planetX-r*.34,y-r*.28,r*1.03,1.9,-.3,true);g.fill();g.strokeStyle="#ffffffa0";g.lineWidth=r*.08;g.beginPath();g.ellipse(planetX,y,r*1.62,r*.31,-.3,-.25,Math.PI+.25);g.stroke()}
+  for(const [w,s] of [[Math.PI-.3,.5],[Math.PI+.12,.28]]){const x=screenX(w);if(x!==null){g.fillStyle="#cfd3f0";dot(g,x,h-eye.f*.4*(.6+s),r*s);g.fillStyle="#00000022";dot(g,x-r*s*.3,h-eye.f*.4*(.6+s)+r*s*.1,r*s*.28)}} // two moons: this is the way back
+  for(const [n,a,hh] of [[80,"50",.17],[56,"90",.1]]){g.fillStyle=L.rock+a;for(let k=0;k<n;k++){const w=k/n*6.2832,a0=screenX(w-.09),a1=screenX(w),a2=screenX(w+.1);if(a0===null||a1===null||a2===null)continue;poly(g,a0,h+2,a1,h-eye.f*hh*(.25+rnd(k+n)),a2,h+2)}}
+  const u=g.createLinearGradient(0,h,0,h+VH*.8);u.addColorStop(0,"rgb("+C.far.map(Math.round).join()+")");u.addColorStop(.3,L.sky[0]);u.addColorStop(1,L.pit);g.fillStyle=u;g.fillRect(-20,h,VW+40,VH+40-h);
+  // floating rocks beside the track, so that you feel the speed
+  const center=Math.floor(eye.x/170);
+  for(let j=12;j>=-12;j--){const k=center+(eye.c>=0?j:-j);for(const q of [-1,1]){const n=k*2+q*.5,z=q*(190+rnd(n)*420),y=90+rnd(n+5)*430,b=12+rnd(n+3)*30;billboard(k*170+rnd(n+1)*120,y+Math.sin(t*.5+n)*6,z,()=>{g.globalAlpha*=.75;g.fillStyle=L.rock;poly(g,-b,-b*.2,-b*.5,-b*.8,b*.4,-b*.7,b,b*.1,b*.4,b*.8,-b*.6,b*.6);g.fillStyle="#ffffff22";poly(g,-b,-b*.2,-b*.5,-b*.8,b*.4,-b*.7,0,-b*.1)})}}
 }
 
-function gegnerVorn(f,t){ // von vorn, wenn er auf einen zukommt, sonst von hinten
-  const zu=f.v*I.blick<0;
+function drawFoeFacing(f,t){ // from the front when it comes towards you, otherwise from behind
+  const approaching=f.v*eye.facing<0;
   if(f.k==="fly"){
     const w=Math.sin(t*22)*9;g.fillStyle="#ffd1e6";poly(g,-6,-16,-30,-24-w,-22,-7);poly(g,6,-16,30,-24-w,22,-7);g.fillStyle="#e0447c";dot(g,0,-14,13);
     g.fillStyle="#fff";dot(g,-5,-17,4.6);dot(g,5,-17,4.6);g.fillStyle="#3a0820";dot(g,-4.4,-16,2.4);dot(g,4.4,-16,2.4);poly(g,-5,-8,5,-8,0,-4);
   }else{
     const s=Math.sin(t*10)*2.4;g.fillStyle="#7c1f3f";rr(g,-12,-6-Math.max(0,s),8,6,2);rr(g,4,-6-Math.max(0,-s),8,6,2);
     g.fillStyle="#d13a4f";poly(g,-16,-5,-16,-17,-11,-27,-5,-20,0,-30,5,-20,11,-27,16,-17,16,-5);
-    if(zu){g.fillStyle="#fff";dot(g,-5.5,-13,4.4);dot(g,5.5,-13,4.4);g.fillStyle="#3a0820";dot(g,-4.6,-12.4,2.3);dot(g,4.6,-12.4,2.3)}else{g.fillStyle="#a82a40";poly(g,-7,-17,0,-9,7,-17,0,-13)}
+    if(approaching){g.fillStyle="#fff";dot(g,-5.5,-13,4.4);dot(g,5.5,-13,4.4);g.fillStyle="#3a0820";dot(g,-4.6,-12.4,2.3);dot(g,4.6,-12.4,2.3)}else{g.fillStyle="#a82a40";poly(g,-7,-17,0,-9,7,-17,0,-13)}
   }
 }
 
-function malSpalte(cx,dinge,L,F,t){
-  const x=cx*T,nah=I.x<x?x:I.x>x+T?x+T:null,vor=I.x<=x?-1:1,d=nah===null?0:Math.abs(nah-I.x),o=[],w=[];
+function drawColumn(cx,items,L,C,t){
+  const x=cx*T,nearX=eye.x<x?x:eye.x>x+T?x+T:null,toEye=eye.x<=x?-1:1,d=nearX===null?0:Math.abs(nearX-eye.x),o=[],w=[];
   for(let cy=0;cy<ROWS;cy++){
-    const v=cellAt(S,cx,cy);if(!solid(v))continue;const y=cy*T,riss=v===2;
-    if(y>I.y&&!solid(cellAt(S,cx,cy-1)))o.push([y-I.y,y,riss,1]);
-    if(y+T<I.y&&!solid(cellAt(S,cx,cy+1)))o.push([I.y-y-T,y+T,riss,0]);
-    if(nah!==null&&!solid(cellAt(S,cx+vor,cy)))w.push([y,riss,cy]);
+    const v=cellAt(S,cx,cy);if(!solid(v))continue;const y=cy*T,cracked=v===2;
+    if(y>eye.y&&!solid(cellAt(S,cx,cy-1)))o.push([y-eye.y,y,cracked,1]);
+    if(y+T<eye.y&&!solid(cellAt(S,cx,cy+1)))o.push([eye.y-y-T,y+T,cracked,0]);
+    if(nearX!==null&&!solid(cellAt(S,cx+toEye,cy)))w.push([y,cracked,cy]);
   }
-  for(const m of S.movs){const a=Math.max(m.x,x),b=Math.min(m.x+m.w,x+T);if(b>a){if(m.y>I.y)o.push([m.y-I.y,m.y,0,2,a,b]);else if(m.y+18<I.y)o.push([I.y-m.y-18,m.y+18,0,3,a,b])}}
+  for(const m of S.movs){const a=Math.max(m.x,x),b=Math.min(m.x+m.w,x+T);if(b>a){if(m.y>eye.y)o.push([m.y-eye.y,m.y,0,2,a,b]);else if(m.y+18<eye.y)o.push([eye.y-m.y-18,m.y+18,0,3,a,b])}}
   o.sort((a,b)=>b[0]-a[0]);
-  for(const [,y,riss,art,a,b] of o){
-    if(art===2){boden(a,b,y,farbe(rgb(L.edge),d,F),-BAHN+6,BAHN-6);for(const z of [-34,0,34])boden(a,b,y,farbe([255,181,69],d,F),z-3,z+3);continue}
-    if(art===3){boden(a,b,y,farbe([42,35,80],d,F),-BAHN+6,BAHN-6);continue}
-    if(!art){boden(x,x+T,y,farbe(riss?F.rissUnten:F.unten,d,F));continue}
-    boden(x,x+T,y,farbe(riss?F.rissOben:F.oben[cx&1],d,F));
-    for(const z of [-1,1])boden(x,x+T,y,farbe(F.kante,d,F),z*BAHN,z*(BAHN-5)); // helle Ränder führen den Blick
-    if(d<700&&!riss){const r=rnd(cx*7+y);g.globalAlpha=.16;scheibe(x+12+r*16,y,(r-.5)*70,5+r*6,"#000");g.globalAlpha=1}
-    const zeile=y/T;for(const k of [-1,1]){if(solid(cellAt(S,cx+k,zeile))||solid(cellAt(S,cx+k,zeile-1)))continue;let tief=0;for(let cy=zeile;cy<ROWS;cy++)if(solid(cellAt(S,cx+k,cy)))tief=1;
-      const e=k>0?x+T:x;boden(e-k*(tief?4:9),e,y,tief?farbe(F.kante,d,F):farbe([255,181,69],d,F));if(!tief)for(let z=-BAHN;z<BAHN;z+=24)boden(e-k*9,e,y,"#5a2a0a",z,z+10)} // Absprungkante
+  for(const [,y,cracked,kind,a,b] of o){
+    if(kind===2){floorQuad(a,b,y,fogged(rgb(L.edge),d,C),-TRACK+6,TRACK-6);for(const z of [-34,0,34])floorQuad(a,b,y,fogged([255,181,69],d,C),z-3,z+3);continue}
+    if(kind===3){floorQuad(a,b,y,fogged([42,35,80],d,C),-TRACK+6,TRACK-6);continue}
+    if(!kind){floorQuad(x,x+T,y,fogged(cracked?C.crackBottom:C.bottom,d,C));continue}
+    floorQuad(x,x+T,y,fogged(cracked?C.crackTop:C.top[cx&1],d,C));
+    for(const z of [-1,1])floorQuad(x,x+T,y,fogged(C.edge,d,C),z*TRACK,z*(TRACK-5)); // bright edges guide the eye
+    if(d<700&&!cracked){const r=rnd(cx*7+y);g.globalAlpha=.16;disc(x+12+r*16,y,(r-.5)*70,5+r*6,"#000");g.globalAlpha=1}
+    const row=y/T;for(const k of [-1,1]){if(solid(cellAt(S,cx+k,row))||solid(cellAt(S,cx+k,row-1)))continue;let hasGround=0;for(let cy=row;cy<ROWS;cy++)if(solid(cellAt(S,cx+k,cy)))hasGround=1;
+      const e=k>0?x+T:x;floorQuad(e-k*(hasGround?4:9),e,y,hasGround?fogged(C.edge,d,C):fogged([255,181,69],d,C));if(!hasGround)for(let z=-TRACK;z<TRACK;z+=24)floorQuad(e-k*9,e,y,"#5a2a0a",z,z+10)} // edge to jump off
   }
-  const hier=dinge.get(cx);if(hier){hier.sort((a,b)=>Math.abs(b.x-I.x)-Math.abs(a.x-I.x));for(const q of hier)q.mal()}
-  for(const [y,riss,cy] of w){
-    wand(nah,y,y+T,farbe(riss?F.riss:F.vorn[cy&1],d,F));
-    if(!solid(cellAt(S,cx,cy-1)))wand(nah,y,y+6,farbe(riss?F.rissOben:F.kante,d,F));
-    if(d<900)for(const z of [-20,20])wand(nah,y,y+T,"#00000022",z-1,z+1);
-    if(riss)for(const z of [-40,0,40]){const q=punkt(nah,y,z);if(!q||q.d<20)continue;g.save();g.translate(q.x,q.y);g.scale(q.k,q.k);g.strokeStyle="#6b3a10";g.lineWidth=2.5;g.beginPath();g.moveTo(-10,1);g.lineTo(0,15);g.lineTo(-7,26);g.lineTo(4,39);g.moveTo(0,15);g.lineTo(18,21);g.stroke();g.restore()}
+  const here=items.get(cx);if(here){here.sort((a,b)=>Math.abs(b.x-eye.x)-Math.abs(a.x-eye.x));for(const q of here)q.draw()}
+  for(const [y,cracked,cy] of w){
+    wallQuad(nearX,y,y+T,fogged(cracked?C.crack:C.front[cy&1],d,C));
+    if(!solid(cellAt(S,cx,cy-1)))wallQuad(nearX,y,y+6,fogged(cracked?C.crackTop:C.edge,d,C));
+    if(d<900)for(const z of [-20,20])wallQuad(nearX,y,y+T,"#00000022",z-1,z+1);
+    if(cracked)for(const z of [-40,0,40]){const q=project(nearX,y,z);if(!q||q.d<20)continue;g.save();g.translate(q.x,q.y);g.scale(q.k,q.k);g.strokeStyle="#6b3a10";g.lineWidth=2.5;g.beginPath();g.moveTo(-10,1);g.lineTo(0,15);g.lineTo(-7,26);g.lineTo(4,39);g.moveTo(0,15);g.lineTo(18,21);g.stroke();g.restore()}
   }
-  for(const m of S.movs){const e=I.x<m.x?m.x:I.x>m.x+m.w?m.x+m.w:null;if(e===null||Math.floor((e-(I.x<m.x?0:.01))/T)!==cx)continue;const q=Math.abs(e-I.x);wand(e,m.y,m.y+18,farbe([42,35,80],q,F),-BAHN+6,BAHN-6);wand(e,m.y,m.y+7,farbe(rgb(L.edge),q,F),-BAHN+6,BAHN-6)}
+  for(const m of S.movs){const e=eye.x<m.x?m.x:eye.x>m.x+m.w?m.x+m.w:null;if(e===null||Math.floor((e-(eye.x<m.x?0:.01))/T)!==cx)continue;const q=Math.abs(e-eye.x);wallQuad(e,m.y,m.y+18,fogged([42,35,80],q,C),-TRACK+6,TRACK-6);wallQuad(e,m.y,m.y+7,fogged(rgb(L.edge),q,C),-TRACK+6,TRACK-6)}
 }
 
-// Flache Scheiben liegen oft auf zwei Feldern. Gemalt wird im näheren, sonst übermalt dessen Boden sie zur Hälfte
-const naeher=(x,y,r)=>{const n=Math.abs(x-I.x)<=r?I.x:x+(I.x>x?r:-r);return solid(cellAt(S,Math.floor(n/T),Math.floor((y-3)/T)))?x:n};
-function sammle(L,t){ // alles, was auf der Bahn steht, nach Spalten
-  const M=new Map(),da=(x,mal)=>{const cx=Math.floor(x/T);if(Math.abs(x-I.x)>WEIT*T)return;if(!M.has(cx))M.set(cx,[]);M.get(cx).push({x,mal})};
-  const a=Math.floor(I.x/T)-WEIT,e=a+2*WEIT;
-  for(let cx=Math.max(0,a);cx<=Math.min(S.w-1,e);cx++)for(let cy=0;cy<ROWS;cy++)if(S.grid[cy*S.w+cx]===3)for(const k of [11,29])da(cx*T+k,()=>{for(let z=-50;z<=50;z+=20)schild(cx*T+k,cy*T+T,z+(k>20?6:-4),()=>{g.fillStyle="#fff3d6";poly(g,-8,0,0,-24,8,0);g.fillStyle="#ff6a5a";poly(g,-3,-15,0,-24,3,-15);g.fillStyle="#00000022";poly(g,0,-24,8,0,2,0)})});
-  for(const c of S.gems)if(c.on)da(c.x,()=>{const y=c.y+Math.sin(t*3+c.x*.02)*3,w=5+4*Math.abs(Math.cos(t*2+c.x*.01));schild(c.x,y,0,()=>{g.fillStyle="#8df3ff33";dot(g,0,0,19);g.fillStyle="#8df3ff";poly(g,0,-13,w,0,0,13,-w,0);g.fillStyle="#fff";poly(g,0,-13,w*.4,0,-w*.6,0)})});
-  for(const q of S.pads)da(q.x+20,()=>{const k=q.hit>0?-8:0,y=q.y+k;scheibe(q.x+20,q.y+13,0,24,"#2a2350");scheibe(q.x+20,y+6,0,22,"#3aa7c4");scheibe(q.x+20,y,0,22,"#7fe9ff");scheibe(q.x+20,y,0,12+Math.sin(t*5)*3,"#e6fcff");schild(q.x+20,y-18,0,()=>{g.fillStyle="#7fe9ffcc";const b=(t*1.4%1)*9;poly(g,-9,2-b,0,-8-b,9,2-b,0,-2-b)})});
-  for(const f of S.flags)da(f.x+20,()=>{boden(f.x+15,f.x+25,f.y+T,f.on?"#6dff9c":"#8b88b8");for(const z of [-46,46])schild(f.x+20,f.y+T,z,()=>{g.fillStyle="#e8e6ff";g.fillRect(-2,-64,4,64);g.fillStyle=f.on?"#6dff9c":"#8b88b8";const w=f.on?Math.sin(t*6)*3:0,k=z>0?-1:1;poly(g,2*k,-64,30*k,-54+w,2*k,-42)})});
-  if(S.goal){const {x,y}=S.goal;da(x,()=>schild(x,y+4,0,()=>{g.fillStyle="#ffffff30";g.beginPath();g.ellipse(0,0,36,46,0,0,7);g.fill();for(let i=0;i<4;i++){g.strokeStyle=["#ffe27a","#ff9ad1","#8df3ff","#fff"][i];g.lineWidth=6-i;g.beginPath();g.ellipse(0,0,42-i*8,46-i*9,0,t*(2+i),t*(2+i)+5);g.stroke()}}))}
-  for(const f of S.foes)if(f.on){const y=bodenUnter(f.x+16,f.y+20);if(y<H)da(naeher(f.x+16,y,15),()=>scheibe(f.x+16,y-.5,0,15,"#0000004d"));da(f.x+16,()=>{schild(f.x+16,f.y+28,0,()=>gegnerVorn(f,t))})}
-  for(const s of S.shots)da(s.x+8,()=>schild(s.x+8,s.y+8,0,()=>{g.strokeStyle="#b8ffe9";g.lineWidth=3;g.fillStyle="#45e0b880";dot(g,0,0,10);g.stroke()}));
-  for(const q of parts)da(q.x,()=>{const a=klemm(q.l/q.m,0,1);g.globalAlpha=a;if(q.r)scheibe(q.x,q.y-1,0,Math.max(1,q.r*(1-a)),null,q.c,5);else{const p=punkt(q.x,q.y,q.z||0);if(p&&p.d>24){const s=Math.min(16,q.s*p.k);g.fillStyle=q.c;g.fillRect(p.x-s/2,p.y-s/2,s,s)}}g.globalAlpha=1});
-  for(const f of freunde())da(f.d[1]+14,()=>schild(f.d[1]+14,f.d[2]+34,f.nr%2?-24:24,()=>malFreund(g,f,t,1)));
+// Flat discs often lie on two tiles. They are painted with the nearer one, otherwise its floor paints over half of them
+const nearerX=(x,y,r)=>{const n=Math.abs(x-eye.x)<=r?eye.x:x+(eye.x>x?r:-r);return solid(cellAt(S,Math.floor(n/T),Math.floor((y-3)/T)))?x:n};
+function collectItems(L,t){ // everything that stands on the track, by column
+  const M=new Map(),add=(x,draw)=>{const cx=Math.floor(x/T);if(Math.abs(x-eye.x)>VIEW_TILES*T)return;if(!M.has(cx))M.set(cx,[]);M.get(cx).push({x,draw})};
+  const a=Math.floor(eye.x/T)-VIEW_TILES,e=a+2*VIEW_TILES;
+  for(let cx=Math.max(0,a);cx<=Math.min(S.w-1,e);cx++)for(let cy=0;cy<ROWS;cy++)if(S.grid[cy*S.w+cx]===3)for(const k of [11,29])add(cx*T+k,()=>{for(let z=-50;z<=50;z+=20)billboard(cx*T+k,cy*T+T,z+(k>20?6:-4),()=>{g.fillStyle="#fff3d6";poly(g,-8,0,0,-24,8,0);g.fillStyle="#ff6a5a";poly(g,-3,-15,0,-24,3,-15);g.fillStyle="#00000022";poly(g,0,-24,8,0,2,0)})});
+  for(const c of S.gems)if(c.on)add(c.x,()=>{const y=c.y+Math.sin(t*3+c.x*.02)*3,w=5+4*Math.abs(Math.cos(t*2+c.x*.01));billboard(c.x,y,0,()=>{g.fillStyle="#8df3ff33";dot(g,0,0,19);g.fillStyle="#8df3ff";poly(g,0,-13,w,0,0,13,-w,0);g.fillStyle="#fff";poly(g,0,-13,w*.4,0,-w*.6,0)})});
+  for(const q of S.pads)add(q.x+20,()=>{const k=q.hit>0?-8:0,y=q.y+k;disc(q.x+20,q.y+13,0,24,"#2a2350");disc(q.x+20,y+6,0,22,"#3aa7c4");disc(q.x+20,y,0,22,"#7fe9ff");disc(q.x+20,y,0,12+Math.sin(t*5)*3,"#e6fcff");billboard(q.x+20,y-18,0,()=>{g.fillStyle="#7fe9ffcc";const b=(t*1.4%1)*9;poly(g,-9,2-b,0,-8-b,9,2-b,0,-2-b)})});
+  for(const f of S.flags)add(f.x+20,()=>{floorQuad(f.x+15,f.x+25,f.y+T,f.on?"#6dff9c":"#8b88b8");for(const z of [-46,46])billboard(f.x+20,f.y+T,z,()=>{g.fillStyle="#e8e6ff";g.fillRect(-2,-64,4,64);g.fillStyle=f.on?"#6dff9c":"#8b88b8";const w=f.on?Math.sin(t*6)*3:0,k=z>0?-1:1;poly(g,2*k,-64,30*k,-54+w,2*k,-42)})});
+  if(S.goal){const {x,y}=S.goal;add(x,()=>billboard(x,y+4,0,()=>{g.fillStyle="#ffffff30";g.beginPath();g.ellipse(0,0,36,46,0,0,7);g.fill();for(let i=0;i<4;i++){g.strokeStyle=["#ffe27a","#ff9ad1","#8df3ff","#fff"][i];g.lineWidth=6-i;g.beginPath();g.ellipse(0,0,42-i*8,46-i*9,0,t*(2+i),t*(2+i)+5);g.stroke()}}))}
+  for(const f of S.foes)if(f.on){const y=groundBelow(f.x+16,f.y+20);if(y<H)add(nearerX(f.x+16,y,15),()=>disc(f.x+16,y-.5,0,15,"#0000004d"));add(f.x+16,()=>{billboard(f.x+16,f.y+28,0,()=>drawFoeFacing(f,t))})}
+  for(const s of S.shots)add(s.x+8,()=>billboard(s.x+8,s.y+8,0,()=>{g.strokeStyle="#b8ffe9";g.lineWidth=3;g.fillStyle="#45e0b880";dot(g,0,0,10);g.stroke()}));
+  for(const q of parts)add(q.x,()=>{const a=clamp(q.l/q.m,0,1);g.globalAlpha=a;if(q.r)disc(q.x,q.y-1,0,Math.max(1,q.r*(1-a)),null,q.c,5);else{const p=project(q.x,q.y,q.z||0);if(p&&p.d>24){const s=Math.min(16,q.s*p.k);g.fillStyle=q.c;g.fillRect(p.x-s/2,p.y-s/2,s,s)}}g.globalAlpha=1});
+  for(const f of friends())add(f.d[1]+14,()=>billboard(f.d[1]+14,f.d[2]+34,f.seat%2?-24:24,()=>drawFriend(g,f,t,1)));
   const p=S.p,mx=p.x+p.w/2;
   if(mode!=="menu"&&!S.dead){
-    const y=bodenUnter(mx,p.y+p.h-2);if(y<H)da(naeher(mx,y,15),()=>scheibe(mx,y-.6,0,15,"#00000059"));
-    const L=I.land;if(L){const c=L.tot?"#ff5a4a":p.ground?"#ffffffa0":HEROES[S.hero].col,r=p.ground?15:17+Math.sin(t*9)*1.6;da(naeher(L.x,L.y,r),()=>{if(!p.ground)scheibe(L.x,L.y-.8,0,r,c+"55");scheibe(L.x,L.y-.8,0,r,null,c,p.ground?2:4);if(!p.ground&&!L.tot)scheibe(L.x,L.y-.8,0,5,"#fff")})}
+    const y=groundBelow(mx,p.y+p.h-2);if(y<H)add(nearerX(mx,y,15),()=>disc(mx,y-.6,0,15,"#00000059"));
+    const L=eye.landing;if(L){const c=L.deadly?"#ff5a4a":p.ground?"#ffffffa0":HEROES[S.hero].col,r=p.ground?15:17+Math.sin(t*9)*1.6;add(nearerX(L.x,L.y,r),()=>{if(!p.ground)disc(L.x,L.y-.8,0,r,c+"55");disc(L.x,L.y-.8,0,r,null,c,p.ground?2:4);if(!p.ground&&!L.deadly)disc(L.x,L.y-.8,0,5,"#fff")})}
   }
   return M;
 }
 
-/* Die eigenen Hände, je Held anders. u = Maßstab, lauf = Schwung, act = Kraft gerade gezündet */
-function haende(p,h,t){
-  const u=klemm(Math.min(BR/620,HO/560),.55,1.5),fest=TOUCH.matches?74:0,unten=HO+8-fest,tempo=Math.min(1,Math.abs(p.vx)/RUN),sw=p.ground?Math.sin(t*11)*tempo*(calm?.3:1):0,act=p.cd>h.cd-.35,
-    luft=p.ground?0:klemm(-p.vy/JUMP,-.6,1),mitte=Math.min(BR*.33,250*u);
+/* The player's own hands, different for each hero. u = scale, sw = swing, act = power just fired */
+function drawHands(p,h,t){
+  const u=clamp(Math.min(VW/620,VH/560),.55,1.5),touchSpace=TOUCH.matches?74:0,bottom=VH+8-touchSpace,speed=Math.min(1,Math.abs(p.vx)/RUN),sw=p.ground?Math.sin(t*11)*speed*(calm?.3:1):0,act=p.cd>h.cd-.35,
+    lift=p.ground?0:clamp(-p.vy/JUMP,-.6,1),handX=Math.min(VW*.33,250*u);
   if(p.inv>0&&Math.floor(t*14)%2&&!calm)g.globalAlpha=.35;
-  if(h.id==="funka"){ // Rand des Helms
-    g.fillStyle="#2a1a40";g.beginPath();g.rect(-20,-20,BR+40,HO+40);g.roundRect(7,7,BR-14,HO-14,Math.min(BR,HO)*.12);g.fill("evenodd");
-    g.strokeStyle="#8df3ff55";g.lineWidth=2;g.beginPath();g.roundRect(9,9,BR-18,HO-18,Math.min(BR,HO)*.12);g.stroke();
+  if(h.id==="funka"){ // rim of the helmet
+    g.fillStyle="#2a1a40";g.beginPath();g.rect(-20,-20,VW+40,VH+40);g.roundRect(7,7,VW-14,VH-14,Math.min(VW,VH)*.12);g.fill("evenodd");
+    g.strokeStyle="#8df3ff55";g.lineWidth=2;g.beginPath();g.roundRect(9,9,VW-18,VH-18,Math.min(VW,VH)*.12);g.stroke();
   }
-  if(h.id==="zisch"){g.save();g.translate(BR/2,unten+(p.ground?0:30*u));g.scale(u,u);g.fillStyle="#d77bff";const q=60+fest/u,e=(q-60)*.54;poly(g,-74-e,q,-34,-14,34,-14,74+e,q);g.fillStyle="#ffe6f6";poly(g,-40-e*.5,q,-18,-20,18,-20,40+e*.5,q);g.fillStyle="#2a1040";rr(g,-13,-34,26,19,9);g.fillStyle="#ffffff88";dot(g,-5,-28,3);g.restore()}
+  if(h.id==="zisch"){g.save();g.translate(VW/2,bottom+(p.ground?0:30*u));g.scale(u,u);g.fillStyle="#d77bff";const q=60+touchSpace/u,e=(q-60)*.54;poly(g,-74-e,q,-34,-14,34,-14,74+e,q);g.fillStyle="#ffe6f6";poly(g,-40-e*.5,q,-18,-20,18,-20,40+e*.5,q);g.fillStyle="#2a1040";rr(g,-13,-34,26,19,9);g.fillStyle="#ffffff88";dot(g,-5,-28,3);g.restore()}
   for(const k of [-1,1]){
-    const vor=p.dash>0?1:h.id==="blubb"&&act?.8:0;
-    g.save();g.translate(BR/2+k*(mitte-vor*70*u),unten-(p.slam?-12:0)*u);g.scale(u*k,u); // k spiegelt: Daumen innen
-    const y=-46+k*sw*17-luft*26-vor*44,x=-k*sw*4;
-    const arm=(c,b)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.beginPath();g.moveTo(96,130+fest/u);g.quadraticCurveTo(52,40,x,y+16);g.stroke()};
+    const reach=p.dash>0?1:h.id==="blubb"&&act?.8:0;
+    g.save();g.translate(VW/2+k*(handX-reach*70*u),bottom-(p.slam?-12:0)*u);g.scale(u*k,u); // k mirrors: thumbs on the inside
+    const y=-46+k*sw*17-lift*26-reach*44,x=-k*sw*4;
+    const arm=(c,b)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.beginPath();g.moveTo(96,130+touchSpace/u);g.quadraticCurveTo(52,40,x,y+16);g.stroke()};
     if(h.id==="funka"){
       if(act&&!p.ground){g.fillStyle="#ff8a3c";poly(g,70,y+90,96,y+90,83,y+170+Math.sin(t*60)*16);g.fillStyle="#ffe27a";poly(g,76,y+90,90,y+90,83,y+140)}
       arm("#7a4a2c",50);arm("#ff8a3c",42);g.save();g.translate(x,y);g.fillStyle="#fff1dc";rr(g,-26,4,52,15,6);g.fillStyle="#ff8a3c";rr(g,-28,-34,56,42,17);rr(g,-41,-20,24,17,8);g.fillStyle="#7a4a2c";for(const f of [-9,8])rr(g,f-1.5,-33,3,18,1);g.fillStyle="#8df3ff";rr(g,-10,9,20,5,2);g.restore();
@@ -663,62 +668,62 @@ function haende(p,h,t){
     g.restore();
   }
   g.globalAlpha=1;
-  // Anzeige der Spezialkraft, wie der kleine Balken über der Figur
-  const b=Math.min(170,BR*.3),x=BR/2-b/2,y=HO-22-(TOUCH.matches?96:0);
+  // Gauge of the special power, like the small bar above the character
+  const b=Math.min(170,VW*.3),x=VW/2-b/2,y=VH-22-(TOUCH.matches?96:0);
   if(p.cd>0){g.fillStyle="#0b0d28d0";rr(g,x-3,y-3,b+6,14,7);g.fillStyle=h.col;rr(g,x,y,Math.max(4,b*(1-p.cd/h.cd)),8,4)}
 }
 
-function kleineKarte(L,t){ // Seitenblick: was über, unter und hinter einem ist
-  const f=klemm(Math.min(BR/50,HO/58),6.6,11.5)/T,b=26*T*f,h=ROWS*T*f,rx=BR-b-16,ry=54,p=S.p,von=klemm(p.x-9*T,0,Math.max(0,S.w*T-26*T));
-  g.save();g.fillStyle="#0b0d28dd";g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.roundRect(rx,ry,b,h,9);g.fill();g.stroke();g.clip();g.translate(rx,ry);g.scale(f,f);g.translate(-von,0);
-  for(let cx=Math.floor(von/T);cx<=von/T+26;cx++)for(let cy=0;cy<ROWS;cy++){const v=cx<S.w?S.grid[cy*S.w+cx]:0;if(!v)continue;const x=cx*T,y=cy*T;if(v===3){g.fillStyle="#ff6a5a";poly(g,x,y+T,x+20,y+6,x+T,y+T)}else{g.fillStyle=v===2?"#e8a54a":L.rock;g.fillRect(x,y,T+1,T+1);if(!solid(cellAt(S,cx,cy-1))){g.fillStyle=v===2?"#ffd9a0":L.edge;g.fillRect(x,y,T+1,10)}}}
+function drawMinimap(L,t){ // side view: what is above, below and behind you
+  const f=clamp(Math.min(VW/50,VH/58),6.6,11.5)/T,b=26*T*f,h=ROWS*T*f,rx=VW-b-16,ry=54,p=S.p,from=clamp(p.x-9*T,0,Math.max(0,S.w*T-26*T));
+  g.save();g.fillStyle="#0b0d28dd";g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.roundRect(rx,ry,b,h,9);g.fill();g.stroke();g.clip();g.translate(rx,ry);g.scale(f,f);g.translate(-from,0);
+  for(let cx=Math.floor(from/T);cx<=from/T+26;cx++)for(let cy=0;cy<ROWS;cy++){const v=cx<S.w?S.grid[cy*S.w+cx]:0;if(!v)continue;const x=cx*T,y=cy*T;if(v===3){g.fillStyle="#ff6a5a";poly(g,x,y+T,x+20,y+6,x+T,y+T)}else{g.fillStyle=v===2?"#e8a54a":L.rock;g.fillRect(x,y,T+1,T+1);if(!solid(cellAt(S,cx,cy-1))){g.fillStyle=v===2?"#ffd9a0":L.edge;g.fillRect(x,y,T+1,10)}}}
   g.fillStyle="#ffb545";for(const m of S.movs)g.fillRect(m.x,m.y,m.w,18);g.fillStyle="#7fe9ff";for(const q of S.pads)g.fillRect(q.x,q.y-2,T,16);
   for(const c of S.gems)if(c.on)dot(g,c.x,c.y,8);
   for(const q of S.flags){g.fillStyle=q.on?"#6dff9c":"#b9b6e0";g.fillRect(q.x+14,q.y-30,8,70);poly(g,q.x+20,q.y-30,q.x+58,q.y-14,q.x+20,q.y+2)}
   if(S.goal){g.strokeStyle="#ffe27a";g.lineWidth=11;g.beginPath();g.ellipse(S.goal.x,S.goal.y,26,42,0,0,7);g.stroke()}
   g.fillStyle="#ff5570";for(const q of S.foes)if(q.on)dot(g,q.x+16,q.y+14,17);g.fillStyle="#b8ffe9";for(const s of S.shots)dot(g,s.x+8,s.y+8,10);
-  if(I.land&&!p.ground){g.strokeStyle=I.land.tot?"#ff5a4a":"#fff";g.lineWidth=8;g.beginPath();g.ellipse(I.land.x,Math.min(I.land.y,H-16)-3,22,9,0,0,7);g.stroke()}
-  for(const f of freunde()){g.fillStyle=f.farbe;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(f.d[1]+14,f.d[2]+16,19,0,7);g.fill();g.stroke()}
+  if(eye.landing&&!p.ground){g.strokeStyle=eye.landing.deadly?"#ff5a4a":"#fff";g.lineWidth=8;g.beginPath();g.ellipse(eye.landing.x,Math.min(eye.landing.y,H-16)-3,22,9,0,0,7);g.stroke()}
+  for(const f of friends()){g.fillStyle=f.color;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(f.d[1]+14,f.d[2]+16,19,0,7);g.fill();g.stroke()}
   if(!S.dead){const x=p.x+14,y=p.y+16,k=p.face*24;g.fillStyle="#fff";g.strokeStyle="#0b0d28";g.lineWidth=8;g.beginPath();g.moveTo(x+k,y);g.lineTo(x-k*.8,y-24);g.lineTo(x-k*.8,y+24);g.closePath();g.stroke();g.fill()}
   g.restore();
-  if(I.blick<0){g.font="700 14px "+getSchrift();g.textAlign="right";g.textBaseline="top";g.lineWidth=4;g.lineJoin="round";g.strokeStyle="#0b0d28";g.fillStyle="#ffb545";const s="◀ Blick zurück zum Start";g.strokeText(s,BR-16,ry+h+8);g.fillText(s,BR-16,ry+h+8)}
+  if(eye.facing<0){g.font="700 14px "+getFont();g.textAlign="right";g.textBaseline="top";g.lineWidth=4;g.lineJoin="round";g.strokeStyle="#0b0d28";g.fillStyle="#ffb545";const s="◀ Blick zurück zum Start";g.strokeText(s,VW-16,ry+h+8);g.fillText(s,VW-16,ry+h+8)}
 }
-const getSchrift=()=>'"Avenir Next","Trebuchet MS",system-ui,sans-serif';
-function warnung(t){ // Gegner im Rücken, oder die Kraft zeigt nach kurzem Gegentippen nach hinten
-  const p=S.p;let nah=null;for(const f of S.foes){if(!f.on)continue;const d=(p.x-f.x)*I.blick;if(d>20&&d<230&&Math.abs(f.y-p.y)<110&&(f.v*I.blick>0||d<90)&&(!nah||d<nah))nah=d}
-  const kehrt=p.face!==I.blick&&!(p.face>0?inp.r:inp.l);if(nah===null&&!kehrt)return;const y=HO-(TOUCH.matches?150:64),k=calm||nah===null?1:1+Math.sin(t*10)*.05;
-  g.save();g.translate(BR/2,y);g.scale(k,k);g.font="800 17px "+getSchrift();g.textAlign="center";g.textBaseline="middle";const s=nah!==null?"Hinter dir!":"Kraft zielt nach hinten",b=g.measureText(s).width+52;g.fillStyle=nah!==null?"#ff3b5c":"#4a4fa8";rr(g,-b/2,-17,b,34,17);g.fillStyle="#fff";poly(g,-b/2+14,-5,-b/2+30,-5,-b/2+22,7);g.fillText(s,10,1);g.restore();
+const getFont=()=>'"Avenir Next","Trebuchet MS",system-ui,sans-serif';
+function drawWarning(t){ // Foe behind you, or the power points backwards after a short tap the other way
+  const p=S.p;let nearest=null;for(const f of S.foes){if(!f.on)continue;const d=(p.x-f.x)*eye.facing;if(d>20&&d<230&&Math.abs(f.y-p.y)<110&&(f.v*eye.facing>0||d<90)&&(!nearest||d<nearest))nearest=d}
+  const facesBack=p.face!==eye.facing&&!(p.face>0?inp.r:inp.l);if(nearest===null&&!facesBack)return;const y=VH-(TOUCH.matches?150:64),k=calm||nearest===null?1:1+Math.sin(t*10)*.05;
+  g.save();g.translate(VW/2,y);g.scale(k,k);g.font="800 17px "+getFont();g.textAlign="center";g.textBaseline="middle";const s=nearest!==null?"Hinter dir!":"Kraft zielt nach hinten",b=g.measureText(s).width+52;g.fillStyle=nearest!==null?"#ff3b5c":"#4a4fa8";rr(g,-b/2,-17,b,34,17);g.fillStyle="#fff";poly(g,-b/2+14,-5,-b/2+30,-5,-b/2+22,7);g.fillText(s,10,1);g.restore();
 }
 
-function renderIch(dt){
-  const L=LEVELS[S.i],F=FARBEN[S.i],p=S.p,t=clock,spielt=mode!=="menu";
-  lahm=dt>.024?lahm+1:Math.max(0,lahm-2);if(lahm>40&&fein>.65){lahm=0;fein*=.8;resize()} // ruckelt es, wird das Bild etwas gröber
-  const m=cv.width/BR;g.setTransform(m,0,0,m,0,0);g.globalAlpha=1;
-  I.land=null;if(spielt&&!S.dead&&!S.done){if(!p.ground)I.land=landung(S,inp,false);else if(inp.l!==inp.r)I.land=landung(S,inp,true)}
-  schaue(dt);
+function renderFirstPerson(dt){
+  const L=LEVELS[S.i],C=COLORS[S.i],p=S.p,t=clock,playing=mode!=="menu";
+  slowFrames=dt>.024?slowFrames+1:Math.max(0,slowFrames-2);if(slowFrames>40&&detail>.65){slowFrames=0;detail*=.8;resize()} // if it stutters, the image gets a little coarser
+  const m=cv.width/VW;g.setTransform(m,0,0,m,0,0);g.globalAlpha=1;
+  eye.landing=null;if(playing&&!S.dead&&!S.done){if(!p.ground)eye.landing=predictLanding(S,inp,false);else if(inp.l!==inp.r)eye.landing=predictLanding(S,inp,true)}
+  updateEye(dt);
   g.save();if(shake&&!calm)g.translate((Math.random()-.5)*shake*.3,(Math.random()-.5)*shake*.3);
-  malWeite(L,t);
-  const dinge=sammle(L,t),c0=Math.floor(I.x/T);
-  for(let k=WEIT;k>0;k--)for(const q of I.c>=0?[-k,k]:[k,-k]){const cx=c0+q;if(cx<0||cx>=S.w)continue;if(q*I.c<0&&k>3&&Math.abs(I.s)<.2)continue;malSpalte(cx,dinge,L,F,t)}
-  if(c0>=0&&c0<S.w)malSpalte(c0,dinge,L,F,t);
-  if(spielt&&p.dash>0&&!calm){g.strokeStyle="#ffd0f4";g.lineCap="round";for(let i=0;i<16;i++){const w=rnd(i+1)*6.2832,a=(t*3+rnd(i+7))%1,r=(.35+a*.6)*Math.max(BR,HO);g.globalAlpha=.6*a;g.lineWidth=2+a*4;g.beginPath();g.moveTo(BR/2+Math.cos(w)*r,I.hor+Math.sin(w)*r);g.lineTo(BR/2+Math.cos(w)*r*1.16,I.hor+Math.sin(w)*r*1.16);g.stroke()}g.globalAlpha=1}
+  drawBackdrop(L,t);
+  const items=collectItems(L,t),c0=Math.floor(eye.x/T);
+  for(let k=VIEW_TILES;k>0;k--)for(const q of eye.c>=0?[-k,k]:[k,-k]){const cx=c0+q;if(cx<0||cx>=S.w)continue;if(q*eye.c<0&&k>3&&Math.abs(eye.s)<.2)continue;drawColumn(cx,items,L,C,t)}
+  if(c0>=0&&c0<S.w)drawColumn(c0,items,L,C,t);
+  if(playing&&p.dash>0&&!calm){g.strokeStyle="#ffd0f4";g.lineCap="round";for(let i=0;i<16;i++){const w=rnd(i+1)*6.2832,a=(t*3+rnd(i+7))%1,r=(.35+a*.6)*Math.max(VW,VH);g.globalAlpha=.6*a;g.lineWidth=2+a*4;g.beginPath();g.moveTo(VW/2+Math.cos(w)*r,eye.horizon+Math.sin(w)*r);g.lineTo(VW/2+Math.cos(w)*r*1.16,eye.horizon+Math.sin(w)*r*1.16);g.stroke()}g.globalAlpha=1}
   g.restore();
-  if(!spielt)return;
-  if(p.inv>1&&!S.dead){const v=g.createRadialGradient(BR/2,HO/2,Math.min(BR,HO)*.35,BR/2,HO/2,Math.hypot(BR,HO)*.55);v.addColorStop(0,"#ff3b3b00");v.addColorStop(1,"#ff3b3b");g.globalAlpha=klemm((p.inv-1)*1.1,0,.6);g.fillStyle=v;g.fillRect(0,0,BR,HO);g.globalAlpha=1}
-  if(!S.dead)haende(p,HEROES[S.hero],t);
-  if(I.blende>0){g.globalAlpha=klemm(I.blende*3,0,1);g.fillStyle="#070818";g.fillRect(0,0,BR,HO);g.globalAlpha=1;I.blende-=dt}
-  if(mode==="play"){warnung(t)}
-  kleineKarte(L,t);
+  if(!playing)return;
+  if(p.inv>1&&!S.dead){const v=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.hypot(VW,VH)*.55);v.addColorStop(0,"#ff3b3b00");v.addColorStop(1,"#ff3b3b");g.globalAlpha=clamp((p.inv-1)*1.1,0,.6);g.fillStyle=v;g.fillRect(0,0,VW,VH);g.globalAlpha=1}
+  if(!S.dead)drawHands(p,HEROES[S.hero],t);
+  if(eye.fade>0){g.globalAlpha=clamp(eye.fade*3,0,1);g.fillStyle="#070818";g.fillRect(0,0,VW,VH);g.globalAlpha=1;eye.fade-=dt}
+  if(mode==="play"){drawWarning(t)}
+  drawMinimap(L,t);
 }
 
-/* Umschalten: ändert nur das Bild. Gedrückte Tasten und Spielstand bleiben, wie sie sind. */
-function zeigeSicht(){
-  const ich=sicht==="ich";$("bSicht").textContent=ich?"Sicht: Ich":"Sicht: Klassisch";document.body.classList.toggle("ich",ich);$("ichHilfe").hidden=!ich;
-  const b=document.querySelectorAll("#touch [data-k=l],#touch [data-k=r]");b[0].textContent=ich?"Zurück":"◀";b[1].textContent=ich?"Vor":"▶";
+/* Switching: only changes the picture. Pressed keys and the state of the game stay as they are. */
+function showView(){
+  const firstPerson=view==="first";$("bView").textContent=firstPerson?"Sicht: Ich":"Sicht: Klassisch";document.body.classList.toggle("first-person",firstPerson);$("firstPersonHelp").hidden=!firstPerson;
+  const b=document.querySelectorAll("#touch [data-k=l],#touch [data-k=r]");b[0].textContent=firstPerson?"Zurück":"◀";b[1].textContent=firstPerson?"Vor":"▶";
 }
-function sichtUm(){sicht=sicht==="ich"?"klassisch":"ich";try{localStorage.setItem("kometenhuepfer-sicht",sicht)}catch(e){}I.S=null;zeigeSicht();resize()}
+function toggleView(){view=view==="first"?"classic":"first";try{localStorage.setItem("kometenhuepfer-view",view)}catch(e){}eye.S=null;showView();resize()}
 
-/* ============ TON ============ */
+/* ============ SOUND ============ */
 let ac=null,mute=false,nextNote=0,noteN=0;
 function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
 function tone(f,d,type="square",v=.05,to=f,at=0){
@@ -727,7 +732,7 @@ function tone(f,d,type="square",v=.05,to=f,at=0){
   o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),s+d);
   q.gain.setValueAtTime(v,s);q.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(q).connect(ac.destination);o.start(s);o.stop(s+d);
 }
-function music(){ // kleine Zufallsmelodie aus fünf Tönen
+function music(){ // little random melody made of five notes
   if(!ac||mute)return;
   if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;
   while(nextNote<ac.currentTime+.2){
@@ -755,7 +760,7 @@ function play(ev){
   else if(k==="goal"){[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.1,f,ac?ac.currentTime+i*.11:0));burst(x,y,"#ffe27a",40,340)}
 }
 
-/* ============ ABLAUF ============ */
+/* ============ FLOW ============ */
 let last=0,acc=0,after=0;
 const clearInp=()=>{for(const k in inp)inp[k]=0;document.querySelectorAll("#touch .on").forEach(b=>b.classList.remove("on"))};
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -764,76 +769,76 @@ function hud(){
   $("lname").textContent=(S.i+1)+". "+LEVELS[S.i].name;$("time").textContent=fmt(S.t);
 }
 function show(m){
-  mode=m;clearInp();window.Rangliste?.weg();
+  mode=m;clearInp();window.Leaderboard?.hide();
   $("menu").hidden=m!=="menu";$("msg").hidden=m==="menu"||m==="play";
-  $("hud").hidden=$("touch").hidden=m!=="play";document.body.classList.toggle("spielt",m==="play");
+  $("hud").hidden=$("touch").hidden=m!=="play";document.body.classList.toggle("playing",m==="play");
   if(document.activeElement)document.activeElement.blur();
   const b=m==="menu"?$("bStart"):$("mGo");
-  if(m!=="play")setTimeout(()=>{if(mode===m&&!window.Runde?.offen)b.focus()},m==="pause"?0:500);
+  if(m!=="play")setTimeout(()=>{if(mode===m&&!window.Multiplayer?.open)b.focus()},m==="pause"?0:500);
 }
 function startLevel(i){S=newGame(i,hero);cam=0;parts=[];after=0;hud();show("play")}
 function message(m,t,p,btn){$("mT").textContent=t;$("mP").textContent=p;$("mGo").textContent=btn;show(m)}
-/* Wettlauf mit Freunden (runde.js): Alle hüpfen für sich durch denselben Planeten und sehen die anderen, ohne sie anzustoßen.
-   schritte zählt die gerechneten Schritte seit dem gemeinsamen Start. So hüpft ein langsames Gerät nicht in Zeitlupe. */
-let rennen=null,gewaehlt=false;
-function rennStart(l){
-  const r=Runde.raum,h=HEROES.findIndex(h=>h.id===r.plaetze.find(p=>p.nr===r.ich)?.figur);
-  if(!gewaehlt&&h>=0)hero=h;
-  S=newGame(l.wahl.planet,hero);cam=0;parts=[];after=0;rennen={schritte:0,tot:0,weit:0,gemeldet:false};
-  if(l.schon>1000){rennen.schritte=Math.floor(l.schon/1000/DT);S.t=rennen.schritte*DT}
-  if(l.letzte){ // nach dem Neuladen geht es an der letzten Fahne weiter
-    for(const f of S.flags)if(f.x<=l.letzte[1]+30){f.on=true;S.cp={x:f.x+6,y:f.y-10}}
+/* Race with friends (multiplayer.js): everybody hops through the same planet on their own and sees the others without bumping into them.
+   steps counts the calculated steps since the common start. That way a slow device does not hop in slow motion. */
+let race=null,hasPicked=false;
+function startRace(round){
+  const r=Multiplayer.room,h=HEROES.findIndex(h=>h.id===r.seats.find(p=>p.seat===r.me)?.character);
+  if(!hasPicked&&h>=0)hero=h;
+  S=newGame(round.options.planet,hero);cam=0;parts=[];after=0;race={steps:0,deadSteps:0,farthest:0,reported:false};
+  if(round.elapsed>1000){race.steps=Math.floor(round.elapsed/1000/DT);S.t=race.steps*DT}
+  if(round.last){ // after a reload it continues at the last flag
+    for(const f of S.flags)if(f.x<=round.last[1]+30){f.on=true;S.cp={x:f.x+6,y:f.y-10}}
     S.p.x=S.cp.x;S.p.y=S.cp.y;
   }
   hud();show("play");
 }
-function rennSchritte(){
-  const soll=Math.floor(Runde.zeit()/1000/DT);if(soll<=0)inp.jp=inp.ap=0;
-  for(let n=0;rennen.schritte<soll&&n<900;n++){
-    rennen.schritte++;step(S,inp);inp.jp=inp.ap=0;
+function stepRace(){
+  const dueSteps=Math.floor(Multiplayer.time()/1000/DT);if(dueSteps<=0)inp.jp=inp.ap=0;
+  for(let n=0;race.steps<dueSteps&&n<900;n++){
+    race.steps++;step(S,inp);inp.jp=inp.ap=0;
     for(const e of S.ev)play(e);S.ev.length=0;
-    if(S.dead&&++rennen.tot*DT>1.5){rennen.tot=0;S.dead=false;S.hearts=START_HEARTS;Object.assign(S.p,{x:S.cp.x,y:S.cp.y,vx:0,vy:0,inv:1.6,dash:0,slam:false,jumping:false,ride:-1})} // im Wettlauf kostet das nur Zeit
-    if(S.done&&!rennen.gemeldet){rennen.gemeldet=true;Runde.melde({a:"fertig",ziel:true,zeit:Math.round(rennen.schritte*DT*1000),strecke:Math.round(S.w*T)})}
+    if(S.dead&&++race.deadSteps*DT>1.5){race.deadSteps=0;S.dead=false;S.hearts=START_HEARTS;Object.assign(S.p,{x:S.cp.x,y:S.cp.y,vx:0,vy:0,inv:1.6,dash:0,slam:false,jumping:false,ride:-1})} // in a race this only costs time
+    if(S.done&&!race.reported){race.reported=true;Multiplayer.report({a:"finish",completed:true,time:Math.round(race.steps*DT*1000),distance:Math.round(S.w*T)})}
   }
-  rennen.weit=Math.max(rennen.weit,S.p.x);
+  race.farthest=Math.max(race.farthest,S.p.x);
 }
-const freunde=()=>rennen?Runde.leute().filter(f=>HEROES[f.d[5]]):[];
-function malFreund(c,f,t,neben){ // Ursprung zwischen den Füßen
-  const [,,,face,wie,h]=f.d;c.globalAlpha*=f.alt?.4:neben;
-  drawHero(c,HEROES[h].id,0,0,face<0?-1:1,t+f.nr,wie===1,wie===2,0);
-  c.font="800 13px "+getSchrift();c.textAlign="center";c.textBaseline="middle";const b=c.measureText(f.name).width/2+7;
-  c.fillStyle=f.farbe;rr(c,-b,-66,b*2,18,7);c.fillStyle="#fff";c.fillText(f.name,0,-56.5);
+const friends=()=>race?Multiplayer.players().filter(f=>HEROES[f.d[5]]):[];
+function drawFriend(c,f,t,closeAlpha){ // origin between the feet
+  const [,,,face,pose,h]=f.d;c.globalAlpha*=f.stale?.4:closeAlpha;
+  drawHero(c,HEROES[h].id,0,0,face<0?-1:1,t+f.seat,pose===1,pose===2,0);
+  c.font="800 13px "+getFont();c.textAlign="center";c.textBaseline="middle";const b=c.measureText(f.name).width/2+7;
+  c.fillStyle=f.color;rr(c,-b,-66,b*2,18,7);c.fillStyle="#fff";c.fillText(f.name,0,-56.5);
 }
 function finish(){
   const all=S.got===S.total?" Alle Kristalle gefunden, Wahnsinn!":"";
   if(S.dead)return message("over","Autsch!","Kein Herz mehr übrig. "+LEVELS[S.i].name+" wartet auf den nächsten Versuch.","Nochmal springen");
-  gemSum+=S.got;timeSum+=S.t;punkte+=1000+20*S.got+Math.max(0,300-2*Math.floor(S.t)); // Punkte zählen nur für die Rangliste mit Freunden
+  gemSum+=S.got;timeSum+=S.t;score+=1000+20*S.got+Math.max(0,300-2*Math.floor(S.t)); // the score only counts for the leaderboard with friends
   if(S.i<LEVELS.length-1)message("clear","Geschafft!",S.got+" von "+S.total+" Kristallen in "+fmt(S.t)+"."+all+" Nächster Halt: "+LEVELS[S.i+1].name+".","Weiterfliegen");
   else message("win","Zu Hause!",HEROES[hero].name+" hat alle drei Planeten geschafft: "+gemSum+" Kristalle in "+fmt(timeSum)+"."+all,"Neue Reise");
-  window.Rangliste?.runde("kometenhuepfer",punkte,$("mMenu").parentNode);
+  window.Leaderboard?.showResult("kometenhuepfer",score,$("mMenu").parentNode);
 }
-const reset=()=>{gemSum=0;timeSum=0;punkte=0};
-const rennLage=()=>rennen&&[Math.round(rennen.weit),S.p.x,S.p.y,S.p.face,S.p.ground?+(Math.abs(S.p.vx)>30):2,S.hero];
+const reset=()=>{gemSum=0;timeSum=0;score=0};
+const raceSnapshot=()=>race&&[Math.round(race.farthest),S.p.x,S.p.y,S.p.face,S.p.ground?+(Math.abs(S.p.vx)>30):2,S.hero];
 $("bStart").onclick=()=>{wake();reset();startLevel(0)};
 $("mGo").onclick=()=>{wake();if(mode==="pause")show("play");else if(mode==="over")startLevel(S.i);else if(mode==="clear")startLevel(S.i+1);else{reset();startLevel(0)}};
 $("mMenu").onclick=()=>show("menu");
-const pause=()=>{if(rennen)return window.Runde.menue();if(mode==="play"&&!after)message("pause","Pause","Kurz durchatmen. Dein Held wartet genau hier.","Weiterspielen")};
+const pause=()=>{if(race)return window.Multiplayer.openMenu();if(mode==="play"&&!after)message("pause","Pause","Kurz durchatmen. Dein Held wartet genau hier.","Weiterspielen")};
 $("bPause").onclick=pause;
 const toggleMute=()=>{mute=!mute;$("bMute").textContent=mute?"Ton aus":"Ton an";$("bMute").blur()};
 $("bMute").onclick=toggleMute;
 
-function pick(i){gewaehlt=true;hero=(i+HEROES.length)%HEROES.length;[...$("heroes").children].forEach((b,k)=>b.setAttribute("aria-checked",k===hero))}
+function pick(i){hasPicked=true;hero=(i+HEROES.length)%HEROES.length;[...$("heroes").children].forEach((b,k)=>b.setAttribute("aria-checked",k===hero))}
 HEROES.forEach((h,i)=>{
   const b=document.createElement("button");b.className="hero";b.setAttribute("role","radio");
   b.innerHTML='<canvas width="260" height="220"></canvas><b style="color:'+h.col+'">'+h.name+'</b><span>'+h.power+': '+h.text+'</span>';
   b.onclick=()=>pick(i);$("heroes").appendChild(b);h.cv=b.querySelector("canvas").getContext("2d");
 });
-pick(0);gewaehlt=false;
+pick(0);hasPicked=false;
 
 const KEYS={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"j",KeyW:"j",Space:"j",KeyX:"a",KeyK:"a"};
 const press=(k,on)=>{if(on&&!inp[k]){if(k==="j")inp.jp=1;if(k==="a")inp.ap=1}inp[k]=on?1:0};
 addEventListener("keydown",e=>{
-  if(e.code==="KeyV"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)sichtUm();
+  if(e.code==="KeyV"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleView();
   if(mode==="play"){
     const k=KEYS[e.code];
     if(k){e.preventDefault();if(!e.repeat)press(k,true)}
@@ -845,22 +850,22 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyM"&&!e.repeat)toggleMute();
 });
 addEventListener("keyup",e=>{const k=KEYS[e.code];if(k)press(k,false)});
-addEventListener("blur",()=>{clearInp();if(!rennen)pause()});
+addEventListener("blur",()=>{clearInp();if(!race)pause()});
 document.querySelectorAll("#touch button").forEach(b=>{
   const k=b.dataset.k,off=()=>{press(k,false);b.classList.remove("on")};
   b.addEventListener("pointerdown",e=>{e.preventDefault();wake();press(k,true);b.classList.add("on")});
   for(const n of ["pointerup","pointercancel","pointerleave"])b.addEventListener(n,off);
 });
-{ // Schon beim Berühren, denn ein zweiter Finger löst oft kein "click" aus. Der Klick zählt nur noch für die Tastatur.
-  const b=$("bSicht"),fertig=()=>{b.blur();if(mode==="menu")$("bStart").focus();else if(mode!=="play")$("mGo").focus()};
-  b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();sichtUm()});b.addEventListener("mousedown",e=>e.preventDefault());
-  b.addEventListener("click",e=>{if(e.detail===0)sichtUm();fertig()});
+{ // React on touch already, because a second finger often does not trigger a "click". The click then only counts for the keyboard.
+  const b=$("bView"),done=()=>{b.blur();if(mode==="menu")$("bStart").focus();else if(mode!=="play")$("mGo").focus()};
+  b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();toggleView()});b.addEventListener("mousedown",e=>e.preventDefault());
+  b.addEventListener("click",e=>{if(e.detail===0)toggleView();done()});
 }
 addEventListener("contextmenu",e=>e.preventDefault());
 
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;
-  if(rennen){rennSchritte();hud();$("time").textContent=fmt(Math.max(0,rennen.schritte*DT));music()}
+  if(race){stepRace();hud();$("time").textContent=fmt(Math.max(0,race.steps*DT));music()}
   else if(mode==="play"){
     acc+=dt;
     while(acc>=DT){
@@ -874,21 +879,21 @@ function frame(now){
   parts=parts.filter(q=>q.l>0);shake=shake>.5?shake*Math.pow(.002,dt):0;
   const goal=mode==="menu"?(Math.sin(clock*.05)*.5+.5)*(S.w*T-W):Math.max(0,Math.min(S.w*T-W,S.p.x-W*.38+S.p.face*40));
   cam+=(goal-cam)*(1-Math.pow(.002,dt));
-  if(sicht==="ich")renderIch(dt);else render();
+  if(view==="first")renderFirstPerson(dt);else render();
   if(mode==="menu")HEROES.forEach((h,i)=>{h.cv.setTransform(1,0,0,1,0,0);h.cv.clearRect(0,0,260,220);h.cv.translate(130,200);h.cv.scale(3.6,3.6);drawHero(h.cv,h.id,0,0,1,clock,i===hero,0,0)});
   requestAnimationFrame(frame);
 }
-zeigeSicht();resize();requestAnimationFrame(frame);
+showView();resize();requestAnimationFrame(frame);
 </script>
-<!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";s.onload=()=>{
-  // Wettlauf mit Freunden
-  const r=document.createElement("script");r.src="../runde.js";document.head.append(r);r.onload=()=>Runde.spiel({
-    id:"kometenhuepfer",knopf:$("bZusammen"),so:"Alle hüpfen gleichzeitig über denselben Planeten. Wer zuerst am Portal ist, gewinnt.",
-    wahl:{planet:{titel:"Planet",namen:LEVELS.map(l=>l.name)}},stufen:[3,4,5],leiste:{left:"max(14px,env(safe-area-inset-left))",top:"104px"},
-    start:rennStart,lage:rennLage,ende(){rennen=null;show("menu")},heim(){if(rennen){rennen=null;show("menu")}},
-    piep:los=>tone(los?880:440,.15),
-    zeile:z=>z.zeit?(z.zeit/1000).toLocaleString("de",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"nicht am Portal",
+<!-- Leaderboard with friends: only online, the game runs without it too -->
+<script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../leaderboard.js";s.onload=()=>{
+  // Race with friends
+  const r=document.createElement("script");r.src="../multiplayer.js";document.head.append(r);r.onload=()=>Multiplayer.register({
+    id:"kometenhuepfer",button:$("bMultiplayer"),description:"Alle hüpfen gleichzeitig über denselben Planeten. Wer zuerst am Portal ist, gewinnt.",
+    options:{planet:{title:"Planet",names:LEVELS.map(l=>l.name)}},discrete:[3,4,5],bar:{left:"max(14px,env(safe-area-inset-left))",top:"104px"},
+    start:startRace,snapshot:raceSnapshot,end(){race=null;show("menu")},home(){if(race){race=null;show("menu")}},
+    beep:go=>tone(go?880:440,.15),
+    rowText:z=>z.time?(z.time/1000).toLocaleString("de",{minimumFractionDigits:1,maximumFractionDigits:1})+" s":"nicht am Portal",
   })};document.head.append(s)}</script>
 </body>
 </html>

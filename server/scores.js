@@ -1,33 +1,34 @@
-/* Was in der Rangliste zählt. Neue Spiele nur hier eintragen, der Rest geht von allein.
+/* What counts on the leaderboard. Add new games here only, everything else follows automatically.
 
-   id         eindeutiger Name der Wertung, so meldet ihn das Spiel
-   spiel      Ordner des Spiels. Hat ein Spiel mehrere Wertungen, zählen sie zusammen wie ein Spiel.
-   titel      Name des Spiels
-   wo         Nur bei mehreren Wertungen: Satzteil für „Schlag meine 500 Punkte in …“, sonst gilt titel
-   name       Name der Wertung, erscheint über der Liste
-   einheit    Einzahl und Mehrzahl
-   teiler     Werte sind ganze Zahlen. 10 heißt: 713 erscheint als 71,3
-   min, max   Was im Spiel überhaupt möglich ist. Alles andere lehnt der Server ab.
-   erklaerung Ein Satz für Kinder, wofür es Punkte gibt
+   id          unique name of the board, this is what the game reports
+   game        folder of the game. If a game has several boards, together they count as one game.
+   title       name of the game (shown to players)
+   context     only with several boards: phrase for "Schlag meine 500 Punkte in …", otherwise title is used
+   name        name of the board, shown above the list
+   unit        singular and plural
+   divisor     scores are integers. 10 means: 713 is shown as 71,3
+   min, max    what is possible in the game at all. The server rejects everything else.
+   description one sentence for kids on what earns points
 
-   Mehr ist immer besser, und der gemeldete Wert ist immer der Bestwert. */
-export const WERTUNGEN = [
-  { id:"kometenhuepfer", spiel:"kometenhuepfer", titel:"Kometenhüpfer", name:"Beste Reise", einheit:["Punkt","Punkte"], teiler:1, min:1000, max:6020,
-    erklaerung:"Jeder geschaffte Planet bringt 1.000 Punkte, jeder Kristall 20, und wer schnell ist, bekommt bis zu 300 dazu." },
-  { id:"gurkenblitz", spiel:"gurkenblitz", titel:"Gurkenblitz", name:"Heißester Eintopf", einheit:["Grad","Grad"], teiler:10, min:200, max:780,
-    erklaerung:"Je schneller du bei Oma E bist, desto heißer ist der Eintopf noch." },
-  { id:"pupspokal", spiel:"pupspokal", titel:"Pupspokal", name:"Gewonnene Pokale", einheit:["Pokal","Pokale"], teiler:1, min:1, max:9999,
-    erklaerung:"Jeder Pupspokal, den du allein gegen den Computer holst, zählt. Spiele zu zweit zählen nicht mit." },
-  { id:"flutlichtpokal", spiel:"flutlichtpokal", titel:"Flutlichtpokal", name:"Gewonnene Pokale", einheit:["Pokal","Pokale"], teiler:1, min:1, max:9999,
-    erklaerung:"Jeder Pokal, den du allein gegen den Computer holst, zählt, in der Mini-WM und bei 5 gegen 5. Spiele zu zweit und mit Freunden zählen nicht mit." },
-  { id:"happsahoi-frei", spiel:"happsahoi", titel:"Happs ahoi", wo:"Happs ahoi im Freien Spiel", name:"Freies Spiel", einheit:["Punkt","Punkte"], teiler:1, min:1, max:999999,
-    erklaerung:"Deine beste Fahrt mit dem Boot. Gerettete Badegäste und schlafende Haie bringen Punkte." },
-  { id:"happsahoi-hai", spiel:"happsahoi", titel:"Happs ahoi", wo:"Happs ahoi als Hai", name:"Hai sein", einheit:["Punkt","Punkte"], teiler:1, min:1, max:999999,
-    erklaerung:"Deine beste Runde als Hai. Für alles, was du happst, gibt es Punkte." },
-  { id:"klotzmos", spiel:"klotzmos", titel:"Klotzmos", name:"Reisefortschritt", einheit:["Punkt","Punkte"], teiler:1, min:10, max:680,
-    erklaerung:"Jedes geschaffte Kapitel bringt 100 Punkte, jeder Sternschnipsel 10." },
+   Higher is always better, and the reported score is always the best score.
+   Board ids, game folders and character ids are stored in the database, so never rename them. */
+export const BOARDS = [
+  { id:"kometenhuepfer", game:"kometenhuepfer", title:"Kometenhüpfer", name:"Beste Reise", unit:["Punkt","Punkte"], divisor:1, min:1000, max:6020,
+    description:"Jeder geschaffte Planet bringt 1.000 Punkte, jeder Kristall 20, und wer schnell ist, bekommt bis zu 300 dazu." },
+  { id:"gurkenblitz", game:"gurkenblitz", title:"Gurkenblitz", name:"Heißester Eintopf", unit:["Grad","Grad"], divisor:10, min:200, max:780,
+    description:"Je schneller du bei Oma E bist, desto heißer ist der Eintopf noch." },
+  { id:"pupspokal", game:"pupspokal", title:"Pupspokal", name:"Gewonnene Pokale", unit:["Pokal","Pokale"], divisor:1, min:1, max:9999,
+    description:"Jeder Pupspokal, den du allein gegen den Computer holst, zählt. Spiele zu zweit zählen nicht mit." },
+  { id:"flutlichtpokal", game:"flutlichtpokal", title:"Flutlichtpokal", name:"Gewonnene Pokale", unit:["Pokal","Pokale"], divisor:1, min:1, max:9999,
+    description:"Jeder Pokal, den du allein gegen den Computer holst, zählt, in der Mini-WM und bei 5 gegen 5. Spiele zu zweit und mit Freunden zählen nicht mit." },
+  { id:"happsahoi-frei", game:"happsahoi", title:"Happs ahoi", context:"Happs ahoi im Freien Spiel", name:"Freies Spiel", unit:["Punkt","Punkte"], divisor:1, min:1, max:999999,
+    description:"Deine beste Fahrt mit dem Boot. Gerettete Badegäste und schlafende Haie bringen Punkte." },
+  { id:"happsahoi-hai", game:"happsahoi", title:"Happs ahoi", context:"Happs ahoi als Hai", name:"Hai sein", unit:["Punkt","Punkte"], divisor:1, min:1, max:999999,
+    description:"Deine beste Runde als Hai. Für alles, was du happst, gibt es Punkte." },
+  { id:"klotzmos", game:"klotzmos", title:"Klotzmos", name:"Reisefortschritt", unit:["Punkt","Punkte"], divisor:1, min:10, max:680,
+    description:"Jedes geschaffte Kapitel bringt 100 Punkte, jeder Sternschnipsel 10." },
 ];
 
-export const FIGUREN = ["funka","zisch","brocken","blubb","farn","gurke","oma","luigi"];
+export const CHARACTERS = ["funka","zisch","brocken","blubb","farn","gurke","oma","luigi"];
 
-export const GRENZEN = { mitglieder:20, gruppen:10, tageOhneBesuch:365 };
+export const LIMITS = { members:20, groups:10, daysWithoutVisit:365 };

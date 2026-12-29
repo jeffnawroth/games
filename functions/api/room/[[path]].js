@@ -1,42 +1,42 @@
-/* Tür zu den gemeinsamen Runden: prüft Herkunft und Anfragebremse und reicht an den Raum weiter (runden/raum.js).
-   POST /api/runde/neu {spiel, gruppe?} → {code}, POST /api/runde/ansehen {code} → wer da ist, GET /api/runde/<code> → WebSocket */
-import { Fehler, antwort, hash, zufall, koerper, bremse, adresse, leseSchluessel, pruefeCode, pruefeId } from "../../../server/gemeinsam.js";
-import { SPIELE } from "../../../server/runden.js";
+/* Entrance to the multiplayer rooms: checks origin and rate limits, then hands over to the room (rooms/room.js).
+   POST /api/room/create {game, group?} → {code}, POST /api/room/preview {code} → who is there, GET /api/room/<code> → WebSocket */
+import { ApiError, jsonResponse, hash, randomToken, readBody, rateLimit, clientAddress, readKey, checkCode, checkId } from "../../../server/shared.js";
+import { GAMES } from "../../../server/games.js";
 
-const LOKAL = ["localhost","127.0.0.1"];
-function raum(env, url, code){
-  const alle = LOKAL.includes(url.hostname) ? env.RUNDEN : env.RUNDEN.jurisdiction("eu"); // die Runde bleibt in der EU, lokal kennt wrangler das nicht
-  return alle.get(alle.idFromName(code));
+const LOCAL_HOSTS = ["localhost","127.0.0.1"];
+function roomStub(env, url, code){
+  const rooms = LOCAL_HOSTS.includes(url.hostname) ? env.ROOMS : env.ROOMS.jurisdiction("eu"); // the room stays in the EU, wrangler does not know that locally
+  return rooms.get(rooms.idFromName(code));
 }
 
 export async function onRequest({ request, env, params }){
-  const url = new URL(request.url), pfad = [params.pfad||""].flat().join("/");
+  const url = new URL(request.url), path = [params.path||""].flat().join("/");
   try {
-    if(request.headers.get("origin")!==url.origin) throw new Fehler(403,"herkunft","Das geht nur von der Spieleseite aus.");
-    const wer = adresse(request), schluessel = leseSchluessel(request, url), geheim = schluessel ? await hash(schluessel) : "";
+    if(request.headers.get("origin")!==url.origin) throw new ApiError(403,"origin","Das geht nur von der Spieleseite aus.");
+    const who = clientAddress(request), key = readKey(request, url), secretHash = key ? await hash(key) : "";
     if(request.method==="GET"){
-      if(request.headers.get("upgrade")?.toLowerCase()!=="websocket") throw new Fehler(426,"weg","So geht das nicht.",{ upgrade:"websocket" });
-      const code = pruefeCode(pfad);
-      await bremse(env.DB, [["verbinden",wer,400,600]]);
-      // Kopfzeilen neu bauen, damit niemand x-geheim selbst mitschicken kann
-      return await raum(env, url, code).fetch(new Request("https://runde/verbinden", { headers:{ upgrade:"websocket", "x-geheim":geheim } }));
+      if(request.headers.get("upgrade")?.toLowerCase()!=="websocket") throw new ApiError(426,"route","So geht das nicht.",{ upgrade:"websocket" });
+      const code = checkCode(path);
+      await rateLimit(env.DB, [["connect",who,400,600]]);
+      // rebuild the headers so that nobody can send x-secret-hash themselves
+      return await roomStub(env, url, code).fetch(new Request("https://room/connect", { headers:{ upgrade:"websocket", "x-secret-hash":secretHash } }));
     }
-    if(request.method!=="POST") throw new Fehler(405,"weg","So geht das nicht.",{ allow:"POST" });
-    if(pfad!=="neu" && pfad!=="ansehen") throw new Fehler(404,"weg","Das gibt es hier nicht.");
-    await bremse(env.DB, [["alles",wer,600,600], pfad==="neu" ? ["runde",wer,60,3600] : ["ansehen",wer,300,600]]);
-    const k = await koerper(request);
-    if(pfad==="ansehen") return await raum(env, url, pruefeCode(k.code)).fetch(new Request("https://runde/info", { headers:{ "x-geheim":geheim } }));
-    if(typeof k.spiel!=="string" || !Object.hasOwn(SPIELE, k.spiel)) throw new Fehler(400,"spiel","Dieses Spiel geht nicht zusammen.");
-    let gruppe = null;
-    if(k.gruppe!=null){
-      gruppe = pruefeId(k.gruppe);
-      if(!geheim || !await env.DB.prepare("SELECT 1 FROM spieler WHERE geheim=? AND gruppe=?").bind(geheim, gruppe).first()) throw new Fehler(403,"fremd","In dieser Gruppe bist du nicht.");
+    if(request.method!=="POST") throw new ApiError(405,"route","So geht das nicht.",{ allow:"POST" });
+    if(path!=="create" && path!=="preview") throw new ApiError(404,"route","Das gibt es hier nicht.");
+    await rateLimit(env.DB, [["all",who,600,600], path==="create" ? ["room",who,60,3600] : ["preview",who,300,600]]);
+    const body = await readBody(request);
+    if(path==="preview") return await roomStub(env, url, checkCode(body.code)).fetch(new Request("https://room/info", { headers:{ "x-secret-hash":secretHash } }));
+    if(typeof body.game!=="string" || !Object.hasOwn(GAMES, body.game)) throw new ApiError(400,"game","Dieses Spiel geht nicht zusammen.");
+    let group = null;
+    if(body.group!=null){
+      group = checkId(body.group);
+      if(!secretHash || !await env.DB.prepare("SELECT 1 FROM players WHERE secret_hash=? AND group_id=?").bind(secretHash, group).first()) throw new ApiError(403,"notMember","In dieser Gruppe bist du nicht.");
     }
-    const code = zufall(16);
-    return await raum(env, url, code).fetch(new Request("https://runde/neu", { method:"POST", body:JSON.stringify({ code, spiel:k.spiel, gruppe }) }));
+    const code = randomToken(16);
+    return await roomStub(env, url, code).fetch(new Request("https://room/create", { method:"POST", body:JSON.stringify({ code, game:body.game, group }) }));
   } catch(e){
-    if(e instanceof Fehler) return antwort({ fehler:e.message, art:e.art }, e.status, e.kopf);
-    console.error("Runde:", e?.message);
-    return antwort({ fehler:"Das gemeinsame Spielen macht gerade Pause. Probier es später noch mal.", art:"server" }, 500);
+    if(e instanceof ApiError) return jsonResponse({ error:e.message, kind:e.kind }, e.status, e.headers);
+    console.error("Room:", e?.message);
+    return jsonResponse({ error:"Das gemeinsame Spielen macht gerade Pause. Probier es später noch mal.", kind:"server" }, 500);
   }
 }

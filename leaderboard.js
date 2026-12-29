@@ -1,109 +1,124 @@
-/* Rangliste mit Freunden. Lädt nur online, die Spiele laufen ohne diese Datei genauso.
+/* Leaderboard with friends. Only loaded online, the games run just the same without this file.
 
-   Im Spiel:
-     Rangliste.runde("wertung", wert, kasten)  Runde vorbei: Bestwert melden und im Element kasten den eigenen Platz zeigen
-     Rangliste.merke("wertung", wert)          nur melden, zum Beispiel einen alten Rekord beim Laden
-     Rangliste.best("wertung")                 bisheriger Bestwert, auch wenn das Spiel seinen eigenen Stand verloren hat
-     Rangliste.weg()                           den Platz wieder ausblenden, wenn die Tafel etwas anderes zeigt
-   Wertungen stehen in server/regeln.js. Es zählt immer der Bestwert, doppelt melden schadet nicht.
+   In a game:
+     Leaderboard.showResult("board", score, target)  round over: report the best score and show the player's rank inside the element target
+     Leaderboard.record("board", score)              only report, for example an old record while loading
+     Leaderboard.best("board")                       best score so far, even if the game has lost its own save
+     Leaderboard.hide()                              hide the rank again when the board shows something else
+   The boards are listed in server/scores.js. Only the best score counts, reporting twice does no harm.
 
-   Bestwerte liegen zuerst auf dem Gerät und gehen dann an den Server. Klappt das nicht, versucht es die nächste Seite wieder. */
-window.Rangliste=(()=>{
+   Best scores are kept on the device first and then go to the server. If that fails, the next page tries again. */
+window.Leaderboard=(()=>{
 "use strict";
 const START=new URL("./",document.currentScript.src).href,API=START+"api/";
-const lies=(k,sonst)=>{try{return JSON.parse(localStorage.getItem("rangliste."+k))??sonst}catch(e){return sonst}};
-const schreib=(k,v)=>{try{v==null?localStorage.removeItem("rangliste."+k):localStorage.setItem("rangliste."+k,JSON.stringify(v))}catch(e){}};
-const neu=(art,klasse="",text="")=>{const e=document.createElement(art);if(klasse)e.className=klasse;if(text)e.textContent=text;return e};
+const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem("leaderboard."+k))??fallback}catch(e){return fallback}};
+const write=(k,v)=>{try{v==null?localStorage.removeItem("leaderboard."+k):localStorage.setItem("leaderboard."+k,JSON.stringify(v))}catch(e){}};
+const createElement=(tag,className="",text="")=>{const e=document.createElement(tag);if(className)e.className=className;if(text)e.textContent=text;return e};
 
-/* ---------- Merken und melden ---------- */
-let werte=lies("werte",{}),stand=lies("stand",{gruppen:[]}),kasten=null,laeuft=null,nochmal=false;
-const offen=()=>{const s=lies("sicher",{});return Object.fromEntries(Object.entries(werte).filter(([k,v])=>!(s[k]>=v)))};
-const sicher=w=>{const s=lies("sicher",{});for(const k in w)s[k]=Math.max(s[k]??-Infinity,w[k]);schreib("sicher",s)};
+/* Until the code was translated to English everything was stored under German names. Take it over once; the old entries stay where they are.
+   Returns whether this device was in a group, then the server has to tell us about it again. */
+function takeOverOldData(){
+  if(read("migrated",false))return false;
+  const old=k=>{try{return JSON.parse(localStorage.getItem("rangliste."+k))}catch(e){return null}};
+  const oldScores=old("werte")||{},best=read("scores",{}),group=old("aktiv"),challenge=old("duell");
+  for(const k in oldScores)if(!(best[k]>=oldScores[k]))best[k]=oldScores[k]; // the better score wins
+  write("scores",best);
+  if(group&&!read("group",null))write("group",group);
+  if(challenge&&!read("challenge",null))write("challenge",{board:challenge.wertung,score:challenge.wert,name:challenge.name});
+  write("migrated",true);
+  return !!old("stand")?.gruppen?.length;
+}
+const wasInGroup=takeOverOldData();
 
-async function ruf(weg,inhalt){
-  const r=await fetch(API+weg,{...(inhalt?{method:"POST",body:JSON.stringify(inhalt),headers:{"content-type":"application/json"},keepalive:true}:{}),
+/* ---------- Record and report ---------- */
+let scores=read("scores",{}),state=read("state",{groups:[]}),panel=null,syncing=null,again=false;
+const unsynced=()=>{const s=read("synced",{});return Object.fromEntries(Object.entries(scores).filter(([k,v])=>!(s[k]>=v)))};
+const markSynced=w=>{const s=read("synced",{});for(const k in w)s[k]=Math.max(s[k]??-Infinity,w[k]);write("synced",s)};
+
+async function call(path,body){
+  const r=await fetch(API+path,{...(body?{method:"POST",body:JSON.stringify(body),headers:{"content-type":"application/json"},keepalive:true}:{}),
     credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout?.(8000)});
-  const j=await r.json(); // ohne Server kommt hier eine HTML-Seite an, das ist dann ein Fehler wie jeder andere
-  if(!r.ok)throw Object.assign(new Error(j.fehler||"Das hat nicht geklappt."),{status:r.status,art:j.art});
+  const j=await r.json(); // without a server an HTML page arrives here, which is then an error like any other
+  if(!r.ok)throw Object.assign(new Error(j.error||"Das hat nicht geklappt."),{status:r.status,kind:j.kind});
   return j;
 }
-function nimm(s){
-  if(!Array.isArray(s?.gruppen))return;
-  const vorher=stand.gruppen.map(g=>g.id);
-  stand={gruppen:s.gruppen,wertungen:s.wertungen||[]};schreib("stand",stand.gruppen.length?stand:null);
-  for(const g of stand.gruppen){ // Hat der Browser seinen Speicher verloren, kennt der Server die eigenen Bestwerte noch
-    const meine=g.mitglieder.find(m=>m.id===g.ich)?.werte||{};for(const k in meine)behalte(k,meine[k]);
+function applyState(s){
+  if(!Array.isArray(s?.groups))return;
+  const before=state.groups.map(g=>g.id);
+  state={groups:s.groups,boards:s.boards||[]};write("state",state.groups.length?state:null);
+  for(const g of state.groups){ // If the browser has lost its storage, the server still knows the player's best scores
+    const mine=g.members.find(m=>m.id===g.me)?.scores||{};for(const k in mine)keep(k,mine[k]);
   }
-  if(stand.gruppen.some(g=>!vorher.includes(g.id)))schreib("sicher",null); // neue Gruppe: alle Bestwerte noch einmal schicken
-  if(kasten)kasten.male();
-  document.dispatchEvent(new Event("rangliste"));
+  if(state.groups.some(g=>!before.includes(g.id)))write("synced",null); // new group: send all best scores once more
+  if(panel)panel.render();
+  document.dispatchEvent(new Event("leaderboard"));
 }
-/* Schickt, was noch fehlt, und holt dabei den neuen Stand. Nie zwei Anfragen gleichzeitig. */
-function abgleich(immer=false){
-  if(laeuft){nochmal=true;return laeuft}
-  const w=offen(),melden=Object.keys(w).length>0&&stand.gruppen.length>0;
-  if(!melden&&!immer)return Promise.resolve(true);
-  laeuft=(melden?ruf("werte",{werte:w}).then(s=>{sicher(w);nimm(s)}):ruf("stand").then(nimm))
-    .then(()=>true,e=>{if(e.status===400)sicher(w);return false}) // 400: unmögliche Werte nicht ewig wieder schicken
-    .then(async gut=>{laeuft=null;const mehr=nochmal||!melden;nochmal=false;if(gut&&mehr)await abgleich();return gut});
-  return laeuft;
+/* Sends whatever is still missing and fetches the new state along the way. Never two requests at the same time. */
+function sync(always=false){
+  if(syncing){again=true;return syncing}
+  const w=unsynced(),shouldReport=Object.keys(w).length>0&&state.groups.length>0;
+  if(!shouldReport&&!always)return Promise.resolve(true);
+  syncing=(shouldReport?call("scores",{scores:w}).then(s=>{markSynced(w);applyState(s)}):call("state").then(applyState))
+    .then(()=>true,e=>{if(e.status===400)markSynced(w);return false}) // 400: do not resend impossible scores forever
+    .then(async ok=>{syncing=null;const more=again||!shouldReport;again=false;if(ok&&more)await sync();return ok});
+  return syncing;
 }
-function behalte(id,wert){
-  wert=Math.floor(wert);if(!Number.isFinite(wert)||wert<=0)return;
-  werte=lies("werte",{});if(!(werte[id]>=wert)){werte[id]=wert;schreib("werte",werte)}
+function keep(id,score){
+  score=Math.floor(score);if(!Number.isFinite(score)||score<=0)return;
+  scores=read("scores",{});if(!(scores[id]>=score)){scores[id]=score;write("scores",scores)}
 }
-function merke(id,wert){behalte(id,wert);queueMicrotask(()=>abgleich())} // kurz warten, damit mehrere Werte zusammen reisen
+function record(id,score){keep(id,score);queueMicrotask(()=>sync())} // wait a moment so that several scores travel together
 
-/* ---------- Rechnen ---------- */
-const wertung=id=>(stand.wertungen||[]).find(w=>w.id===id);
-const zahl=(w,v)=>(v/w.teiler).toLocaleString("de-DE",{minimumFractionDigits:w.teiler>1?1:0,maximumFractionDigits:1});
-const text=(w,v)=>zahl(w,v)+" "+w.einheit[v===w.teiler?0:1];
-/* Platz = 1 + alle, die besser sind. Gleichstand teilt sich den besseren Platz. */
-function platziere(liste){
-  liste.sort((a,b)=>b.wert-a.wert);
-  for(const z of liste)z.platz=1+liste.filter(x=>x.wert>z.wert).length;
-  return liste;
+/* ---------- Calculate ---------- */
+const findBoard=id=>(state.boards||[]).find(w=>w.id===id);
+const formatNumber=(w,v)=>(v/w.divisor).toLocaleString("de-DE",{minimumFractionDigits:w.divisor>1?1:0,maximumFractionDigits:1});
+const formatScore=(w,v)=>formatNumber(w,v)+" "+w.unit[v===w.divisor?0:1];
+/* Rank = 1 + everybody who is better. Players who are level share the better rank. */
+function rankRows(rows){
+  rows.sort((a,b)=>b.score-a.score);
+  for(const z of rows)z.rank=1+rows.filter(x=>x.score>z.score).length;
+  return rows;
 }
-/* Gemeinsame Runden: Siege je Mitglied, für ein Spiel oder für alle zusammen */
-const zusammen=(g,spiel)=>platziere(g.mitglieder.map(m=>{const z=Object.entries(m.zusammen||{}).filter(([s])=>!spiel||s===spiel).map(([,w])=>w);
-  return{m,wert:z.reduce((n,w)=>n+w.siege,0),runden:z.reduce((n,w)=>n+w.runden,0)}}).filter(z=>z.runden));
-const plaetze=(g,id)=>platziere(g.mitglieder.filter(m=>m.werte[id]!=null).map(m=>({m,wert:m.werte[id]})));
-/* Punkte nach Platz: 10, 8, 6, 4, sonst 2. Hat ein Spiel mehrere Wertungen, teilen sie sich die Punkte. */
-const fuerPlatz=(liste,teiler=1)=>liste.map(z=>[z.m,([10,8,6,4][z.platz-1]??2)/teiler]);
-function summiere(g,paare){
-  const summe=new Map(g.mitglieder.map(m=>[m,0]));for(const [m,p] of paare)summe.set(m,summe.get(m)+p);
-  return platziere([...summe].map(([m,wert])=>({m,wert})));
+/* Multiplayer rounds: wins per member, for one game or for all of them together */
+const togetherWins=(g,game)=>rankRows(g.members.map(m=>{const z=Object.entries(m.together||{}).filter(([s])=>!game||s===game).map(([,w])=>w);
+  return{m,score:z.reduce((n,w)=>n+w.wins,0),rounds:z.reduce((n,w)=>n+w.rounds,0)}}).filter(z=>z.rounds));
+const rankScores=(g,id)=>rankRows(g.members.filter(m=>m.scores[id]!=null).map(m=>({m,score:m.scores[id]})));
+/* Points by rank: 10, 8, 6, 4, otherwise 2. If a game has several boards, they share the points. */
+const pointsByRank=(rows,divisor=1)=>rows.map(z=>[z.m,([10,8,6,4][z.rank-1]??2)/divisor]);
+function sumUp(g,pairs){
+  const totals=new Map(g.members.map(m=>[m,0]));for(const [m,p] of pairs)totals.set(m,totals.get(m)+p);
+  return rankRows([...totals].map(([m,score])=>({m,score})));
 }
-const spielpunkte=(g,spiel)=>(stand.wertungen||[]).filter(w=>w.spiel===spiel).flatMap((w,i,alle)=>fuerPlatz(plaetze(g,w.id),alle.length));
-/* Die eine Rangliste der Gruppe: alle Spiele, dazu die gemeinsamen Siege wie ein weiteres Spiel. Alle Mitglieder stehen drin, ohne Punkte mit Platz 0. */
-function gesamt(g){
-  const spiele=[...new Set((stand.wertungen||[]).map(w=>w.spiel))],siege=zusammen(g).filter(z=>z.wert); // ohne Sieg keine Punkte, sonst wären alle Erste
-  return summiere(g,[...spiele.flatMap(s=>spielpunkte(g,s)),...fuerPlatz(siege)]).map(z=>z.wert?z:{...z,platz:0});
+const gamePoints=(g,game)=>(state.boards||[]).filter(w=>w.game===game).flatMap((w,i,all)=>pointsByRank(rankScores(g,w.id),all.length));
+/* The one leaderboard of the group: all games, plus the multiplayer wins as if they were one more game. All members are listed, those without points with rank 0. */
+function overall(g){
+  const games=[...new Set((state.boards||[]).map(w=>w.game))],winners=togetherWins(g).filter(z=>z.score); // no points without a win, otherwise everybody would be first
+  return sumUp(g,[...games.flatMap(s=>gamePoints(g,s)),...pointsByRank(winners)]).map(z=>z.score?z:{...z,rank:0});
 }
-const vorn=(g,spiel)=>summiere(g,spielpunkte(g,spiel)).filter(z=>z.wert&&z.platz===1).map(z=>z.m);
-const aktive=()=>{const id=lies("aktiv",null);return stand.gruppen.find(g=>g.id===id)||stand.gruppen[0]||null};
+const leaders=(g,game)=>sumUp(g,gamePoints(g,game)).filter(z=>z.score&&z.rank===1).map(z=>z.m);
+const activeGroup=()=>{const id=read("group",null);return state.groups.find(g=>g.id===id)||state.groups[0]||null};
 
-/* ---------- Verschicken ---------- */
-const link=(g,id)=>START+"#gruppe="+g.code+(id?"&spiel="+encodeURIComponent(id)+"&von="+g.ich:"");
-/* Teilen-Menü, sonst Zwischenablage. Ergebnis: "geteilt", "kopiert", "abbruch" oder "zeigen" (nichts davon ging) */
-async function teile(satz,url){
-  if(navigator.share)try{await navigator.share({text:satz,url});return "geteilt"}catch(e){if(e.name==="AbortError")return "abbruch"}
-  try{await navigator.clipboard.writeText(satz+" "+url);return "kopiert"}catch(e){return "zeigen"}
+/* ---------- Share ---------- */
+const inviteLink=(g,id)=>START+"#group="+g.code+(id?"&board="+encodeURIComponent(id)+"&from="+g.me:"");
+/* Share menu, otherwise clipboard. Result: "shared", "copied", "cancelled" or "show" (neither of them worked) */
+async function share(message,url){
+  if(navigator.share)try{await navigator.share({text:message,url});return "shared"}catch(e){if(e.name==="AbortError")return "cancelled"}
+  try{await navigator.clipboard.writeText(message+" "+url);return "copied"}catch(e){return "show"}
 }
-const kampfansage=(w,v)=>v===w.teiler?"Ich habe "+text(w,v)+" in "+(w.wo||w.titel)+". Schaffst du mehr?":"Schlag meine "+text(w,v)+" in "+(w.wo||w.titel)+"!";
-/* Knopf, der etwas verschickt und danach sagt, was passiert ist */
-function teileKnopf(knopf,was){
-  const alt=knopf.textContent;
-  knopf.onclick=async()=>{
-    const [satz,url]=was(),r=await teile(satz,url);
-    knopf.parentNode.querySelector("input.link")?.remove();
-    if(r==="kopiert"){knopf.textContent="Link kopiert";setTimeout(()=>{knopf.textContent=alt},2500)}
-    if(r==="zeigen"){const f=neu("input","link");f.readOnly=true;f.value=url;f.setAttribute("aria-label","Link zum Kopieren");knopf.after(f);f.focus();f.select()}
+const challengeText=(w,v)=>v===w.divisor?"Ich habe "+formatScore(w,v)+" in "+(w.context||w.title)+". Schaffst du mehr?":"Schlag meine "+formatScore(w,v)+" in "+(w.context||w.title)+"!";
+/* Button that shares something and then says what happened */
+function shareButton(button,getContent){
+  const before=button.textContent;
+  button.onclick=async()=>{
+    const [message,url]=getContent(),r=await share(message,url);
+    button.parentNode.querySelector("input.link")?.remove();
+    if(r==="copied"){button.textContent="Link kopiert";setTimeout(()=>{button.textContent=before},2500)}
+    if(r==="show"){const f=createElement("input","link");f.readOnly=true;f.value=url;f.setAttribute("aria-label","Link zum Kopieren");button.after(f);f.focus();f.select()}
   };
 }
 
-/* ---------- Kasten im Spiel ---------- */
-const STIL=`:host{all:initial;display:block;margin:18px auto 0;max-width:460px}
+/* ---------- Panel inside the game ---------- */
+const STYLE=`:host{all:initial;display:block;margin:18px auto 0;max-width:460px}
 *{box-sizing:border-box}
 section{font:17px/1.35 "Avenir Next","Trebuchet MS",system-ui,sans-serif;color:#231942;background:#fffdf4;border-radius:10px;padding:14px 16px 16px;text-align:left}
 b{display:block;font:900 23px/1.15 "Arial Rounded MT Bold","Avenir Next","Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
@@ -113,42 +128,42 @@ button,a{font:900 17px/1.15 "Arial Rounded MT Bold","Avenir Next","Trebuchet MS"
 button{background:#ffc52e}a{background:#23194214}
 input{font:16px/1.2 system-ui,sans-serif;width:100%;padding:12px;border:2px solid #231942;border-radius:8px;background:#fff;color:#231942}
 :focus-visible{outline:4px solid #1d766d;outline-offset:2px}`;
-const weg=()=>{kasten?.wirt.remove();kasten=null};
-function runde(id,wert,ziel){
-  weg();behalte(id,wert);
-  const w=wertung(id),g=aktive();
-  if(w&&g&&ziel){
-    const wirt=neu("div","rangliste"),blatt=wirt.attachShadow({mode:"open"}),feld=neu("section"),kopf=neu("b"),z1=neu("p"),z2=neu("p"),reihe=neu("div"),knopf=neu("button","","Freunde herausfordern"),liste=neu("a","","Rangliste");
-    const stil=neu("style");stil.textContent=STIL;knopf.type="button";liste.href=START+"#rangliste";
-    reihe.append(knopf,liste);feld.append(kopf,z1,z2,reihe);blatt.append(stil,feld);
-    feld.setAttribute("aria-label","Rangliste");
-    for(const art of ["keydown","keyup"])wirt.addEventListener(art,e=>{if(e.key==="Enter"||e.key===" "||e.key==="Tab")e.stopPropagation()}); // sonst nimmt das Spiel dem Knopf die Taste weg
-    teileKnopf(knopf,()=>{const g=aktive();return [kampfansage(w,werte[id]),link(g,id)]});
-    const male=()=>{
-      const g=aktive();if(!g)return weg();
-      const ich=g.mitglieder.find(m=>m.id===g.ich),best=Math.max(werte[id],ich.werte[id]||0);
-      const probe={...g,mitglieder:g.mitglieder.map(m=>m===ich?{...m,werte:{...m.werte,[id]:best}}:m)};
-      const liste=plaetze(probe,id),platz=liste.find(z=>z.m.id===g.ich).platz,vor=liste.filter(z=>z.platz<platz).pop(),gleich=liste.filter(z=>z.platz===platz).length>1;
-      const duell=lies("duell",null),geschafft=duell&&duell.wertung===id&&best>duell.wert;
-      kopf.textContent=(geschafft?duell.name+" geschlagen! ":"")+"Platz "+platz+(liste.length>1?" von "+liste.length:"")+(stand.gruppen.length>1?" in „"+g.name+"“":"");
-      const r=Math.floor(wert);
-      z1.textContent=r>=best?text(w,r)+(kasten.rekord?", dein neuer Bestwert!":", dein Bestwert."):text(w,r)+". Dein Bestwert: "+text(w,best)+".";
-      z2.textContent=vor?"Noch "+text(w,vor.wert-best)+" bis "+vor.m.name+".":liste.length<2?"Noch hat hier niemand sonst gespielt.":gleich?"Gleichstand ganz oben!":"Du liegst vorn!";
+const hide=()=>{panel?.hostElement.remove();panel=null};
+function showResult(id,score,target){
+  hide();keep(id,score);
+  const w=findBoard(id),g=activeGroup();
+  if(w&&g&&target){
+    const hostElement=createElement("div","leaderboard"),shadow=hostElement.attachShadow({mode:"open"}),section=createElement("section"),heading=createElement("b"),line1=createElement("p"),line2=createElement("p"),actions=createElement("div"),button=createElement("button","","Freunde herausfordern"),boardLink=createElement("a","","Rangliste");
+    const style=createElement("style");style.textContent=STYLE;button.type="button";boardLink.href=START+"#leaderboard";
+    actions.append(button,boardLink);section.append(heading,line1,line2,actions);shadow.append(style,section);
+    section.setAttribute("aria-label","Rangliste");
+    for(const type of ["keydown","keyup"])hostElement.addEventListener(type,e=>{if(e.key==="Enter"||e.key===" "||e.key==="Tab")e.stopPropagation()}); // otherwise the game takes the key away from the button
+    shareButton(button,()=>{const g=activeGroup();return [challengeText(w,scores[id]),inviteLink(g,id)]});
+    const render=()=>{
+      const g=activeGroup();if(!g)return hide();
+      const me=g.members.find(m=>m.id===g.me),best=Math.max(scores[id],me.scores[id]||0);
+      const preview={...g,members:g.members.map(m=>m===me?{...m,scores:{...m.scores,[id]:best}}:m)};
+      const rows=rankScores(preview,id),rank=rows.find(z=>z.m.id===g.me).rank,ahead=rows.filter(z=>z.rank<rank).pop(),tied=rows.filter(z=>z.rank===rank).length>1;
+      const challenge=read("challenge",null),beaten=challenge&&challenge.board===id&&best>challenge.score;
+      heading.textContent=(beaten?challenge.name+" geschlagen! ":"")+"Platz "+rank+(rows.length>1?" von "+rows.length:"")+(state.groups.length>1?" in „"+g.name+"“":"");
+      const r=Math.floor(score);
+      line1.textContent=r>=best?formatScore(w,r)+(panel.isRecord?", dein neuer Bestwert!":", dein Bestwert."):formatScore(w,r)+". Dein Bestwert: "+formatScore(w,best)+".";
+      line2.textContent=ahead?"Noch "+formatScore(w,ahead.score-best)+" bis "+ahead.m.name+".":rows.length<2?"Noch hat hier niemand sonst gespielt.":tied?"Gleichstand ganz oben!":"Du liegst vorn!";
     };
-    const alt=g.mitglieder.find(m=>m.id===g.ich).werte[id];
-    kasten={wirt,male,rekord:alt!=null&&Math.floor(wert)>alt};
-    ziel.append(wirt);male();
+    const before=g.members.find(m=>m.id===g.me).scores[id];
+    panel={hostElement,render,isRecord:before!=null&&Math.floor(score)>before};
+    target.append(hostElement);render();
   }
-  if(stand.gruppen.length)abgleich(true);
+  if(state.groups.length)sync(true);
 }
 
-addEventListener("online",()=>abgleich());
-addEventListener("pagehide",()=>{const d=lies("duell",null);if(d&&werte[d.wertung]>d.wert)schreib("duell",null)});
-abgleich();
+addEventListener("online",()=>sync());
+addEventListener("pagehide",()=>{const d=read("challenge",null);if(d&&scores[d.board]>d.score)write("challenge",null)});
+sync(wasInGroup);
 
-return {runde,merke,weg,best:id=>werte[id]||0, // für die Spiele
-  // für die Übersicht
-  laden:()=>abgleich(true),ruf:async(w,i)=>{const s=await ruf(w,i);nimm(s);if(s.gruppen)abgleich();return s},
-  stand:()=>stand,aktive,waehle:id=>{schreib("aktiv",id);document.dispatchEvent(new Event("rangliste"))},
-  duell:d=>schreib("duell",d),plaetze,gesamt,vorn,zusammen,text,zahl,link,teileKnopf};
+return {showResult,record,hide,best:id=>scores[id]||0, // for the games
+  // for the overview page
+  refresh:()=>sync(true),call:async(w,i)=>{const s=await call(w,i);applyState(s);if(s.groups)sync();return s},
+  state:()=>state,activeGroup,selectGroup:id=>{write("group",id);document.dispatchEvent(new Event("leaderboard"))},
+  setChallenge:d=>write("challenge",d),rankScores,overall,leaders,togetherWins,formatScore,formatNumber,inviteLink,shareButton};
 })();

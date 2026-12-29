@@ -1,176 +1,190 @@
 # Spielesammlung
 
-Kleine Browserspiele, zusammen mit meinem Neffen erfunden. Spielen: **https://games.jeffnawroth.me**. Ohne Internet geht es auch: `index.html` doppelklicken und Spiel aussuchen.
+Small browser games, invented together with my nephew. Play them at **https://games.jeffnawroth.me**. It also works without internet: double-click `index.html` and pick a game.
 
-Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spielen. Und man kann gleichzeitig gegeneinander spielen, jeder am eigenen Gerät. Wie das funktioniert, steht unter [Rangliste mit Freunden](#rangliste-mit-freunden) und [Zusammen spielen](#zusammen-spielen).
+Online you can compete with friends: create a group, send the link, play. You can also play against each other at the same time, everybody on their own device. [Leaderboard with friends](#leaderboard-with-friends) and [Playing together](#playing-together) explain how that works.
 
-| Spiel | Worum geht es? |
+| Game | What is it about? |
 |---|---|
-| [Kometenhüpfer](kometenhuepfer/index.html) | Jump 'n' Run über drei Planeten mit vier Helden |
-| [Gurkenblitz](gurkenblitz/index.html) | Autorennen mit Farn und Gurke quer durch die Riesenstadt, bevor Omas Eintopf kalt wird |
-| [Gurkalender](gurkalender/index.html) | Adventskalender mit 24 Türchen voller verrückter Gurken und einem Album zum Sammeln |
-| [Zwickmöwe](zwickmoewe/index.html) | „Würdest du eher …?“ für zwei: 144 verrückte Fragen für die Fahrt nach Fehmarn und den Urlaub dort |
-| [Pupspokal](pupspokal/index.html) | Albernes Fußballturnier bei 50 Grad: Elfmeter, Mini-WM und Freistoß-Finale vor 50.000 Gurken |
-| [Happs ahoi](happsahoi/index.html) | Schnellboot gegen übermüdete Megalodons: Inseln, U-Boot, Schnarchgrund, vier Kapitel, und im Hai-Modus happst du selbst |
-| [Klotzmos](klotzmos/index.html) | 3D-Abenteuer aus deinen Augen: eckige Planeten, Leuchtwaffen, Superkräfte, eigenes Raumschiff und ein Lavadrache mit kalter Stirn |
-| [Flutlichtpokal](flutlichtpokal/index.html) | Ernster 3D-Fußball im großen Stadion, die Neuauflage vom Pupspokal: Mini-WM einzeln oder zu zweit, 5 gegen 5 in zwei Halbzeiten, als Feldspieler oder Torwart, mit Freistößen, Ecken, Elfmetern und Karten |
+| [Kometenhüpfer](kometenhuepfer/index.html) | Jump 'n' run across three planets with four heroes |
+| [Gurkenblitz](gurkenblitz/index.html) | Car race with a fern and a cucumber right through the giant city, before grandma's stew gets cold |
+| [Gurkalender](gurkalender/index.html) | Advent calendar with 24 doors full of crazy cucumbers and an album to collect them in |
+| [Zwickmöwe](zwickmoewe/index.html) | "Would you rather …?" for two: 144 crazy questions for the trip to Fehmarn and the holiday there |
+| [Pupspokal](pupspokal/index.html) | Silly football tournament at 50 degrees: penalties, a mini World Cup and a free-kick final in front of 50,000 cucumbers |
+| [Happs ahoi](happsahoi/index.html) | Speedboat against overtired megalodons: islands, a submarine, snoring grounds, four chapters, and in shark mode you do the biting yourself |
+| [Klotzmos](klotzmos/index.html) | 3D adventure through your own eyes: angular planets, glowing weapons, superpowers, your own spaceship and a lava dragon with a cold forehead |
+| [Flutlichtpokal](flutlichtpokal/index.html) | Serious 3D football in a big stadium, the remake of Pupspokal: a mini World Cup alone or in pairs, 5 a side in two halves, as outfield player or goalkeeper, with free kicks, corners, penalties and cards |
 
-## Neues Spiel hinzufügen
+## Language
 
-1. Eigener Ordner mit einer einzigen `index.html`, die per Doppelklick läuft: ohne Installation, ohne Internet, ohne Build.
-2. Texte auf Deutsch. Figuren, Grafik, Musik und Namen denken wir uns selbst aus.
-3. Hat das Spiel eine Figur oder ein Fahrzeug, ist die **Ich-Sicht** der Standard: Man schaut aus den Augen der Figur. Gibt es mehrere Ansichten, schaltet man jederzeit mit **V** und einem sichtbaren Knopf um ("Sicht: Ich", "Sicht: Klassisch"), auch im Menü und per Touch. Umschalten ändert nur das Bild, nie den Spielstand, und das Spiel merkt sich die Wahl.
-4. Eigenes Favicon als SVG direkt in den Kopf der Seite (`<link rel="icon" href="data:image/svg+xml,…">`), Vorbild sind die anderen Spiele. Dazu das gleiche Motiv als `apple-touch-icon.png` in den Ordner des Spiels: 180 × 180 Pixel, volle Farbfläche ohne runde Ecken. Es erscheint, wenn man das Spiel auf den Startbildschirm legt.
-5. Angaben für Suchmaschinen und verschickte Links in den Kopf der Seite: den Block von `theme-color` bis `twitter:card` aus einem anderen Spiel kopieren und Farbe, Name, Satz, Bildbeschreibung und alle Adressen anpassen.
-6. Rückweg zur Übersicht: ein Link `<a href="../index.html">Alle Spiele</a>` im Startmenü, in der Pause und auf der Endtafel, auch auf dem Handy ohne Suchen zu finden. Mitten im laufenden Spiel stört er nur. Achtung: Die Tastatursteuerung darf Enter auf dem Link nicht abfangen.
-7. Hier oben in die Tabelle eintragen.
-8. Auf der Startseite `index.html` in die Liste `SPIELE` eintragen. Sie steht ganz oben im Skript, eine Zeile pro Spiel. Karte, Link und "Überrasch mich" entstehen daraus von selbst:
+Code, comments, file names, tables and documentation are in English. Everything players see is in **German**, because the games are made for German-speaking children.
+
+These names stay German on purpose. Renaming them would break links or saved data:
+
+- Names and folders of the games (`kometenhuepfer`, `gurkenblitz`, …). They are the names of the games and part of public addresses.
+- Ids of characters and boards (`zisch`, `gurke`, `happsahoi-frei`, …). They are stored in the database and on the players' devices.
+- The cookie `rangliste`. Without it nobody would find their entry again.
+- The Cloudflare resources `games-rangliste*` and `games-runden*` and the Durable Object class `Runde`.
+- The migrations `0001_rangliste.sql` and `0002_runden.sql`. They have already been applied, and wrangler tracks them by file name. `0003_english_names.sql` renames the tables and columns.
+
+Saved games, rooms and invitation links from before the switch to English still work: the pages read the old names once and write the new ones.
+
+## Adding a new game
+
+1. A folder of its own with a single `index.html` that runs by double click: no installation, no internet, no build.
+2. All visible text in German. We make up characters, graphics, music and names ourselves.
+3. If the game has a character or a vehicle, the **first-person view** is the default: you look through the character's eyes. If there are several views, **V** and a visible button switch between them at any time ("Sicht: Ich", "Sicht: Klassisch"), also in the menu and by touch. Switching only changes the picture, never the state of the game, and the game remembers the choice.
+4. A favicon of its own as SVG right in the head of the page (`<link rel="icon" href="data:image/svg+xml,…">`), the other games are good examples. Plus the same motif as `apple-touch-icon.png` in the folder of the game: 180 × 180 pixels, filled to the edges, no rounded corners. It appears when somebody adds the game to their home screen.
+5. Information for search engines and shared links in the head of the page: copy the block from `theme-color` to `twitter:card` from another game and adjust color, name, sentence, picture description and all addresses.
+6. The way back to the overview: a link `<a href="../index.html">Alle Spiele</a>` in the start menu, in the pause menu and on the final screen, easy to find on a phone too. In the middle of a running game it would only be in the way. Careful: the keyboard controls must not swallow Enter on that link.
+7. Add the game to the table above.
+8. Add it to the list `GAMES` in the overview page `index.html`. The list is at the very top of the script, one line per game. Card, link and "Überrasch mich" follow from it automatically:
 
    ```js
-   { ordner:"meinspiel", name:"Mein Spiel", satz:"Ein kurzer Satz, was man tut.", farbe:"#2f9e6b", bild:"meinspiel" },
+   { folder:"my-game", name:"Mein Spiel", tagline:"Ein kurzer Satz, was man tut.", color:"#2f9e6b", picture:"mygame" },
    ```
 
-   | Feld | Bedeutung |
+   | Field | Meaning |
    |---|---|
-   | `ordner` | Name des Ordners, in dem die `index.html` des Spiels liegt |
-   | `name` | Name auf der Karte |
-   | `satz` | Ein kurzer Satz, höchstens etwa 60 Zeichen |
-   | `farbe` | Farbe des Kartons als Hex-Wert, am besten eine, die noch kein Spiel hat |
-   | `bild` | Name des Vorschaubilds in `BILDER`. Weglassen, wenn es noch keins gibt |
+   | `folder` | Name of the folder that contains the game's `index.html` |
+   | `name` | Name on the card |
+   | `tagline` | One short sentence, about 60 characters at most |
+   | `color` | Color of the box as a hex value, preferably one that no other game has |
+   | `picture` | Name of the preview picture in `PICTURES`. Leave it out if there is none yet |
 
-### Vorschaubild
+### Preview picture
 
-Ohne eigenes Bild zeigt die Startseite automatisch ein Ersatzbild: eine kleine Bühne mit dem Namen des Spiels.
+Without a picture of its own, the overview page shows a fallback: a little stage with the name of the game.
 
-Ein eigenes Bild ist eine Zeichenfunktion in `BILDER`, ebenfalls in `index.html`:
+A picture is a drawing function in `PICTURES`, also in `index.html`:
 
-- `meinspiel(g,t,blick){ … }` malt mit Canvas auf eine Fläche von 400 × 300.
-- `t` ist die Zeit in Sekunden. Sie läuft nur, solange die Karte angeschaut wird, bei `t = 1` entsteht das Standbild.
-- `blick` geht von -1 bis 1. Vorderes damit stärker verschieben als Hinteres, dann wirkt der Karton tief.
-- `papier(…)` schneidet eine Figur mit weißem Rand und Schatten aus.
-- Am schönsten sind die echten Figuren aus dem Spiel. Kometenhüpfer und Gurkenblitz sind gute Vorlagen.
+- `mygame(g,t,look){ … }` paints with Canvas on an area of 400 × 300.
+- `t` is the time in seconds. It only runs while somebody looks at the card, the still picture is taken at `t = 1`.
+- `look` goes from -1 to 1. Move things in front more than things in the back and the box looks deep.
+- `paperCutout(…)` cuts out a figure with a white border and a shadow.
+- The real characters from the game look best. Kometenhüpfer and Gurkenblitz are good examples.
 
-### Link-Bild
+### Link preview
 
-Verschickt man einen Link, zum Beispiel per WhatsApp, erscheint das `linkbild.jpg` (1200 × 630 Pixel) aus dem Ordner des Spiels. Es entsteht aus dem Eintrag in `SPIELE` und dem Vorschaubild:
+When somebody sends a link, for example on WhatsApp, `link-preview.jpg` (1200 × 630 pixels) from the folder of the game appears. It is made from the entry in `GAMES` and the preview picture:
 
 ```sh
-node werkzeuge/linkbilder.mjs meinspiel
+node tools/link-previews.mjs my-game
 ```
 
-Ohne Namen malt der Befehl alle Link-Bilder neu, mit `start` nur das der Übersicht. Er braucht Node und Google Chrome.
+Without a name the command paints all link previews again, with `home` only the one of the overview page. It needs Node and Google Chrome.
 
-## Rangliste mit Freunden
+## Leaderboard with friends
 
-Auf der Übersicht gründet man eine Gruppe, gibt ihr einen Namen oder nimmt den gewürfelten und verschickt den Einladungslink. Wer ihn öffnet, sucht sich Spitznamen und Figur aus und ist dabei, ohne Konto. Danach melden die Spiele ihre Bestwerte von selbst.
+On the overview page you create a group, give it a name or take the random one, and send the invitation link. Whoever opens it picks a nickname and a character and is in, without an account. From then on the games report best scores by themselves.
 
-| Spiel | Was zählt |
+| Game | What counts |
 |---|---|
-| Kometenhüpfer | Punkte einer Reise: 1.000 je Planet, 20 je Kristall, bis zu 300 fürs Tempo |
-| Gurkenblitz | Temperatur des Eintopfs im Ziel |
-| Pupspokal | Allein gewonnene Pokale |
-| Flutlichtpokal | Allein gewonnene Pokale, in der Mini-WM und im 5 gegen 5 |
-| Happs ahoi | Punkte im Freien Spiel und als Hai, zwei Listen, zusammen so viel wert wie ein Spiel |
-| Klotzmos | 100 Punkte je geschafftes Kapitel, 10 je Sternschnipsel |
-| Gurkalender, Zwickmöwe | Nichts. Türchen öffnen und Fragen beantworten ist kein Wettkampf |
+| Kometenhüpfer | Points of one journey: 1,000 per planet, 20 per crystal, up to 300 for speed |
+| Gurkenblitz | Temperature of the stew at the finish |
+| Pupspokal | Cups won alone |
+| Flutlichtpokal | Cups won alone, in the mini World Cup and in 5 a side |
+| Happs ahoi | Points in free play and as the shark, two boards that together are worth as much as one game |
+| Klotzmos | 100 points per finished chapter, 10 per star snippet |
+| Gurkalender, Zwickmöwe | Nothing. Opening doors and answering questions is not a competition |
 
-Es gibt **eine Rangliste** je Gruppe. In jedem Spiel bekommt man Punkte nach Platz: 10, 8, 6, 4 und für alle weiteren 2. So zählt jedes Spiel gleich viel, egal wie groß seine Zahlen sind. Die Siege aus gemeinsamen Runden, alle Spiele zusammengezählt, sind dabei wie ein weiteres Spiel. Wer noch keine Punkte hat, steht am Ende ohne Platz. Tippt man auf ein Spiel, sieht man die Bestwerte und wer dort wie oft gewonnen hat.
+There is **one leaderboard** per group. In every game you get points for your rank: 10, 8, 6, 4 and 2 for everybody else. That way every game counts the same, no matter how big its numbers are. Wins in multiplayer rounds, all games added up, count like one more game. Whoever has no points yet is listed at the end without a rank. Tapping a game shows the best scores and who has won there how often.
 
-### Ein neues Spiel anschließen
+### Connecting a new game
 
-Freiwillig und nur, wenn es zum Spiel passt.
+Optional, and only if it suits the game.
 
-1. In `server/regeln.js` eine Zeile in `WERTUNGEN` eintragen. Die Felder sind dort erklärt. `min` und `max` ehrlich ausrechnen: Alles außerhalb lehnt der Server ab. Mehr muss immer besser sein. Die Übersicht zeigt die neue Liste von selbst.
-2. Direkt vor `</body>` ins Spiel:
+1. Add a line to `BOARDS` in `server/scores.js`. The fields are explained there. Work out `min` and `max` honestly: the server rejects everything outside. More must always be better. The overview page shows the new board by itself.
+2. Right before `</body>` of the game:
 
    ```html
-   <!-- Rangliste mit Freunden: nur online, das Spiel läuft auch ohne -->
-   <script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../rangliste.js";document.head.append(s)}</script>
+   <!-- Leaderboard with friends: online only, the game also runs without it -->
+   <script>if(location.protocol.startsWith("http")){const s=document.createElement("script");s.src="../leaderboard.js";document.head.append(s)}</script>
    ```
 
-3. Am Ende einer Runde, nachdem die Endtafel zu sehen ist, den Wert melden. `kasten` ist das Element, an dessen Ende der eigene Platz erscheinen soll:
+3. At the end of a run, once the final screen is visible, report the score. `box` is the element at whose end the player's own rank should appear:
 
    ```js
-   window.Rangliste?.runde("meinspiel",punkte,kasten);
+   window.Leaderboard?.showResult("mygame",points,box);
    ```
 
-4. Überall, wo die Tafel verschwindet oder etwas anderes zeigt: `window.Rangliste?.weg()`.
-5. Gibt es schon einen gespeicherten Rekord, ihn beim Laden nachmelden: im Schnipsel aus Schritt 2 vor `document.head` noch `s.onload=()=>Rangliste.merke("meinspiel",rekord);` einfügen.
+4. Wherever that screen disappears or shows something else: `window.Leaderboard?.hide()`.
+5. If there already is a saved record, report it on loading: in the snippet from step 2, add `s.onload=()=>Leaderboard.record("mygame",best);` before `document.head`.
 
-Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nicht, und das Spiel muss trotzdem laufen. Gemeldet wird immer der Bestwert, doppelt melden schadet also nicht. Wer etwas zählt, zum Beispiel Pokale, meldet die Gesamtzahl und zählt dabei ab `Math.max(eigener Stand, Rangliste.best("meinspiel"))` weiter. Browser löschen ihren Speicher manchmal, der Server kennt die Zahl dann noch.
+The `?.` matters: without internet and by double click there is no `Leaderboard`, and the game has to run anyway. What is reported is always the best score, so reporting twice does no harm. A game that counts something, cups for example, reports the total and keeps counting from `Math.max(own count, Leaderboard.best("mygame"))`. Browsers sometimes delete their storage, then the server still knows the number.
 
-### Wie es gebaut ist
+### How it is built
 
-- `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
-- Gespeichert werden nur Gruppenname, Spitzname, Figur, Punkte und die Siege aus gemeinsamen Runden. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
-- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann sie umbenennen und andere entfernen. Nach dem Entfernen gilt ein neuer Link. Verlassen kann eine Gruppe jeder, dabei wird der eigene Eintrag gelöscht. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
-- **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
+- `leaderboard.js` runs in the browser, `functions/api/[[path]].js` on the server (Cloudflare Pages Functions), and the data is stored in a D1 database in the EU. Everything stays within the free plan.
+- Only group name, nickname, character, points and wins in multiplayer rounds are stored. In addition there is a random cookie per device, so that you find your entry again. The server counts requests to limit them. For that it only remembers a checksum of the internet address, from which the address cannot be read. The first request on a new day deletes the old checksums.
+- Groups can only be found through their link. The owner of a group can rename it and remove others. After removing somebody, a new link applies. Everybody can leave a group, which deletes their own entry. Groups that nobody visits for a year disappear.
+- **It is not cheat-proof.** The server rejects impossible scores, but somebody who knows how can make up a possible one. Among friends that is good enough.
 
-### Auf dem eigenen Rechner ausprobieren
+### Trying it on your own computer
 
-Braucht Node, aber kein Cloudflare-Konto:
+Needs Node, but no Cloudflare account:
 
 ```sh
-sh werkzeuge/einsammeln.sh
+sh tools/build.sh
 npx wrangler@4 d1 migrations apply DB --local
-npx wrangler@4 pages dev -c wrangler.toml -c runden/wrangler.toml --port 8788
+npx wrangler@4 pages dev -c wrangler.toml -c rooms/wrangler.toml --port 8788
 ```
 
-Dann die angezeigte Adresse öffnen. Nach Änderungen an den Seiten den ersten Befehl wiederholen. Den Server prüft `node werkzeuge/rangliste-pruefen.mjs http://localhost:8788`, mit `--bremse` auch die Grenze für zu viele Anfragen. Die gemeinsamen Runden prüft `node werkzeuge/runden-pruefen.mjs http://localhost:8788`. Mitspieler sind zwei verschiedene Browser oder Browserprofile, denn das Cookie gilt je Browser.
+Then open the address it prints. After changing a page, repeat the first command. `node tools/test-leaderboard.mjs http://localhost:8788` tests the server, with `--rate-limit` also the limit for too many requests. `node tools/test-rooms.mjs http://localhost:8788` tests the multiplayer rounds. Two players means two different browsers or browser profiles, because the cookie belongs to the browser.
 
-## Zusammen spielen
+## Playing together
 
-Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf „Los geht’s“ tippen. Wer in derselben Gruppe ist, sieht die offene Runde auch auf der Übersicht. Wer in keiner Gruppe ist, sucht sich Spitznamen und Figur nur für diese Runde aus. Heißt ein Gast wie jemand aus der Gruppe, bekommt der Gast eine Nummer an den Namen.
+Open a round in the game or on the overview page, send the link, tap "Los geht's". Members of the same group also see the open round on the overview page. Whoever is not in a group picks a nickname and a character just for this round. If a guest has the same name as somebody from the group, the guest gets a number added to the name.
 
-| Spiel | Was man zusammen macht | Leute |
+| Game | What you do together | Players |
 |---|---|---|
-| Gurkenblitz | Rennen auf derselben Strecke, man sieht die anderen Autos | 2 bis 6 |
-| Kometenhüpfer | Wettlauf auf demselben Planeten | 2 bis 6 |
-| Klotzmos | Wettlauf durch dasselbe Kapitel, jeder mit eigenen Gegnern | 2 bis 6 |
-| Pupspokal | Elfmeterschießen reihum, einer schießt, einer steht im Tor | 2 bis 4 |
-| Happs ahoi | Reihum ist einer der Hai, die anderen halten ihn mit Booten auf | 2 bis 5 |
-| Flutlichtpokal | 5 gegen 5, gegeneinander oder alle zusammen gegen den Computer, bei Gleichstand mit Verlängerung und Elfmeterschießen | 2 bis 6 |
-| Zwickmöwe | Gleichzeitig antworten und zählen, wer gleich denkt. Hier gewinnt niemand | 2 bis 6 |
-| Gurkalender | Nichts. Türchen öffnet jeder für sich | |
+| Gurkenblitz | Race on the same track, you see the other cars | 2 to 6 |
+| Kometenhüpfer | Race on the same planet | 2 to 6 |
+| Klotzmos | Race through the same chapter, everybody with their own enemies | 2 to 6 |
+| Pupspokal | Penalty shoot-out in turns, one shoots, one is in goal | 2 to 4 |
+| Happs ahoi | Everybody takes a turn as the shark, the others stop it with boats | 2 to 5 |
+| Flutlichtpokal | 5 a side, against each other or all together against the computer, with extra time and penalties if it is level | 2 to 6 |
+| Zwickmöwe | Answer at the same time and count who thinks alike. Nobody wins here | 2 to 6 |
+| Gurkalender | Nothing. Everybody opens their own doors | |
 
-**Punkte:** Siege zählen in der Rangliste der Gruppe, zusammen so viel wie ein Spiel. Dafür müssen mindestens zwei aus der Gruppe mitgespielt haben. Abgebrochene Runden zählen nicht. Bestwerte und Spielstände bleiben unberührt.
+**Points:** Wins count on the leaderboard of the group, together as much as one game. At least two members of the group must have played. Aborted rounds do not count. Best scores and saved games are not touched.
 
-### Wie es gebaut ist
+### How it is built
 
-- `runde.js` läuft im Browser: Warteraum, Verbindung, gemeinsame Uhr, Rangfolge, Ergebnis. `functions/api/runde/[[pfad]].js` prüft die Anfrage und reicht sie an den Worker in `runden/` weiter. Dort ist jede Runde ein eigenes Durable Object, mit dem alle über WebSockets verbunden sind. Welche Spiele es gibt und wer gewinnt, steht in `server/runden.js`.
-- **Warum nicht direkt von Gerät zu Gerät (WebRTC)?** Dabei könnten die Geräte der Kinder gegenseitig ihre Internetadressen sehen. So sieht sie nur der Server.
-- Eine Runde findet man nur über ihren zufälligen Link oder die eigene Gruppe. Es gibt keinen Chat, nur sechs feste Smileys. Verlassene Runden löschen sich selbst.
-- Bricht die Verbindung ab, verbindet sich das Gerät von selbst wieder, auch nach dem Neuladen. Wer zu lange weg ist, scheidet aus, und die anderen spielen weiter. Eine Pause gibt es nicht.
-- Alles bleibt im kostenlosen Rahmen: ungefähr 28 Stunden Rundenzeit am Tag, alle Runden zusammengerechnet. Ist er aufgebraucht, gehen bis zum nächsten Tag keine neuen Runden auf. Das Spielen allein merkt davon nichts.
-- **Schummelsicher ist es nicht.** Der Server prüft, ob jemand zur Runde gehört, wie groß und wie häufig Nachrichten sind und ob ein Ergebnis möglich ist. Beim Elfmeterschießen rechnet er selbst aus, ob der Ball drin ist. Wie weit jemand ist und ob der Hai zubeißt, meldet aber das eigene Gerät. Wer sich auskennt, kann da etwas erfinden.
+- `multiplayer.js` runs in the browser: waiting room, connection, shared clock, ranking, result. `functions/api/room/[[path]].js` checks the request and passes it on to the worker in `rooms/`. There every room is a Durable Object of its own that everybody is connected to by WebSocket. Which games exist and who wins is defined in `server/games.js`.
+- **Why not directly from device to device (WebRTC)?** The children's devices could then see each other's internet addresses. This way only the server sees them.
+- A room can only be found through its random link or your own group. There is no chat, only six fixed smileys. Abandoned rooms delete themselves.
+- If the connection breaks, the device reconnects by itself, even after reloading the page. Whoever is gone for too long is out, and the others keep playing. There is no pause.
+- Everything stays within the free plan: about 28 hours of room time per day, all rooms added up. Once it is used up, no new rooms open until the next day. Playing alone is not affected.
+- **It is not cheat-proof.** The server checks whether somebody belongs to the room, how big and how frequent messages are and whether a result is possible. In the penalty shoot-out it works out by itself whether the ball is in. How far somebody has got and whether the shark bites is reported by the player's own device, though. Somebody who knows how can make things up there.
 
-### Ein Spiel an die Runden anschließen
+### Connecting a game to the rooms
 
-1. In `server/runden.js` das Spiel in `SPIELE` eintragen. `art` sagt, wie gespielt wird: `rennen` (jeder für sich, der Erste gewinnt), `fragen`, `elfer`, `jagd` oder `anpfiff` (ein Gerät rechnet das Spiel für alle, wie beim Flutlichtpokal). Für einen Wettlauf reicht `rennen`. Passt nichts, dort eine neue Art schreiben.
-2. In `runde.js` den Namen in `NAMEN` ergänzen, in `index.html` das Spiel in `ZUSAMMEN`.
-3. Einen versteckten Knopf ins Startmenü setzen: `<button id="bZusammen" hidden>Mit Freunden spielen</button>`. Er erscheint nur, wenn es einen Server gibt.
-4. Am Ende der Seite `../runde.js` nach `../rangliste.js` laden, nur bei http(s), und das Spiel anmelden:
+1. Add the game to `GAMES` in `server/games.js`. `kind` says how it is played: `race` (everybody on their own, the first one wins), `quiz`, `penalties`, `hunt` or `match` (one device calculates the game for everybody, as in Flutlichtpokal). For a race, `race` is all you need. If nothing fits, write a new kind there.
+2. Add the name to `GAME_NAMES` in `multiplayer.js` and the game to `MULTIPLAYER` in `index.html`.
+3. Put a hidden button into the start menu: `<button id="bMultiplayer" hidden>Mit Freunden spielen</button>`. It only appears if there is a server.
+4. At the end of the page load `../multiplayer.js` after `../leaderboard.js`, only on http(s), and register the game:
 
    ```js
-   Runde.spiel({ id:"meinspiel", knopf:$("bZusammen"), so:"Ein Satz, wer gewinnt.",
-     start(l){ … },            // neue Runde: l.lauf, l.seed (für alle gleich), l.wahl
-     lage:()=>[weg,x,y],       // zehnmal je Sekunde: zuerst der Fortschritt, dann was die anderen zum Zeichnen brauchen
-     ende(ergebnis){ … },      // Spiel anhalten, die Ergebnistafel zeigt runde.js
-     heim(){ … },              // zurück ins eigene Menü
-     zeile:z=>"…" });          // rechte Spalte im Ergebnis
+   Multiplayer.register({ id:"mygame", button:$("bMultiplayer"), description:"Ein Satz, wer gewinnt.",
+     start(l){ … },               // new round: l.run, l.seed (the same for everybody), l.options
+     snapshot:()=>[distance,x,y], // ten times per second: progress first, then what the others need for drawing
+     end(result){ … },            // stop the game, multiplayer.js shows the result
+     home(){ … },                 // back to the game's own menu
+     rowText:row=>"…" });         // right column of the result
    ```
 
-5. Im Spiel läuft die Zeit nach `Runde.zeit()`, in Millisekunden seit dem Start und auf allen Geräten gleich. `Runde.leute()` liefert die anderen zum Zeichnen, `Runde.melde(…)` meldet das Ziel, `Runde.menue()` ersetzt die Pause. `Runde.eilig()` schickt die eigene Lage sofort statt erst beim nächsten Takt.
-6. In einer Runde nichts vom Einzelspiel speichern oder melden, auch keine Rekorde. Wegschauen darf die Runde nicht anhalten.
+5. In the game, time runs by `Multiplayer.time()`, in milliseconds since the start and the same on all devices. `Multiplayer.players()` returns the others for drawing, `Multiplayer.report(…)` reports the finish, `Multiplayer.openMenu()` replaces the pause. `Multiplayer.flush()` sends your own snapshot right away instead of with the next tick.
+6. During a round do not save or report anything of the single-player game, no records either. Looking away must not stop the round.
 
-Gurkenblitz ist die beste Vorlage.
+Gurkenblitz is the best example.
 
-## Veröffentlichen
+## Deployment
 
-Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste, `runde.js` und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Dabei bekommen `rangliste.js` und `runde.js` eine Prüfsumme an ihre Adresse, damit Browser nach einer Änderung nicht noch stundenlang das alte Skript benutzen. Vorher kommen neue Dateien aus `server/migrationen` in die Datenbank und der Worker aus `runden/` ins Netz.
+Everything on `main` goes live automatically (`.github/workflows/deploy.yml`, Cloudflare Pages). That includes the overview page, the leaderboard, `multiplayer.js` and every folder with an `index.html`, collected by `tools/build.sh`. The script adds a checksum to the addresses of `leaderboard.js` and `multiplayer.js`, so that browsers do not keep using the old script for hours after a change. Before that, new files from `server/migrations` are applied to the database and the worker from `rooms/` is deployed.
 
-Zum Ausprobieren im Netz den Ablauf „Deploy“ auf GitHub von Hand auf einem anderen Branch starten. Er landet dann unter einer Vorschau-Adresse mit eigener Datenbank und eigenem Worker.
+To try something out online, start the workflow "Deploy" on GitHub by hand on another branch. It ends up at a preview address with its own database and its own worker.
 
-Das Cloudflare-Token (`CLOUDFLARE_API_TOKEN`) braucht drei Rechte: „Account · Cloudflare Pages · Edit“, „Account · D1 · Edit“ und „Account · Workers Scripts · Edit“.
+The Cloudflare token (`CLOUDFLARE_API_TOKEN`) needs three permissions: "Account · Cloudflare Pages · Edit", "Account · D1 · Edit" and "Account · Workers Scripts · Edit".
 
-Bei unbekannten Adressen erscheint `404.html`.
+Unknown addresses show `404.html`.

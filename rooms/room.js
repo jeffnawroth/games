@@ -1,295 +1,297 @@
-/* Raum einer gemeinsamen Runde: ein Durable Object je Runde, die Spielenden hängen per WebSocket daran.
-   Erreichbar nur über functions/api/runde, dort sind Herkunft und Anfragebremse schon geprüft.
-   Gespeichert wird nur, was ein Neustart braucht: wer dabei ist, was gerade läuft, das Ergebnis. Lagen (wo jemand gerade ist)
-   werden nur weitergereicht. Eine leere Runde löscht sich selbst. */
+/* A multiplayer room: one Durable Object per room, the players are connected to it by WebSocket.
+   It can only be reached through functions/api/room, where origin and rate limits have already been checked.
+   Only what a restart needs is stored: who is there, what is running, the result. Snapshots (where someone is right now)
+   are only passed on. An empty room deletes itself. */
 import { DurableObject } from "cloudflare:workers";
-import { SPIELE, RAUM, ARTEN, vorschlag, pruefeWahl, pruefeLage } from "../server/runden.js";
-import { Fehler, antwort, zufall, heute, jetzt as sekunde, pruefeName, pruefeFigur } from "../server/gemeinsam.js";
+import { GAMES, ROOM, KINDS, defaultOptions, checkOptions, checkSnapshot } from "../server/games.js";
+import { ApiError, jsonResponse, randomToken, today, now as nowSeconds, checkName, checkCharacter } from "../server/shared.js";
 
-export const ZU = { vorbei:4000, woanders:4001, voll:4002, verstoss:4003, raus:4005 }; // Schlusszeichen, nach denen niemand neu verbindet
+export const CLOSE = { gone:4000, elsewhere:4001, full:4002, violation:4003, kicked:4005 }; // close codes after which nobody reconnects
 
-export class Runde extends DurableObject {
+export class Room extends DurableObject {
   constructor(ctx, env){
     super(ctx, env);
-    this.r = ctx.storage.kv.get("r") || null;
-    this.eimer = new WeakMap(); this.lagen = new Map(); this.gehoert = new WeakMap();
+    this.room = ctx.storage.kv.get("room") || null;
+    this.buckets = new WeakMap(); this.snapshots = new Map(); this.lastHeard = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping","pong"));
   }
 
-  /* ---------- Aufrufe von der Pages Function ---------- */
+  /* ---------- Calls from the Pages Function ---------- */
   async fetch(request){
-    const weg = new URL(request.url).pathname, geheim = request.headers.get("x-geheim") || "";
+    const path = new URL(request.url).pathname, secretHash = request.headers.get("x-secret-hash") || "";
     try {
-      if(weg==="/neu"){
-        if(this.r) throw new Fehler(409,"runde","Das hat nicht geklappt. Probier es noch mal.");
-        const { code, spiel, gruppe } = await request.json();
-        this.r = { id:zufall(9), code, spiel, gruppe, phase:"lobby", lauf:0, wahl:vorschlag(spiel), chef:0, naechste:1, plaetze:[], gesperrt:[], buchungen:[], leerSeit:Date.now() };
-        await this.sichere();
-        return antwort({ code });
+      if(path==="/create"){
+        if(this.room) throw new ApiError(409,"room","Das hat nicht geklappt. Probier es noch mal.");
+        const { code, game, group } = await request.json();
+        this.room = { id:randomToken(9), code, game, group, phase:"lobby", run:0, options:defaultOptions(game), host:0, nextSeat:1, seats:[], banned:[], bookings:[], emptySince:Date.now() };
+        await this.save();
+        return jsonResponse({ code });
       }
-      if(!this.r) throw new Fehler(404,"runde","Diese Runde gibt es nicht mehr.");
-      const mitglied = await this.mitglied(geheim);
-      if(weg==="/info"){
-        const da = this.r.plaetze.filter(p => p.da);
-        return antwort({ spiel:this.r.spiel, phase:this.r.phase, gruppe:!!this.r.gruppe, ich:mitglied && { name:mitglied.name, figur:mitglied.figur },
-          leute:da.map(p => ({ name:p.name, figur:p.figur, chef:p.nr===this.r.chef })), voll:this.r.plaetze.length>=SPIELE[this.r.spiel].max });
+      if(!this.room) throw new ApiError(404,"room","Diese Runde gibt es nicht mehr.");
+      const member = await this.findMember(secretHash);
+      if(path==="/info"){
+        const online = this.room.seats.filter(p => p.online);
+        return jsonResponse({ game:this.room.game, phase:this.room.phase, group:!!this.room.group, me:member && { name:member.name, character:member.character },
+          players:online.map(p => ({ name:p.name, character:p.character, host:p.seat===this.room.host })), full:this.room.seats.length>=GAMES[this.room.game].max });
       }
-      const [aussen, innen] = Object.values(new WebSocketPair());
-      this.ctx.acceptWebSocket(innen);
-      innen.serializeAttachment({ mitglied, nr:0, seit:Date.now() });
-      return new Response(null, { status:101, webSocket:aussen });
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server);
+      server.serializeAttachment({ member, seat:0, since:Date.now() });
+      return new Response(null, { status:101, webSocket:client });
     } catch(e){
-      if(e instanceof Fehler) return antwort({ fehler:e.message, art:e.art }, e.status);
-      console.error("Runde:", e?.message);
-      return antwort({ fehler:"Das gemeinsame Spielen macht gerade Pause. Probier es später noch mal.", art:"server" }, 500);
+      if(e instanceof ApiError) return jsonResponse({ error:e.message, kind:e.kind }, e.status);
+      console.error("Room:", e?.message);
+      return jsonResponse({ error:"Das gemeinsame Spielen macht gerade Pause. Probier es später noch mal.", kind:"server" }, 500);
     }
   }
-  async mitglied(geheim){
-    if(!geheim || !this.r.gruppe) return null;
-    return await this.env.DB.prepare("SELECT id,name,figur FROM spieler WHERE geheim=? AND gruppe=?").bind(geheim, this.r.gruppe).first().catch(() => null);
+  async findMember(secretHash){
+    if(!secretHash || !this.room.group) return null;
+    return await this.env.DB.prepare("SELECT id,name,character FROM players WHERE secret_hash=? AND group_id=?").bind(secretHash, this.room.group).first().catch(() => null);
   }
 
-  /* ---------- Nachrichten ---------- */
+  /* ---------- Messages ---------- */
   async webSocketMessage(ws, text){
-    if(!this.r) return this.schliesse(ws, ZU.vorbei, "vorbei");
-    const t = Date.now(), e = this.eimer.get(ws) || { voll:RAUM.stoss, t, zuviel:0 };
-    this.eimer.set(ws, e);
-    e.voll = Math.min(RAUM.stoss, e.voll+(t-e.t)/1000*RAUM.proSekunde); e.t = t;
-    if(e.voll<1){ if(++e.zuviel>300) this.schliesse(ws, ZU.verstoss, "zu viel"); return; }
-    e.voll--;
-    if(typeof text!=="string" || text.length>(SPIELE[this.r.spiel].zeichen||RAUM.zeichen)) return this.schliesse(ws, ZU.verstoss, "zu gross");
-    let m; try { m = JSON.parse(text); } catch { return this.schliesse(ws, ZU.verstoss, "kein JSON"); }
-    if(!m || typeof m!=="object") return this.schliesse(ws, ZU.verstoss, "kein JSON");
+    if(!this.room) return this.closeSocket(ws, CLOSE.gone, "gone");
+    const t = Date.now(), e = this.buckets.get(ws) || { tokens:ROOM.burst, t, overflow:0 };
+    this.buckets.set(ws, e);
+    e.tokens = Math.min(ROOM.burst, e.tokens+(t-e.t)/1000*ROOM.perSecond); e.t = t;
+    if(e.tokens<1){ if(++e.overflow>300) this.closeSocket(ws, CLOSE.violation, "too many messages"); return; }
+    e.tokens--;
+    if(typeof text!=="string" || text.length>(GAMES[this.room.game].maxChars||ROOM.maxChars)) return this.closeSocket(ws, CLOSE.violation, "too big");
+    let m; try { m = JSON.parse(text); } catch { return this.closeSocket(ws, CLOSE.violation, "not JSON"); }
+    if(!m || typeof m!=="object") return this.closeSocket(ws, CLOSE.violation, "not JSON");
 
-    const a = ws.deserializeAttachment(), r = this.r;
-    if(m.a==="uhr") return this.sende(ws, { a:"uhr", c:Number.isFinite(m.c)?m.c:0, s:t });
-    if(!a.nr) return m.a==="hallo" ? this.hallo(ws, a, m) : undefined;
-    const p = r.plaetze.find(x => x.nr===a.nr);
-    if(!p) return this.schliesse(ws, ZU.raus, "raus");
-    p.zuletzt = t;
+    const a = ws.deserializeAttachment(), r = this.room;
+    if(m.a==="clock") return this.send(ws, { a:"clock", c:Number.isFinite(m.c)?m.c:0, s:t });
+    if(!a.seat) return m.a==="hello" ? this.hello(ws, a, m) : undefined;
+    const p = r.seats.find(x => x.seat===a.seat);
+    if(!p) return this.closeSocket(ws, CLOSE.kicked, "kicked");
+    p.lastSeen = t;
 
-    if(m.a==="z"){ // wo jemand gerade ist: prüfen und an die anderen weiterreichen
-      if(r.phase!=="lauf" || !p.dabei || p.fertig || p.aus) return;
-      const d = pruefeLage(r.spiel, m.d);
+    if(m.a==="s"){ // snapshot, where someone is right now: check it and pass it on to the others
+      if(r.phase!=="run" || !p.playing || p.finished || p.out) return;
+      const d = checkSnapshot(r.game, m.d);
       if(!d) return;
-      this.lagen.set(p.nr, d); if(d[0]>(p.strecke||0)) p.strecke = d[0];
-      const echt = Math.max(0,t-r.um); // die eigene Uhr der Spielenden gibt gleichmäßigere Bewegung, darf aber nur wenig abweichen
-      return this.anAlle({ a:"z", n:p.nr, t:Number.isFinite(m.t) && Math.abs(m.t-echt)<1000 ? Math.round(m.t) : echt, d }, ws);
+      this.snapshots.set(p.seat, d); if(d[0]>(p.distance||0)) p.distance = d[0];
+      const elapsed = Math.max(0,t-r.startsAt); // the player's own clock gives smoother movement, but may only be slightly off
+      return this.broadcast({ a:"s", n:p.seat, t:Number.isFinite(m.t) && Math.abs(m.t-elapsed)<1000 ? Math.round(m.t) : elapsed, d }, ws);
     }
-    if(m.a==="wink"){
-      if(Number.isInteger(m.i) && m.i>=0 && m.i<6 && t-(p.wink||0)>700){ p.wink = t; this.anAlle({ a:"wink", n:p.nr, i:m.i }); }
+    if(m.a==="wave"){
+      if(Number.isInteger(m.i) && m.i>=0 && m.i<6 && t-(p.lastWave||0)>700){ p.lastWave = t; this.broadcast({ a:"wave", n:p.seat, i:m.i }); }
       return;
     }
-    if(m.a==="weg"){ this.verlaesst(p, t); this.schliesse(ws, 1000, "tschuess"); return this.neu(); }
-    if(r.phase==="lauf"){
-      if(p.dabei && m.lauf===r.lauf && t>=r.um-200 && ARTEN[SPIELE[r.spiel].art].melde(r, p, m, t)) return this.neu();
+    if(m.a==="leave"){ this.leave(p, t); this.closeSocket(ws, 1000, "bye"); return this.update(); }
+    if(r.phase==="run"){
+      if(p.playing && m.run===r.run && t>=r.startsAt-200 && KINDS[GAMES[r.game].kind].report(r, p, m, t)) return this.update();
       return;
     }
-    if(p.nr!==r.chef) return; // ab hier nur die Leitung
-    if(m.a==="wahl") r.wahl = pruefeWahl(r.spiel, m.wahl);
-    else if(m.a==="spiel"){
-      if(!Object.hasOwn(SPIELE, m.spiel) || m.spiel===r.spiel || r.plaetze.length>SPIELE[m.spiel].max) return;
-      Object.assign(r, { spiel:m.spiel, wahl:vorschlag(m.spiel), phase:"lobby", ergebnis:null }); this.melde();
+    if(p.seat!==r.host) return; // from here on only the host
+    if(m.a==="options") r.options = checkOptions(r.game, m.options);
+    else if(m.a==="game"){
+      if(!Object.hasOwn(GAMES, m.game) || m.game===r.game || r.seats.length>GAMES[m.game].max) return;
+      Object.assign(r, { game:m.game, options:defaultOptions(m.game), phase:"lobby", result:null }); this.announce();
     }
-    else if(m.a==="raus"){
-      const wer = r.plaetze.find(x => x.nr===m.nr && x.nr!==p.nr);
-      if(!wer) return;
-      r.gesperrt = [...r.gesperrt, wer.schluessel].slice(-20); r.plaetze = r.plaetze.filter(x => x!==wer);
-      for(const w of this.von(wer.nr)) this.schliesse(w, ZU.raus, "raus");
+    else if(m.a==="kick"){
+      const target = r.seats.find(x => x.seat===m.seat && x.seat!==p.seat);
+      if(!target) return;
+      r.banned = [...r.banned, target.key].slice(-20); r.seats = r.seats.filter(x => x!==target);
+      for(const w of this.socketsOf(target.seat)) this.closeSocket(w, CLOSE.kicked, "kicked");
     }
-    else if(m.a==="los"){
-      const da = r.plaetze.filter(x => x.da && this.lebt(x, t, 75e3));
-      if(da.length<2) return this.sende(ws, { a:"nein", text:"Zum Loslegen müsst ihr mindestens zu zweit sein." });
-      this.starte(da, t);
+    else if(m.a==="start"){
+      const online = r.seats.filter(x => x.online && this.isAlive(x, t, 75e3));
+      if(online.length<2) return this.send(ws, { a:"denied", text:"Zum Loslegen müsst ihr mindestens zu zweit sein." });
+      this.startRun(online, t);
     }
     else return;
-    return this.neu();
+    return this.update();
   }
 
-  async hallo(ws, a, m){
-    const r = this.r;
-    if(typeof m.platz!=="string" || !/^[\w-]{22}$/.test(m.platz)) return this.schliesse(ws, ZU.verstoss, "platz");
-    const schluessel = a.mitglied ? "m:"+a.mitglied.id : "g:"+m.platz;
-    if(r.gesperrt.includes(schluessel)) return this.schliesse(ws, ZU.raus, "raus");
-    let p = r.plaetze.find(x => x.schluessel===schluessel), name, figur;
+  async hello(ws, a, m){
+    const r = this.room;
+    if(typeof m.seatKey!=="string" || !/^[\w-]{22}$/.test(m.seatKey)) return this.closeSocket(ws, CLOSE.violation, "seat");
+    const key = a.member ? "m:"+a.member.id : "g:"+m.seatKey;
+    if(r.banned.includes(key)) return this.closeSocket(ws, CLOSE.kicked, "kicked");
+    let p = r.seats.find(x => x.key===key), name, character;
     try {
-      ({ name, figur } = a.mitglied || p || { name:pruefeName(m.name), figur:pruefeFigur(m.figur) });
-      const doppelt = this.namens(name, p);
-      if(doppelt && !a.mitglied) throw new Fehler(409,"name","Den Spitznamen gibt es in dieser Runde schon.");
-      if(doppelt) for(let n=2; ; n++){ // in der Gruppe heißt man, wie man heißt: Der Gast mit demselben Namen bekommt eine Nummer
-        const neu = [...name].slice(0,13).join("").trim()+" "+n;
-        if(!this.namens(neu)){ doppelt.name = neu; break; }
+      ({ name, character } = a.member || p || { name:checkName(m.name), character:checkCharacter(m.character) });
+      const duplicate = this.seatByName(name, p);
+      if(duplicate && !a.member) throw new ApiError(409,"name","Den Spitznamen gibt es in dieser Runde schon.");
+      if(duplicate) for(let n=2; ; n++){ // in a group you are called what you are called: the guest with the same name gets a number
+        const renamed = [...name].slice(0,13).join("").trim()+" "+n;
+        if(!this.seatByName(renamed)){ duplicate.name = renamed; break; }
       }
-    } catch(e){ return this.sende(ws, { a:"nein", art:e.art||"name", text:e.message }); }
+    } catch(e){ return this.send(ws, { a:"denied", kind:e.kind||"name", text:e.message }); }
     if(!p){
-      if(r.plaetze.length>=SPIELE[r.spiel].max){ // ein verlassener Platz macht Neuen Platz
-        const frei = r.plaetze.find(x => !x.da && !(r.phase==="lauf" && x.dabei));
-        if(!frei) return this.schliesse(ws, ZU.voll, "voll");
-        r.plaetze = r.plaetze.filter(x => x!==frei);
+      if(r.seats.length>=GAMES[r.game].max){ // an abandoned seat makes room for new players
+        const free = r.seats.find(x => !x.online && !(r.phase==="run" && x.playing));
+        if(!free) return this.closeSocket(ws, CLOSE.full, "full");
+        r.seats = r.seats.filter(x => x!==free);
       }
-      p = { nr:r.naechste++, schluessel, mitglied:a.mitglied?.id || null, siege:0 };
-      r.plaetze.push(p);
+      p = { seat:r.nextSeat++, key, member:a.member?.id || null, wins:0 };
+      r.seats.push(p);
     }
-    const alte = this.von(p.nr);
-    Object.assign(p, { name, figur, da:true, zuletzt:Date.now(), wegSeit:null, geht:false });
-    ws.serializeAttachment({ ...a, nr:p.nr });
-    for(const w of alte) this.schliesse(w, ZU.woanders, "woanders"); // dasselbe Gerät in einem zweiten Fenster
-    r.leerSeit = null;
-    if(!r.plaetze.some(x => x.nr===r.chef)) r.chef = p.nr;
-    this.melde();
-    await this.neu();
-    for(const [n,d] of this.lagen) if(n!==p.nr) this.sende(ws, { a:"z", n, t:Math.max(0,Date.now()-r.um), d });
+    const oldSockets = this.socketsOf(p.seat);
+    Object.assign(p, { name, character, online:true, lastSeen:Date.now(), awaySince:null, leaving:false });
+    ws.serializeAttachment({ ...a, seat:p.seat });
+    for(const w of oldSockets) this.closeSocket(w, CLOSE.elsewhere, "elsewhere"); // the same device in a second window
+    r.emptySince = null;
+    if(!r.seats.some(x => x.seat===r.host)) r.host = p.seat;
+    this.announce();
+    await this.update();
+    for(const [n,d] of this.snapshots) if(n!==p.seat) this.send(ws, { a:"s", n, t:Math.max(0,Date.now()-r.startsAt), d });
   }
 
-  namens(name, ausser){ return this.r.plaetze.find(x => x!==ausser && x.name.toLowerCase()===name.toLowerCase()); }
+  seatByName(name, except){ return this.room.seats.find(x => x!==except && x.name.toLowerCase()===name.toLowerCase()); }
 
-  /* ---------- Durchgang ---------- */
-  starte(da, t){
-    const r = this.r, { art, dauer } = SPIELE[r.spiel];
-    r.plaetze = r.plaetze.filter(p => !p.geht);
-    r.lauf++; r.phase = "lauf"; r.um = t+RAUM.vorlauf; r.frist = r.um+dauer*1000; r.seed = 1+Math.floor(Math.random()*2147483000); r.ergebnis = null;
-    for(const p of r.plaetze) Object.assign(p, { dabei:da.includes(p), fertig:false, aus:false, zeit:0, strecke:0, erg:null });
-    this.lagen.clear();
-    ARTEN[art].start(r, t); this.melde();
+  /* ---------- Run ---------- */
+  startRun(players, t){
+    const r = this.room, { kind, duration } = GAMES[r.game];
+    r.seats = r.seats.filter(p => !p.leaving);
+    r.run++; r.phase = "run"; r.startsAt = t+ROOM.countdown; r.deadline = r.startsAt+duration*1000; r.seed = 1+Math.floor(Math.random()*2147483000); r.result = null;
+    for(const p of r.seats) Object.assign(p, { playing:players.includes(p), finished:false, out:false, time:0, distance:0, details:null });
+    this.snapshots.clear();
+    KINDS[kind].start(r, t); this.announce();
   }
-  beende(){
-    const r = this.r, leute = r.plaetze.filter(p => p.dabei), { zeilen, sieger, abbruch, ...mehr } = ARTEN[SPIELE[r.spiel].art].ergebnis(r);
-    for(const z of zeilen){ const p = leute.find(x => x.nr===z.nr); z.name = p.name; z.figur = p.figur; }
-    const siegt = p => [sieger].flat().includes(p.nr);
-    for(const p of leute) if(siegt(p)) p.siege++;
-    // In der Gruppe zählt es nur, wenn mindestens zwei Mitglieder mitgespielt haben und die Runde zu Ende ging.
-    const mit = leute.filter(p => p.mitglied), zaehlt = !abbruch && !!r.gruppe && mit.length>1 && zeilen.length>1;
-    r.ergebnis = { lauf:r.lauf, zeilen, sieger, zaehlt, ...mehr };
-    if(zaehlt) r.buchungen.push({ lauf:r.id+":"+r.lauf, spiel:r.spiel, leute:mit.map(p => [p.mitglied, siegt(p)?1:0]), versuch:0, um:0 });
-    r.phase = "ergebnis"; r.sp = null; this.lagen.clear();
-    r.plaetze = r.plaetze.filter(p => !p.geht);
-    for(const p of r.plaetze) Object.assign(p, { dabei:false, fertig:false, aus:false, erg:null });
+  endRun(){
+    const r = this.room, players = r.seats.filter(p => p.playing), { rows, winner, cancelled, ...rest } = KINDS[GAMES[r.game].kind].result(r);
+    for(const z of rows){ const p = players.find(x => x.seat===z.seat); z.name = p.name; z.character = p.character; }
+    const hasWon = p => [winner].flat().includes(p.seat);
+    for(const p of players) if(hasWon(p)) p.wins++;
+    // In the group it only counts if at least two members took part and the run was played to the end.
+    const memberPlayers = players.filter(p => p.member), counts = !cancelled && !!r.group && memberPlayers.length>1 && rows.length>1;
+    r.result = { run:r.run, rows, winner, counts, ...rest };
+    if(counts) r.bookings.push({ run:r.id+":"+r.run, game:r.game, players:memberPlayers.map(p => [p.member, hasWon(p)?1:0]), attempts:0, retryAt:0 });
+    r.phase = "result"; r.state = null; this.snapshots.clear();
+    r.seats = r.seats.filter(p => !p.leaving);
+    for(const p of r.seats) Object.assign(p, { playing:false, finished:false, out:false, details:null });
   }
-  /* Siege verbuchen. Der Eintrag in "verbucht" und die Siege gehen zusammen durch oder gar nicht. */
-  async buche(t){
-    for(const b of [...this.r.buchungen]){
-      if(b.um>t) continue;
-      let gut = false;
+  /* Book the wins. The entry in "booked_runs" and the wins go through together or not at all. */
+  async book(t){
+    for(const b of [...this.room.bookings]){
+      if(b.retryAt>t) continue;
+      let ok = false;
       try {
         await this.env.DB.batch([
-          this.env.DB.prepare("INSERT INTO verbucht (lauf,tag) VALUES (?,?)").bind(b.lauf, heute()),
-          ...b.leute.map(([wer,sieg]) => this.env.DB.prepare(`INSERT INTO siege (spieler,spiel,runden,siege) SELECT id,?2,1,?3 FROM spieler WHERE id=?1 AND gruppe=?4
-            ON CONFLICT(spieler,spiel) DO UPDATE SET runden=runden+1, siege=siege+excluded.siege`).bind(wer, b.spiel, sieg, this.r.gruppe)),
+          this.env.DB.prepare("INSERT INTO booked_runs (run,day) VALUES (?,?)").bind(b.run, today()),
+          ...b.players.map(([memberId,won]) => this.env.DB.prepare(`INSERT INTO wins (player_id,game,rounds,wins) SELECT id,?2,1,?3 FROM players WHERE id=?1 AND group_id=?4
+            ON CONFLICT(player_id,game) DO UPDATE SET rounds=rounds+1, wins=wins+excluded.wins`).bind(memberId, b.game, won, this.room.group)),
         ]);
-        gut = true;
+        ok = true;
       } catch(e){
-        gut = /UNIQUE constraint failed: verbucht/.test(e?.message); // war schon drin
-        if(!gut) console.error("Buchen:", e?.message);
+        ok = /UNIQUE constraint failed: booked_runs/.test(e?.message); // was already in there
+        if(!ok) console.error("Booking:", e?.message);
       }
-      if(!this.r) return;
-      if(gut || ++b.versuch>30) this.r.buchungen = this.r.buchungen.filter(x => x!==b);
-      else b.um = t+Math.min(300e3, 5e3*2**b.versuch);
-      if(gut) this.anAlle({ a:"gebucht", lauf:b.lauf.split(":")[1]|0 });
+      if(!this.room) return;
+      if(ok || ++b.attempts>30) this.room.bookings = this.room.bookings.filter(x => x!==b);
+      else b.retryAt = t+Math.min(300e3, 5e3*2**b.attempts);
+      if(ok) this.broadcast({ a:"booked", run:b.run.split(":")[1]|0 });
     }
   }
-  /* Offene Runde in der Gruppe zeigen. Klappt das nicht, geht eben nur der Link. */
-  melde(zu){
-    const r = this.r; if(!r.gruppe) return;
-    const da = r.plaetze.filter(p => p.da).length, von = r.plaetze.find(p => p.nr===r.chef)?.name || "";
-    this.ctx.waitUntil((zu ? this.env.DB.prepare("DELETE FROM offen WHERE runde=?").bind(r.code)
-      : this.env.DB.prepare(`INSERT INTO offen (runde,gruppe,spiel,von,anzahl,bis) SELECT ?1,id,?3,?4,?5,?6 FROM gruppen WHERE id=?2
-          ON CONFLICT(runde) DO UPDATE SET spiel=excluded.spiel, von=excluded.von, anzahl=excluded.anzahl, bis=excluded.bis`)
-        .bind(r.code, r.gruppe, r.spiel, von, da, sekunde()+7200)).run().catch(e => console.error("Offen:", e?.message)));
+  /* Show the room as open in the group. If that fails, only the link works. */
+  announce(closed){
+    const r = this.room; if(!r.group) return;
+    const count = r.seats.filter(p => p.online).length, hostName = r.seats.find(p => p.seat===r.host)?.name || "";
+    this.ctx.waitUntil((closed ? this.env.DB.prepare("DELETE FROM open_rooms WHERE room=?").bind(r.code)
+      : this.env.DB.prepare(`INSERT INTO open_rooms (room,group_id,game,host,count,expires_at) SELECT ?1,id,?3,?4,?5,?6 FROM groups WHERE id=?2
+          ON CONFLICT(room) DO UPDATE SET game=excluded.game, host=excluded.host, count=excluded.count, expires_at=excluded.expires_at`)
+        .bind(r.code, r.group, r.game, hostName, count, nowSeconds()+7200)).run().catch(e => console.error("Open rooms:", e?.message)));
   }
 
-  /* ---------- Kommen und Gehen ---------- */
-  verlaesst(p, t){
-    const r = this.r;
-    Object.assign(p, { da:false, wegSeit:t, geht:true });
-    if(r.phase==="lauf" && p.dabei){ if(!p.fertig) p.aus = true; } else r.plaetze = r.plaetze.filter(x => x!==p);
-    this.leitung(true); this.leer(t); this.melde();
+  /* ---------- Coming and going ---------- */
+  leave(p, t){
+    const r = this.room;
+    Object.assign(p, { online:false, awaySince:t, leaving:true });
+    if(r.phase==="run" && p.playing){ if(!p.finished) p.out = true; } else r.seats = r.seats.filter(x => x!==p);
+    this.ensureHost(true); this.markEmpty(t); this.announce();
   }
   async webSocketClose(ws, code){
     try { ws.close(code===1005||code===1006 ? 1000 : code, ""); } catch {}
-    await this.getrennt(ws);
+    await this.disconnected(ws);
   }
-  async webSocketError(ws){ await this.getrennt(ws); }
-  async getrennt(ws){
-    const nr = ws.deserializeAttachment()?.nr, p = this.r?.plaetze.find(x => x.nr===nr);
-    if(!p || !p.da || this.von(nr, ws).length) return;
-    p.da = false; p.wegSeit = Date.now();
-    this.leer(p.wegSeit); this.melde();
-    await this.neu();
+  async webSocketError(ws){ await this.disconnected(ws); }
+  async disconnected(ws){
+    const seat = ws.deserializeAttachment()?.seat, p = this.room?.seats.find(x => x.seat===seat);
+    if(!p || !p.online || this.socketsOf(seat, ws).length) return;
+    p.online = false; p.awaySince = Date.now();
+    this.markEmpty(p.awaySince); this.announce();
+    await this.update();
   }
-  leer(t){ if(!this.r.plaetze.some(p => p.da)) this.r.leerSeit ??= t; }
-  leitung(sofort){
-    const r = this.r, chef = r.plaetze.find(p => p.nr===r.chef);
-    if(chef && chef.da) return;
-    if(chef && !sofort && Date.now()-chef.wegSeit<RAUM.leitung) return;
-    const neu = r.plaetze.find(p => p.da); if(neu && neu.nr!==r.chef){ r.chef = neu.nr; this.melde(); }
+  markEmpty(t){ if(!this.room.seats.some(p => p.online)) this.room.emptySince ??= t; }
+  ensureHost(immediately){
+    const r = this.room, host = r.seats.find(p => p.seat===r.host);
+    if(host && host.online) return;
+    if(host && !immediately && Date.now()-host.awaySince<ROOM.hostGrace) return;
+    const next = r.seats.find(p => p.online); if(next && next.seat!==r.host){ r.host = next.seat; this.announce(); }
   }
-  lebt(p, t, still){
-    return this.von(p.nr).some(w => t-Math.max(p.zuletzt||0, this.ctx.getWebSocketAutoResponseTimestamp(w)?.getTime()||0, w.deserializeAttachment().seit)<still);
+  isAlive(p, t, limit){
+    return this.socketsOf(p.seat).some(w => t-Math.max(p.lastSeen||0, this.ctx.getWebSocketAutoResponseTimestamp(w)?.getTime()||0, w.deserializeAttachment().since)<limit);
   }
 
-  /* ---------- Fristen: ein einziger Wecker für alles ---------- */
+  /* ---------- Deadlines: a single alarm for everything ---------- */
   async alarm(){
-    if(!this.r) return;
-    const t = Date.now(), r = this.r, spiel = SPIELE[r.spiel], art = ARTEN[spiel.art];
-    if(r.leerSeit && t-r.leerSeit>=RAUM.leer && !r.buchungen.length) return this.vergiss();
-    if(r.phase==="lauf"){
-      for(const p of r.plaetze) if(p.da && p.dabei && !this.lebt(p, t, RAUM.still)){ // Handy gesperrt oder Netz weg, ohne sich abzumelden
-        for(const w of this.von(p.nr)){ try { w.close(4010,"still"); } catch {} }
-        p.da = false; p.wegSeit = t; this.leer(t);
+    if(!this.room) return this.ctx.storage.deleteAll(); // nothing left, or a leftover in the old storage format
+    const t = Date.now(), r = this.room, game = GAMES[r.game], kind = KINDS[game.kind];
+    if(r.emptySince && t-r.emptySince>=ROOM.emptyTimeout && !r.bookings.length) return this.destroy();
+    if(r.phase==="run"){
+      for(const p of r.seats) if(p.online && p.playing && !this.isAlive(p, t, ROOM.silenceLimit)){ // phone locked or network gone without saying goodbye
+        for(const w of this.socketsOf(p.seat)){ try { w.close(4010,"silent"); } catch {} }
+        p.online = false; p.awaySince = t; this.markEmpty(t);
       }
-      for(const p of r.plaetze) if(p.dabei && !p.da && !p.fertig && !p.aus && t-p.wegSeit>=RAUM.gnade) p.aus = true;
-      const f = art.frist(r);
-      if(f && t>=f) art.weiter(r, t);
-      if(t>=r.frist) for(const p of r.plaetze) if(p.dabei && !p.fertig) p.aus = true;
+      for(const p of r.seats) if(p.playing && !p.online && !p.finished && !p.out && t-p.awaySince>=ROOM.reconnectGrace) p.out = true;
+      const f = kind.deadline(r);
+      if(f && t>=f) kind.advance(r, t);
+      if(t>=r.deadline) for(const p of r.seats) if(p.playing && !p.finished) p.out = true;
     } else {
-      const vorher = r.plaetze.length;
-      r.plaetze = r.plaetze.filter(p => p.da || t-p.wegSeit<RAUM.platz);
-      if(vorher!==r.plaetze.length) this.melde();
+      const before = r.seats.length;
+      r.seats = r.seats.filter(p => p.online || t-p.awaySince<ROOM.seatTimeout);
+      if(before!==r.seats.length) this.announce();
     }
-    this.leitung();
-    await this.neu();
+    this.ensureHost();
+    await this.update();
   }
-  /* Nach jeder Änderung: Ende erkennen, sichern, allen den neuen Stand schicken, Wecker stellen, Siege verbuchen */
-  async neu(){
-    const r = this.r; if(!r) return;
-    if(r.phase==="lauf" && ARTEN[SPIELE[r.spiel].art].fertig(r)) this.beende();
-    await this.sichere();
-    for(const ws of this.ctx.getWebSockets()){ const nr = ws.deserializeAttachment()?.nr; if(nr) this.sende(ws, this.stand(nr)); }
-    if(r.buchungen.some(b => b.um<=Date.now())){ await this.buche(Date.now()); if(this.r) await this.sichere(); }
+  /* After every change: detect the end, save, send everybody the new state, set the alarm, book wins */
+  async update(){
+    const r = this.room; if(!r) return;
+    if(r.phase==="run" && KINDS[GAMES[r.game].kind].isDone(r)) this.endRun();
+    await this.save();
+    for(const ws of this.ctx.getWebSockets()){ const seat = ws.deserializeAttachment()?.seat; if(seat) this.send(ws, this.view(seat)); }
+    if(r.bookings.some(b => b.retryAt<=Date.now())){ await this.book(Date.now()); if(this.room) await this.save(); }
   }
-  async sichere(){
-    const r = this.r, t = Date.now();
-    this.ctx.storage.kv.put("r", r);
+  async save(){
+    const r = this.room, t = Date.now();
+    this.ctx.storage.kv.put("room", r);
     const f = [];
-    if(r.leerSeit) f.push(r.leerSeit+RAUM.leer);
-    for(const b of r.buchungen) f.push(b.um||t+60e3);
-    const chef = r.plaetze.find(p => p.nr===r.chef);
-    if(chef && !chef.da && r.plaetze.some(p => p.da)) f.push(chef.wegSeit+RAUM.leitung);
-    if(r.phase==="lauf"){
-      const s = ARTEN[SPIELE[r.spiel].art].frist(r);
-      f.push(r.frist, t+8e3); if(s) f.push(s);
-      for(const p of r.plaetze) if(p.dabei && !p.da && !p.fertig && !p.aus) f.push(p.wegSeit+RAUM.gnade);
-    } else for(const p of r.plaetze) if(!p.da) f.push(p.wegSeit+RAUM.platz);
+    if(r.emptySince) f.push(r.emptySince+ROOM.emptyTimeout);
+    for(const b of r.bookings) f.push(b.retryAt||t+60e3);
+    const host = r.seats.find(p => p.seat===r.host);
+    if(host && !host.online && r.seats.some(p => p.online)) f.push(host.awaySince+ROOM.hostGrace);
+    if(r.phase==="run"){
+      const s = KINDS[GAMES[r.game].kind].deadline(r);
+      f.push(r.deadline, t+8e3); if(s) f.push(s);
+      for(const p of r.seats) if(p.playing && !p.online && !p.finished && !p.out) f.push(p.awaySince+ROOM.reconnectGrace);
+    } else for(const p of r.seats) if(!p.online) f.push(p.awaySince+ROOM.seatTimeout);
     if(f.length) await this.ctx.storage.setAlarm(Math.max(t+50, Math.min(...f))); else await this.ctx.storage.deleteAlarm();
   }
-  async vergiss(){
-    this.melde(true);
-    for(const w of this.ctx.getWebSockets()) this.schliesse(w, ZU.vorbei, "vorbei");
-    this.r = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll();
+  async destroy(){
+    this.announce(true);
+    for(const w of this.ctx.getWebSockets()) this.closeSocket(w, CLOSE.gone, "gone");
+    this.room = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll();
   }
 
-  /* ---------- Senden ---------- */
-  stand(nr){
-    const r = this.r, art = ARTEN[SPIELE[r.spiel].art];
-    return { a:"raum", s:Date.now(), ich:nr, spiel:r.spiel, gruppe:!!r.gruppe, phase:r.phase, lauf:r.lauf, wahl:r.wahl, chef:r.chef,
-      ...(r.phase==="lauf" ? { um:r.um, frist:r.frist, seed:r.seed, sp:art.zeige ? art.zeige(r, nr) : r.sp, letzte:this.lagen.get(nr)||null } : {}),
-      ergebnis:r.ergebnis||null,
-      plaetze:r.plaetze.map(p => ({ nr:p.nr, name:p.name, figur:p.figur, gast:!!r.gruppe && !p.mitglied, da:p.da, dabei:!!p.dabei, fertig:!!p.fertig, aus:!!p.aus, zeit:p.zeit||0, siege:p.siege })) };
+  /* ---------- Sending ---------- */
+  view(seat){
+    const r = this.room, kind = KINDS[GAMES[r.game].kind];
+    return { a:"room", s:Date.now(), me:seat, game:r.game, group:!!r.group, phase:r.phase, run:r.run, options:r.options, host:r.host,
+      ...(r.phase==="run" ? { startsAt:r.startsAt, deadline:r.deadline, seed:r.seed, state:kind.view ? kind.view(r, seat) : r.state, last:this.snapshots.get(seat)||null } : {}),
+      result:r.result||null,
+      seats:r.seats.map(p => ({ seat:p.seat, name:p.name, character:p.character, guest:!!r.group && !p.member, online:p.online, playing:!!p.playing, finished:!!p.finished, out:!!p.out, time:p.time||0, wins:p.wins })) };
   }
-  von(nr, ausser){ return this.ctx.getWebSockets().filter(w => w!==ausser && w.readyState===1 && w.deserializeAttachment()?.nr===nr); }
-  sende(ws, m){ try { ws.send(JSON.stringify(m)); } catch {} }
-  anAlle(m, ausser){ const text = JSON.stringify(m); for(const w of this.ctx.getWebSockets()) if(w!==ausser && w.deserializeAttachment()?.nr) try { w.send(text); } catch {} }
-  schliesse(ws, code, grund){ try { ws.serializeAttachment({ nr:0, seit:0 }); ws.close(code, grund); } catch {} }
+  socketsOf(seat, except){ return this.ctx.getWebSockets().filter(w => w!==except && w.readyState===1 && w.deserializeAttachment()?.seat===seat); }
+  send(ws, m){ try { ws.send(JSON.stringify(m)); } catch {} }
+  broadcast(m, except){ const text = JSON.stringify(m); for(const w of this.ctx.getWebSockets()) if(w!==except && w.deserializeAttachment()?.seat) try { w.send(text); } catch {} }
+  closeSocket(ws, code, reason){ try { ws.serializeAttachment({ seat:0, since:0 }); ws.close(code, reason); } catch {} }
 }
 
+/* Cloudflare knows the class under its first name (class_name in both wrangler.toml files). Renaming it there would need a migration of its own. */
+export { Room as Runde };
 export default { fetch: () => new Response("Hier ist nichts.", { status:404 }) };

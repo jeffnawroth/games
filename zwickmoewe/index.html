@@ -16,294 +16,294 @@
 <meta property="og:title" content="Zwickmöwe">
 <meta property="og:description" content="Würdest du eher …? 144 verrückte Fragen für zwei.">
 <meta property="og:url" content="https://games.jeffnawroth.me/zwickmoewe/">
-<meta property="og:image" content="https://games.jeffnawroth.me/zwickmoewe/linkbild.jpg">
+<meta property="og:image" content="https://games.jeffnawroth.me/zwickmoewe/link-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Eine Möwe zwischen zwei Schildern mit A und B">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* Idee: eine Straße ans Meer. Jede Frage steht auf zwei Verkehrsschildern, A blau und B gelb. */
+/* Idea: a road to the sea. Every question is written on two road signs, A blue and B yellow. */
 :root{
-  --tinte:#14202b;--blau:#0a55a3;--gelb:#ffd21f;--orange:#ff9d2e;--asphalt:#333d47;--asphalt2:#46525e;--weiss:#fdfdf8;
-  --himmel1:#8fd0ee;--himmel2:#dff2f5;--boden:#86bd5c;--fokus:#e0218a;
-  --schild:"DIN Alternate",Bahnschrift,"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --ink:#14202b;--blue:#0a55a3;--yellow:#ffd21f;--orange:#ff9d2e;--asphalt:#333d47;--asphalt2:#46525e;--white:#fdfdf8;
+  --sky1:#8fd0ee;--sky2:#dff2f5;--ground:#86bd5c;--focus:#e0218a;
+  --sign-font:"DIN Alternate",Bahnschrift,"Avenir Next","Trebuchet MS",system-ui,sans-serif;
   color-scheme:light;
 }
-:root[data-ort=insel]{--himmel1:#7cc6ea;--himmel2:#fdf0d2;--boden:#efd799}
+:root[data-place=island]{--sky1:#7cc6ea;--sky2:#fdf0d2;--ground:#efd799}
 *{box-sizing:border-box}
-html{background:var(--himmel1);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--tinte);font-family:var(--schild);font-weight:700;-webkit-tap-highlight-color:transparent}
+html{background:var(--sky1);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--sign-font);font-weight:700;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;border:0;-webkit-user-select:none;user-select:none}
-:focus-visible{outline:4px solid var(--fokus);outline-offset:3px}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}
-.schirm{position:fixed;left:0;right:0;top:0;bottom:0;background:linear-gradient(var(--himmel1),var(--himmel2) 62%)}
-.klein{background:var(--weiss);border-radius:9px;min-height:44px;padding:6px 14px;font-size:17px;box-shadow:0 2px 0 #14202b40}
-.klein:hover{background:#fff6cf}
-.gross{background:var(--gelb);color:var(--tinte);border-radius:12px;min-height:60px;padding:10px 26px;font-size:24px;line-height:1.1;box-shadow:inset 0 0 0 3px var(--gelb),inset 0 0 0 6px var(--tinte)}
-.gross:hover{background:#ffe066}
-.gross:active,.klein:active{transform:translateY(2px)}
-.neben{background:var(--asphalt2);color:#fff;border-radius:12px;min-height:52px;padding:10px 20px;font-size:19px}
-a.klein,a.neben{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-a.klein{color:inherit}
-#start .oben [data-sicht-knopf]{margin-right:auto}
-@media(max-width:560px){#start .oben .klein{width:min-content;padding:4px 10px;font-size:16px;line-height:1.05}}
-@media(max-width:360px){#start .oben .klein{padding:4px 7px;font-size:15px}}
-.neben:hover{background:#586675}
+.screen{position:fixed;left:0;right:0;top:0;bottom:0;background:linear-gradient(var(--sky1),var(--sky2) 62%)}
+.small{background:var(--white);border-radius:9px;min-height:44px;padding:6px 14px;font-size:17px;box-shadow:0 2px 0 #14202b40}
+.small:hover{background:#fff6cf}
+.large{background:var(--yellow);color:var(--ink);border-radius:12px;min-height:60px;padding:10px 26px;font-size:24px;line-height:1.1;box-shadow:inset 0 0 0 3px var(--yellow),inset 0 0 0 6px var(--ink)}
+.large:hover{background:#ffe066}
+.large:active,.small:active{transform:translateY(2px)}
+.secondary{background:var(--asphalt2);color:#fff;border-radius:12px;min-height:52px;padding:10px 20px;font-size:19px}
+a.small,a.secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.small{color:inherit}
+#start .top [data-view-button]{margin-right:auto}
+@media(max-width:560px){#start .top .small{width:min-content;padding:4px 10px;font-size:16px;line-height:1.05}}
+@media(max-width:360px){#start .top .small{padding:4px 7px;font-size:15px}}
+.secondary:hover{background:#586675}
 
 /* ---------- Start ---------- */
 #start{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
-#start .oben{flex:none;position:relative;padding:max(10px,env(safe-area-inset-top)) 16px 0;display:grid;justify-items:center}
-#start .oben div:first-child{justify-self:stretch;display:flex;justify-content:space-between;gap:8px}
-.ortsschild{position:relative;margin-top:44px;background:var(--gelb);border-radius:14px;padding:16px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--gelb),inset 0 0 0 8px var(--tinte)}
-.ortsschild::before,.ortsschild::after{content:"";position:absolute;top:100%;width:10px;height:90px;background:#8d99a3}
-.ortsschild::before{left:15%}.ortsschild::after{right:15%}
+#start .top{flex:none;position:relative;padding:max(10px,env(safe-area-inset-top)) 16px 0;display:grid;justify-items:center}
+#start .top div:first-child{justify-self:stretch;display:flex;justify-content:space-between;gap:8px}
+.townSign{position:relative;margin-top:44px;background:var(--yellow);border-radius:14px;padding:16px 26px 14px;text-align:center;box-shadow:inset 0 0 0 4px var(--yellow),inset 0 0 0 8px var(--ink)}
+.townSign::before,.townSign::after{content:"";position:absolute;top:100%;width:10px;height:90px;background:#8d99a3}
+.townSign::before{left:15%}.townSign::after{right:15%}
 h1{font-size:clamp(42px,12.5vw,76px);line-height:1;letter-spacing:-.01em}
-.ortsschild p{font-size:clamp(17px,4.6vw,23px);margin-top:4px}
-#moeweStart{position:absolute;right:20px;bottom:calc(100% - 7px);width:96px;height:96px}
-#streckeStart{display:block;width:100%;height:92px;margin-top:6px;position:relative}
-#einst{position:relative;flex:1 0 auto;background:var(--asphalt);color:#fff;border-top:5px solid var(--weiss);padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
-.felder{max-width:900px;margin:auto;display:grid;gap:16px 34px}
+.townSign p{font-size:clamp(17px,4.6vw,23px);margin-top:4px}
+#startSeagull{position:absolute;right:20px;bottom:calc(100% - 7px);width:96px;height:96px}
+#startRoute{display:block;width:100%;height:92px;margin-top:6px;position:relative}
+#settings{position:relative;flex:1 0 auto;background:var(--asphalt);color:#fff;border-top:5px solid var(--white);padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
+.fields{max-width:900px;margin:auto;display:grid;gap:16px 34px}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{padding:0 0 8px;font-size:19px}
-.reihe{display:flex;gap:8px;flex-wrap:wrap}
-.wahl{position:relative;flex:1 1 0;display:grid;min-width:max-content}
-.wahl input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.wahl span{display:grid;place-items:center;text-align:center;min-height:54px;padding:8px 12px;border-radius:10px;background:var(--asphalt2);font-size:19px;line-height:1.1}
-.wahl input:checked+span{background:var(--blau);box-shadow:inset 0 0 0 3px var(--blau),inset 0 0 0 5px #fff}
-.wahl input:focus-visible+span{outline:4px solid var(--gelb);outline-offset:2px}
-.namen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.namen label{display:flex;align-items:center;gap:6px;min-width:0}
-.namen canvas{width:50px;height:50px;flex:none}
-.namen input{width:100%;min-width:0;height:52px;border:0;border-radius:10px;background:#fff;color:var(--tinte);padding:0 10px;font-size:20px}
-.schalter{display:flex;align-items:center;gap:14px;min-height:48px;font-size:20px;cursor:pointer}
-.schalter input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:58px;height:34px;border-radius:17px;background:#7d8993;position:relative;cursor:pointer}
-.schalter input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}
-.schalter input:checked{background:#3f9e55}
-.schalter input:checked::after{transform:translateX(24px)}
-.tipp{font-size:17px;line-height:1.35;color:#dbe4ea;margin:4px 0 10px;max-width:46ch}
-.tipp.achtung{color:#ffd9a6}
-#los{position:sticky;bottom:0;z-index:2;background:var(--asphalt);padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;justify-content:center;gap:10px;box-shadow:0 -8px 14px #333d47}
-#los .gross{flex:1 1 auto;max-width:440px}
-@media(min-width:700px){.felder{grid-template-columns:1fr 1fr}#autoFeld{grid-row:span 2}}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.choice{position:relative;flex:1 1 0;display:grid;min-width:max-content}
+.choice input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice span{display:grid;place-items:center;text-align:center;min-height:54px;padding:8px 12px;border-radius:10px;background:var(--asphalt2);font-size:19px;line-height:1.1}
+.choice input:checked+span{background:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff}
+.choice input:focus-visible+span{outline:4px solid var(--yellow);outline-offset:2px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names label{display:flex;align-items:center;gap:6px;min-width:0}
+.names canvas{width:50px;height:50px;flex:none}
+.names input{width:100%;min-width:0;height:52px;border:0;border-radius:10px;background:#fff;color:var(--ink);padding:0 10px;font-size:20px}
+.switch{display:flex;align-items:center;gap:14px;min-height:48px;font-size:20px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:58px;height:34px;border-radius:17px;background:#7d8993;position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}
+.switch input:checked{background:#3f9e55}
+.switch input:checked::after{transform:translateX(24px)}
+.hint{font-size:17px;line-height:1.35;color:#dbe4ea;margin:4px 0 10px;max-width:46ch}
+.hint.warning{color:#ffd9a6}
+#startBar{position:sticky;bottom:0;z-index:2;background:var(--asphalt);padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;justify-content:center;gap:10px;box-shadow:0 -8px 14px #333d47}
+#startBar .large{flex:1 1 auto;max-width:440px}
+@media(min-width:700px){.fields{grid-template-columns:1fr 1fr}#carField{grid-row:span 2}}
 
-/* ---------- Spiel ---------- */
-#spiel{display:flex;flex-direction:column;overflow:hidden}
-.kopf{flex:none;position:relative;z-index:4;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
-.kopf div{display:flex;gap:8px}
-#frage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;width:100%;max-width:1060px;margin:auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
-#auftakt{flex:none;display:flex;align-items:flex-end;min-height:66px;padding:6px 96px 8px 4px;font-size:clamp(23px,6.4vw,38px);line-height:1.05}
-#moewe{position:absolute;z-index:3;right:20px;top:-8px;width:78px;height:78px;cursor:pointer}
-#sonder{flex:none;background:var(--orange);border-radius:9px;margin:0 0 8px;padding:8px 14px;font-size:clamp(17px,4.5vw,23px);line-height:1.15;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 0 4px var(--tinte)}
-#schilder{flex:1 1 auto;min-height:0;position:relative;display:grid;grid-template-rows:1fr 1fr;gap:20px;max-height:520px;padding-bottom:14px}
-#schilder::before,#schilder::after{content:"";position:absolute;top:20px;bottom:-700px;width:11px;background:linear-gradient(90deg,#7b8892,#b4c0c8 45%,#7b8892)}
-#schilder::before{left:14%}#schilder::after{right:14%}
-.schild{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:0;text-align:left;border-radius:14px;padding:12px 18px 12px 16px;transition:opacity .2s,transform .12s}
-.schild.a{background:var(--blau);color:#fff;box-shadow:inset 0 0 0 4px var(--blau),inset 0 0 0 7px #fff,0 5px 0 #0003}
-.schild.b{background:var(--gelb);color:var(--tinte);box-shadow:inset 0 0 0 4px var(--gelb),inset 0 0 0 7px var(--tinte),0 5px 0 #0003}
-.schild:not(:disabled):hover{transform:scale(1.012)}
-.schild:not(:disabled):active{transform:scale(.98)}
-.schild:disabled{cursor:default;opacity:1}
-.schild.weg{opacity:.5}
-.schild b{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:9px;font-size:clamp(24px,6vw,36px)}
-.schild.a b{background:#fff;color:var(--blau)}.schild.b b{background:var(--tinte);color:var(--gelb)}
-.schild .text{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;line-height:1.14;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-#schilder.ganz .text{overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
-.schild .text span{min-width:0;max-width:100%}
-.marken{position:absolute;right:18px;bottom:-21px;display:flex;gap:4px;z-index:2}
-.marken canvas{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--tinte);animation:plopp .25s both}
-.marken .freund{display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:99px;background:#fff;color:#14202b;box-shadow:0 0 0 3px var(--tinte);font:800 16px/1 "Avenir Next","Trebuchet MS",system-ui,sans-serif;animation:plopp .25s both}
-.marken .freund .bild{width:30px;height:30px;background-size:800% 100%}
-.marken.viele{left:12px;flex-wrap:wrap;justify-content:flex-end}
-.marken canvas.tipp1{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--fokus)}
-@keyframes plopp{from{transform:scale(.2)}60%{transform:scale(1.18)}}
-#strecke{flex:none;display:block;width:100%;height:clamp(70px,14vh,150px);position:relative;z-index:1}
-#tafel{flex:none;position:relative;z-index:2;background:var(--asphalt);color:#fff;border-top:5px solid var(--weiss);padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;justify-content:center}
-.tafelInnen{width:100%;max-width:1032px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.ansage{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.ansage canvas{flex:none;width:56px;height:56px;background:#fff;border-radius:50%}
-.ansage h2{font-size:clamp(21px,5.6vw,30px);line-height:1.08;overflow-wrap:anywhere}
-.ansage p{font-size:clamp(17px,4.6vw,21px);line-height:1.2;color:#dbe4ea;margin-top:3px;overflow-wrap:anywhere}
-.knoepfe{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.knoepfe .gross{flex:1}
-.knoepfe .neben{min-height:46px;font-size:17px;padding:6px 14px}
-#zaehler{font-size:17px;color:#dbe4ea;white-space:nowrap}
-.wurf #schilder .schild{animation:wurf .62s cubic-bezier(.2,1.25,.45,1) both}
-.wurf #schilder .schild.b{animation-delay:.2s}
-.wurf #sonder{animation:wurf .5s .35s cubic-bezier(.2,1.25,.45,1) both}
-@keyframes wurf{0%{transform:translate(34%,-120px) scale(.06) rotate(-200deg);opacity:0}15%{opacity:1}100%{transform:none}}
+/* ---------- Game ---------- */
+#game{display:flex;flex-direction:column;overflow:hidden}
+.header{flex:none;position:relative;z-index:4;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.header div{display:flex;gap:8px}
+#question{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;width:100%;max-width:1060px;margin:auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+#lead{flex:none;display:flex;align-items:flex-end;min-height:66px;padding:6px 96px 8px 4px;font-size:clamp(23px,6.4vw,38px);line-height:1.05}
+#seagull{position:absolute;z-index:3;right:20px;top:-8px;width:78px;height:78px;cursor:pointer}
+#special{flex:none;background:var(--orange);border-radius:9px;margin:0 0 8px;padding:8px 14px;font-size:clamp(17px,4.5vw,23px);line-height:1.15;box-shadow:inset 0 0 0 2px var(--orange),inset 0 0 0 4px var(--ink)}
+#signs{flex:1 1 auto;min-height:0;position:relative;display:grid;grid-template-rows:1fr 1fr;gap:20px;max-height:520px;padding-bottom:14px}
+#signs::before,#signs::after{content:"";position:absolute;top:20px;bottom:-700px;width:11px;background:linear-gradient(90deg,#7b8892,#b4c0c8 45%,#7b8892)}
+#signs::before{left:14%}#signs::after{right:14%}
+.sign{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:0;text-align:left;border-radius:14px;padding:12px 18px 12px 16px;transition:opacity .2s,transform .12s}
+.sign.a{background:var(--blue);color:#fff;box-shadow:inset 0 0 0 4px var(--blue),inset 0 0 0 7px #fff,0 5px 0 #0003}
+.sign.b{background:var(--yellow);color:var(--ink);box-shadow:inset 0 0 0 4px var(--yellow),inset 0 0 0 7px var(--ink),0 5px 0 #0003}
+.sign:not(:disabled):hover{transform:scale(1.012)}
+.sign:not(:disabled):active{transform:scale(.98)}
+.sign:disabled{cursor:default;opacity:1}
+.sign.faded{opacity:.5}
+.sign b{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:9px;font-size:clamp(24px,6vw,36px)}
+.sign.a b{background:#fff;color:var(--blue)}.sign.b b{background:var(--ink);color:var(--yellow)}
+.sign .text{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;line-height:1.14;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+#signs.wholeWords .text{overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+.sign .text span{min-width:0;max-width:100%}
+.markers{position:absolute;right:18px;bottom:-21px;display:flex;gap:4px;z-index:2}
+.markers canvas{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--ink);animation:pop .25s both}
+.markers .friend{display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:99px;background:#fff;color:#14202b;box-shadow:0 0 0 3px var(--ink);font:800 16px/1 "Avenir Next","Trebuchet MS",system-ui,sans-serif;animation:pop .25s both}
+.markers .friend .avatar{width:30px;height:30px;background-size:800% 100%}
+.markers.many{left:12px;flex-wrap:wrap;justify-content:flex-end}
+.markers canvas.guess{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--focus)}
+@keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.18)}}
+#route{flex:none;display:block;width:100%;height:clamp(70px,14vh,150px);position:relative;z-index:1}
+#panel{flex:none;position:relative;z-index:2;background:var(--asphalt);color:#fff;border-top:5px solid var(--white);padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;justify-content:center}
+.panelInner{width:100%;max-width:1032px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.announcement{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.announcement canvas{flex:none;width:56px;height:56px;background:#fff;border-radius:50%}
+.announcement h2{font-size:clamp(21px,5.6vw,30px);line-height:1.08;overflow-wrap:anywhere}
+.announcement p{font-size:clamp(17px,4.6vw,21px);line-height:1.2;color:#dbe4ea;margin-top:3px;overflow-wrap:anywhere}
+.buttons{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.buttons .large{flex:1}
+.buttons .secondary{min-height:46px;font-size:17px;padding:6px 14px}
+#counter{font-size:17px;color:#dbe4ea;white-space:nowrap}
+.throwing #signs .sign{animation:throw .62s cubic-bezier(.2,1.25,.45,1) both}
+.throwing #signs .sign.b{animation-delay:.2s}
+.throwing #special{animation:throw .5s .35s cubic-bezier(.2,1.25,.45,1) both}
+@keyframes throw{0%{transform:translate(34%,-120px) scale(.06) rotate(-200deg);opacity:0}15%{opacity:1}100%{transform:none}}
 @media(orientation:landscape) and (min-width:540px){
-  #schilder{grid-template:1fr/1fr 1fr;gap:22px;max-height:330px}
-  #schilder::before{left:23%}#schilder::after{right:23%}
-  .tafelInnen{flex-direction:row;align-items:center;min-height:74px;gap:18px}
-  .knoepfe{flex:none}
-  .ansage{flex:1}
-  #auftakt{justify-content:center;padding-left:96px;font-size:clamp(22px,4.4vw,40px)}
+  #signs{grid-template:1fr/1fr 1fr;gap:22px;max-height:330px}
+  #signs::before{left:23%}#signs::after{right:23%}
+  .panelInner{flex-direction:row;align-items:center;min-height:74px;gap:18px}
+  .buttons{flex:none}
+  .announcement{flex:1}
+  #lead{justify-content:center;padding-left:96px;font-size:clamp(22px,4.4vw,40px)}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:480px){
-  #auftakt{position:absolute;left:96px;right:230px;bottom:100%;min-height:0;padding:0 0 9px;font-size:clamp(18px,3.4vw,25px);z-index:5;pointer-events:none}
-  #frage{padding-top:14px}
-  #moewe{width:66px;height:66px;top:-46px;right:calc(50% - 33px);display:none}
-  #schilder{padding-bottom:12px}
-  .schild{padding:9px 14px 9px 12px;gap:10px}
-  .schild b{font-size:22px}
-  .marken canvas{width:42px;height:42px}.marken{bottom:-14px}
-  #strecke{height:56px}
-  #tafel{padding-top:7px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
-  .tafelInnen{min-height:62px}
-  .ansage canvas{width:48px;height:48px}
-  .ansage h2{font-size:20px}.ansage p{font-size:17px}
-  #sonder{font-size:17px;padding:6px 12px;margin-bottom:8px}
+  #lead{position:absolute;left:96px;right:230px;bottom:100%;min-height:0;padding:0 0 9px;font-size:clamp(18px,3.4vw,25px);z-index:5;pointer-events:none}
+  #question{padding-top:14px}
+  #seagull{width:66px;height:66px;top:-46px;right:calc(50% - 33px);display:none}
+  #signs{padding-bottom:12px}
+  .sign{padding:9px 14px 9px 12px;gap:10px}
+  .sign b{font-size:22px}
+  .markers canvas{width:42px;height:42px}.markers{bottom:-14px}
+  #route{height:56px}
+  #panel{padding-top:7px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+  .panelInner{min-height:62px}
+  .announcement canvas{width:48px;height:48px}
+  .announcement h2{font-size:20px}.announcement p{font-size:17px}
+  #special{font-size:17px;padding:6px 12px;margin-bottom:8px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:350px){
-  #strecke{height:42px}#frage{padding-top:8px}#tafel{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}.tafelInnen{min-height:54px}
-  .ansage h2{font-size:18px}.ansage p{font-size:16px;line-height:1.1}.knoepfe .gross{min-height:50px;font-size:20px}
+  #route{height:42px}#question{padding-top:8px}#panel{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}.panelInner{min-height:54px}
+  .announcement h2{font-size:18px}.announcement p{font-size:16px;line-height:1.1}.buttons .large{min-height:50px;font-size:20px}
 }
-@media(max-width:360px){.ansage{gap:9px}.marken canvas{width:40px;height:40px}.ansage canvas{width:46px;height:46px}.ansage h2{font-size:20px}.ansage p{font-size:16px;line-height:1.15}.klein{padding:6px 10px;font-size:16px}.schild{padding:10px 14px 10px 12px;gap:10px}#auftakt{min-height:52px}#moewe{width:62px;height:62px;top:-4px}}
+@media(max-width:360px){.announcement{gap:9px}.markers canvas{width:40px;height:40px}.announcement canvas{width:46px;height:46px}.announcement h2{font-size:20px}.announcement p{font-size:16px;line-height:1.15}.small{padding:6px 10px;font-size:16px}.sign{padding:10px 14px 10px 12px;gap:10px}#lead{min-height:52px}#seagull{width:62px;height:62px;top:-4px}}
 
-/* ---------- Ich-Sicht ---------- Die Szene liegt hinter den Schildern. #strecke zeigt dann Armaturenbrett oder Strandkorbtisch mit den eigenen Händen. */
-#ich{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
-:root[data-sicht=ich] #ich{display:block}
-[data-sicht=ich] #schilder::before,[data-sicht=ich] #schilder::after{content:none}
-[data-sicht=ich] #frage{flex:0 1 auto;margin:0 auto;z-index:2}
-[data-sicht=ich] #schilder{flex:0 1 40vh}
-[data-sicht=ich] #strecke{flex:1 0 clamp(70px,14vh,150px);height:auto;min-height:0;pointer-events:none}
-[data-sicht=ich] #auftakt{align-self:flex-start;align-items:center;min-height:0;margin:10px 0;padding:7px 14px;border-radius:9px;background:var(--weiss);max-width:calc(100% - 96px);box-shadow:0 2px 0 #14202b40;white-space:nowrap}
-[data-sicht=ich] #tafel{background:#262e36;border-top-color:#66737f}
-[data-sicht=ich][data-szene=korb] #tafel{background:#1b476c;border-top-color:#d2a35c}
-[data-sicht=ich][data-szene=korb] #tafel .neben{background:#3a6489}
-.kopf .klein{line-height:1.05}
-@media(max-width:460px){.kopf .klein{width:min-content;padding:4px 10px;font-size:16px}}
-@media(max-width:360px){.kopf .klein{padding:4px 7px;font-size:15px}[data-sicht=ich] #auftakt{font-size:20px;padding:5px 10px;margin:7px 0}}
+/* ---------- First-person view ---------- The scene lies behind the signs. #route then shows the dashboard or the beach chair table with your own hands. */
+#firstPerson{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+:root[data-view=first] #firstPerson{display:block}
+[data-view=first] #signs::before,[data-view=first] #signs::after{content:none}
+[data-view=first] #question{flex:0 1 auto;margin:0 auto;z-index:2}
+[data-view=first] #signs{flex:0 1 40vh}
+[data-view=first] #route{flex:1 0 clamp(70px,14vh,150px);height:auto;min-height:0;pointer-events:none}
+[data-view=first] #lead{align-self:flex-start;align-items:center;min-height:0;margin:10px 0;padding:7px 14px;border-radius:9px;background:var(--white);max-width:calc(100% - 96px);box-shadow:0 2px 0 #14202b40;white-space:nowrap}
+[data-view=first] #panel{background:#262e36;border-top-color:#66737f}
+[data-view=first][data-scene=beach] #panel{background:#1b476c;border-top-color:#d2a35c}
+[data-view=first][data-scene=beach] #panel .secondary{background:#3a6489}
+.header .small{line-height:1.05}
+@media(max-width:460px){.header .small{width:min-content;padding:4px 10px;font-size:16px}}
+@media(max-width:360px){.header .small{padding:4px 7px;font-size:15px}[data-view=first] #lead{font-size:20px;padding:5px 10px;margin:7px 0}}
 @media(orientation:landscape) and (min-width:540px){
-  [data-sicht=ich] #auftakt{align-self:center}
-  [data-sicht=ich] #schilder{flex-basis:clamp(150px,32vh,300px)}
+  [data-view=first] #lead{align-self:center}
+  [data-view=first] #signs{flex-basis:clamp(150px,32vh,300px)}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:480px){
-  .kopf .klein{width:min-content;padding:4px 10px;font-size:16px}
-  #auftakt{right:286px}
-  [data-sicht=ich] #auftakt{width:max-content;max-width:none;margin:0 auto 5px;padding:6px 12px}
-  [data-sicht=ich] #schilder{flex-basis:47vh}
-  [data-sicht=ich] #strecke{flex-basis:56px}
+  .header .small{width:min-content;padding:4px 10px;font-size:16px}
+  #lead{right:286px}
+  [data-view=first] #lead{width:max-content;max-width:none;margin:0 auto 5px;padding:6px 12px}
+  [data-view=first] #signs{flex-basis:47vh}
+  [data-view=first] #route{flex-basis:56px}
 }
-@media(orientation:landscape) and (min-width:540px) and (max-height:350px){[data-sicht=ich] #strecke{flex-basis:42px}}
+@media(orientation:landscape) and (min-width:540px) and (max-height:350px){[data-view=first] #route{flex-basis:42px}}
 
-/* ---------- Auswertung ---------- */
-#ende{overflow-y:auto;background:var(--asphalt);color:#fff}
-#bild{display:block;width:100%;height:210px;background:linear-gradient(#7cc6ea,#fdf0d2)}
-.urkunde{max-width:720px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
-.urkunde h2{font-size:clamp(30px,8.4vw,50px);line-height:1.02;color:var(--gelb);text-wrap:balance}
-.urkunde .satz{font-size:clamp(19px,5vw,24px);line-height:1.3}
-#zahlen{display:grid;gap:12px;margin:0;padding:0;list-style:none;font-size:19px;line-height:1.25}
-.balken{height:16px;border-radius:8px;background:#1f272e;margin-top:6px;overflow:hidden}
-.balken i{display:block;height:100%;border-radius:8px;background:var(--gelb)}
+/* ---------- Results ---------- */
+#end{overflow-y:auto;background:var(--asphalt);color:#fff}
+#picture{display:block;width:100%;height:210px;background:linear-gradient(#7cc6ea,#fdf0d2)}
+.certificate{max-width:720px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.certificate h2{font-size:clamp(30px,8.4vw,50px);line-height:1.02;color:var(--yellow);text-wrap:balance}
+.certificate .sentence{font-size:clamp(19px,5vw,24px);line-height:1.3}
+#stats{display:grid;gap:12px;margin:0;padding:0;list-style:none;font-size:19px;line-height:1.25}
+.bar{height:16px;border-radius:8px;background:#1f272e;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--yellow)}
 .moment{font-size:18px;line-height:1.35;color:#dbe4ea}
 .moment strong{color:#fff}
-#ende .knoepfe{flex-wrap:wrap;justify-content:flex-start}
-#ende .knoepfe .gross{flex:1 1 220px}
+#end .buttons{flex-wrap:wrap;justify-content:flex-start}
+#end .buttons .large{flex:1 1 220px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<section class="schirm" id="start">
-  <div class="oben">
-    <div><a class="klein" href="../index.html">Alle Spiele</a><button class="klein" data-sicht-knopf></button><button class="klein" data-ton></button></div>
-    <div class="ortsschild">
-      <canvas id="moeweStart" aria-hidden="true"></canvas>
+<section class="screen" id="start">
+  <div class="top">
+    <div><a class="small" href="../index.html">Alle Spiele</a><button class="small" data-view-button></button><button class="small" data-sound></button></div>
+    <div class="townSign">
+      <canvas id="startSeagull" aria-hidden="true"></canvas>
       <h1>Zwickmöwe</h1>
       <p>Würdest du eher …?</p>
     </div>
   </div>
-  <canvas id="streckeStart" aria-hidden="true"></canvas>
-  <form id="einst" autocomplete="off">
-    <div class="felder">
-      <fieldset><legend>Wo seid ihr?</legend><div class="reihe">
-        <label class="wahl"><input type="radio" name="bereich" value="fahrt"><span>Auf der Fahrt</span></label>
-        <label class="wahl"><input type="radio" name="bereich" value="fehmarn"><span>Auf Fehmarn</span></label>
-        <label class="wahl"><input type="radio" name="bereich" value="gemischt"><span>Alles gemischt</span></label>
+  <canvas id="startRoute" aria-hidden="true"></canvas>
+  <form id="settings" autocomplete="off">
+    <div class="fields">
+      <fieldset><legend>Wo seid ihr?</legend><div class="row">
+        <label class="choice"><input type="radio" name="area" value="drive"><span>Auf der Fahrt</span></label>
+        <label class="choice"><input type="radio" name="area" value="fehmarn"><span>Auf Fehmarn</span></label>
+        <label class="choice"><input type="radio" name="area" value="mixed"><span>Alles gemischt</span></label>
       </div></fieldset>
-      <fieldset><legend>Wie spielt ihr?</legend><div class="reihe">
-        <label class="wahl"><input type="radio" name="modus" value="beide"><span>Beide antworten</span></label>
-        <label class="wahl"><input type="radio" name="modus" value="rate"><span>Rate den anderen</span></label>
+      <fieldset><legend>Wie spielt ihr?</legend><div class="row">
+        <label class="choice"><input type="radio" name="mode" value="both"><span>Beide antworten</span></label>
+        <label class="choice"><input type="radio" name="mode" value="guess"><span>Rate den anderen</span></label>
       </div></fieldset>
-      <fieldset><legend>Wer spielt mit?</legend><div class="namen">
-        <label><canvas data-figur="0" aria-hidden="true"></canvas><input id="name0" maxlength="14" aria-label="Name von Spieler 1" enterkeyhint="done"></label>
-        <label><canvas data-figur="1" aria-hidden="true"></canvas><input id="name1" maxlength="14" aria-label="Name von Spieler 2" enterkeyhint="done"></label>
+      <fieldset><legend>Wer spielt mit?</legend><div class="names">
+        <label><canvas data-character="0" aria-hidden="true"></canvas><input id="name0" maxlength="14" aria-label="Name von Spieler 1" enterkeyhint="done"></label>
+        <label><canvas data-character="1" aria-hidden="true"></canvas><input id="name1" maxlength="14" aria-label="Name von Spieler 2" enterkeyhint="done"></label>
       </div></fieldset>
-      <fieldset id="autoFeld">
-        <label class="schalter"><input type="checkbox" id="vorlesen">Vorlesemodus fürs Auto</label>
-        <p class="tipp" id="vorlesenText"></p>
-        <div id="handyFeld"><p class="tipp">Wer hält das Handy und liest vor?</p><div class="reihe">
-          <label class="wahl"><input type="radio" name="handy" value="0"><span id="handy0"></span></label>
-          <label class="wahl"><input type="radio" name="handy" value="1"><span id="handy1"></span></label>
+      <fieldset id="carField">
+        <label class="switch"><input type="checkbox" id="readAloud">Vorlesemodus fürs Auto</label>
+        <p class="hint" id="readAloudText"></p>
+        <div id="phoneField"><p class="hint">Wer hält das Handy und liest vor?</p><div class="row">
+          <label class="choice"><input type="radio" name="phone" value="0"><span id="phone0"></span></label>
+          <label class="choice"><input type="radio" name="phone" value="1"><span id="phone1"></span></label>
         </div></div>
       </fieldset>
-      <fieldset><legend>Wie lang ist die Reise?</legend><div class="reihe">
-        <label class="wahl"><input type="radio" name="strecke" value="10"><span>10 Fragen</span></label>
-        <label class="wahl"><input type="radio" name="strecke" value="20"><span>20 Fragen</span></label>
-        <label class="wahl"><input type="radio" name="strecke" value="40"><span>40 Fragen</span></label>
+      <fieldset><legend>Wie lang ist die Reise?</legend><div class="row">
+        <label class="choice"><input type="radio" name="tripLength" value="10"><span>10 Fragen</span></label>
+        <label class="choice"><input type="radio" name="tripLength" value="20"><span>20 Fragen</span></label>
+        <label class="choice"><input type="radio" name="tripLength" value="40"><span>40 Fragen</span></label>
       </div></fieldset>
       <fieldset>
-        <label class="schalter" id="selbstFeld" hidden><input type="checkbox" id="selbst">Handy liest jede Frage vor</label>
-        <p class="tipp" id="vorrat"></p>
+        <label class="switch" id="autoReadField" hidden><input type="checkbox" id="autoRead">Handy liest jede Frage vor</label>
+        <p class="hint" id="remaining"></p>
       </fieldset>
     </div>
   </form>
-  <div id="los"><button class="neben" id="neu" hidden>Neue Reise</button><button class="gross" id="losfahren">Losfahren</button><button class="neben" id="bZusammen" hidden>Jeder am eigenen Gerät</button></div>
+  <div id="startBar"><button class="secondary" id="newTrip" hidden>Neue Reise</button><button class="large" id="setOff">Losfahren</button><button class="secondary" id="bMultiplayer" hidden>Jeder am eigenen Gerät</button></div>
 </section>
 
-<section class="schirm" id="spiel" hidden>
-  <canvas id="ich" aria-hidden="true"></canvas>
-  <div class="kopf"><button class="klein" id="menue">Menü</button><div><button class="klein" data-sicht-knopf></button><button class="klein" id="sprich" hidden>Vorlesen</button><button class="klein" data-ton></button></div></div>
-  <div id="frage">
-    <p id="auftakt">Würdest du eher …</p>
-    <canvas id="moewe" aria-hidden="true"></canvas>
-    <p id="sonder" hidden></p>
-    <div id="schilder">
-      <button class="schild a" id="wahlA"><b>A</b><span class="text"><span></span></span><span class="marken"></span></button>
-      <button class="schild b" id="wahlB"><b>B</b><span class="text"><span></span></span><span class="marken"></span></button>
+<section class="screen" id="game" hidden>
+  <canvas id="firstPerson" aria-hidden="true"></canvas>
+  <div class="header"><button class="small" id="menu">Menü</button><div><button class="small" data-view-button></button><button class="small" id="speak" hidden>Vorlesen</button><button class="small" data-sound></button></div></div>
+  <div id="question">
+    <p id="lead">Würdest du eher …</p>
+    <canvas id="seagull" aria-hidden="true"></canvas>
+    <p id="special" hidden></p>
+    <div id="signs">
+      <button class="sign a" id="choiceA"><b>A</b><span class="text"><span></span></span><span class="markers"></span></button>
+      <button class="sign b" id="choiceB"><b>B</b><span class="text"><span></span></span><span class="markers"></span></button>
     </div>
   </div>
-  <canvas id="strecke" role="img" aria-label="Reise-Fortschritt"></canvas>
-  <div id="tafel"><div class="tafelInnen">
-    <div class="ansage" aria-live="polite"><canvas id="dran" aria-hidden="true"></canvas><div><h2 id="titel"></h2><p id="unter"></p></div></div>
-    <div class="knoepfe"><button class="neben" id="zurueck"></button><span id="zaehler"></span><button class="gross" id="weiter" hidden></button></div>
+  <canvas id="route" role="img" aria-label="Reise-Fortschritt"></canvas>
+  <div id="panel"><div class="panelInner">
+    <div class="announcement" aria-live="polite"><canvas id="turn" aria-hidden="true"></canvas><div><h2 id="title"></h2><p id="subtitle"></p></div></div>
+    <div class="buttons"><button class="secondary" id="back"></button><span id="counter"></span><button class="large" id="next" hidden></button></div>
   </div></div>
 </section>
 
-<section class="schirm" id="ende" hidden>
-  <canvas id="bild" aria-hidden="true"></canvas>
-  <div class="urkunde">
-    <p class="satz" id="endeOben"></p>
-    <h2 id="endeTitel"></h2>
-    <p class="satz" id="endeSatz"></p>
-    <ul id="zahlen"></ul>
-    <p class="moment" id="einig" hidden></p>
-    <p class="moment" id="uneinig" hidden></p>
-    <p class="moment" id="fakt"></p>
-    <div class="knoepfe"><button class="gross" id="weiterspielen">Weiterspielen</button><button class="neben" id="endeNeu">Neue Reise</button><button class="neben" id="endeMenue">Menü</button><button class="neben" data-sicht-knopf></button><a class="neben" href="../index.html">Alle Spiele</a></div>
+<section class="screen" id="end" hidden>
+  <canvas id="picture" aria-hidden="true"></canvas>
+  <div class="certificate">
+    <p class="sentence" id="endIntro"></p>
+    <h2 id="endTitle"></h2>
+    <p class="sentence" id="endSentence"></p>
+    <ul id="stats"></ul>
+    <p class="moment" id="agreed" hidden></p>
+    <p class="moment" id="disagreed" hidden></p>
+    <p class="moment" id="fact"></p>
+    <div class="buttons"><button class="large" id="keepPlaying">Weiterspielen</button><button class="secondary" id="endNewTrip">Neue Reise</button><button class="secondary" id="endMenu">Menü</button><button class="secondary" data-view-button></button><a class="secondary" href="../index.html">Alle Spiele</a></div>
   </div>
 </section>
 
 <script>
 "use strict";
-/*<LOGIK>*/
+/*<LOGIC>*/
 /* ╔══════════════════════════════════════════════════════════════════════╗
-   ║  UNSERE FRAGEN – hier könnt ihr eigene dazuschreiben                   ║
+   ║  OUR QUESTIONS – this is where you can add your own                    ║
    ╚══════════════════════════════════════════════════════════════════════╝
-   Jede Zeile ist eine Frage mit zwei Seiten. Davor denkt ihr euch "Würdest du eher ...":
+   Every line is one question with two sides. Imagine "Würdest du eher ..." in front of it:
 
      ["ein Eis essen", "eine Waffel essen"],
 
-   Wichtig: beide Seiten in Anführungszeichen, ein Komma dazwischen, ein Komma ans Zeilenende.
-   Höchstens etwa 60 Zeichen pro Seite. Für Anführungszeichen im Text „so“ schreiben. */
-const FRAGEN = {
+   Important: both sides in quotation marks, a comma in between, a comma at the end of the line.
+   At most about 60 characters per side. For quotation marks inside the text write „so“. */
+const QUESTIONS = {
 
-  // ---------- AUF DER FAHRT ----------
-  fahrt: [
+  // ---------- ON THE DRIVE ----------
+  drive: [
     ["mit einem Auto fahren, das bei jedem Bremsen pupst", "mit einem Auto fahren, das bei jedem Blinken rülpst"],
     ["in einem rollenden Baumhaus reisen", "in einem rollenden Bällebad reisen"],
     ["in einem Stau stehen, in dem alle zusammen singen", "freie Fahrt haben, aber im Radio läuft nur Blockflöte"],
@@ -378,7 +378,7 @@ const FRAGEN = {
     ["die Gedanken von Pommes hören können", "die Gedanken von Ampeln hören können"],
   ],
 
-  // ---------- AUF FEHMARN ----------
+  // ---------- ON FEHMARN ----------
   fehmarn: [
     ["ein Fischbrötchen mit Schokosoße essen", "ein Vanilleeis mit sauren Gurken essen"],
     ["eine Möwe als Wecker haben", "einen Krebs als Friseur haben"],
@@ -455,135 +455,135 @@ const FRAGEN = {
   ],
 };
 
-/* SONDERWÜRFE tauchen ab und zu auf.
-   art "extra":     kommt zu einer normalen Frage dazu.
-   art "eigen":     statt einer Frage. {wer} wird durch einen Namen ersetzt.
-   art "bewegung":  zum Zappeln, erscheint nie beim Vorlesen und nie auf der Fahrt.
-   Alles bei "extra" und "eigen" muss auch der Fahrer mitmachen können: nur reden, nichts anfassen, nichts anschauen. */
-const SONDER = [
-  { art:"extra", text:"Begründet eure Wahl wie Piraten. Arrr!" },
-  { art:"extra", text:"Begründet flüsternd. Ein Krebs schläft!" },
-  { art:"extra", text:"Begründet wie in den Nachrichten." },
-  { art:"extra", text:"Singt eure Begründung. Schief ist schön!" },
-  { art:"extra", text:"Begründet wie eine hungrige Möwe." },
-  { art:"extra", text:"Begründet mit genau drei Wörtern." },
-  { art:"extra", text:"Begründet wie eine uralte Schildkröte." },
-  { art:"extra", text:"Begründet wie ein Roboter. Piep!" },
-  { art:"extra", text:"Begründet wie eine vornehme Königin." },
-  { art:"extra", text:"Lobt die Seite, die ihr NICHT nehmt." },
-  { art:"extra", text:"Begründet, ohne „weil“ zu sagen." },
-  { art:"extra", text:"In die Begründung muss „Fischbrötchen“." },
-  { art:"extra", text:"Erfindet eine Schlagzeile zu eurer Wahl." },
-  { art:"eigen", text:"{wer} denkt sich selbst eine Frage aus!" },
-  { art:"eigen", text:"{wer} erfindet eine Frage mit einem Tier!" },
-  { art:"eigen", text:"{wer} erfindet eine eklige Essensfrage!" },
-  { art:"eigen", text:"{wer} erfindet eine Frage über heute!" },
-  { art:"bewegung", text:"Begründet auf einem Bein!" },
-  { art:"bewegung", text:"Begründet ohne Worte, nur mit Gesten!" },
-  { art:"bewegung", text:"Begründet mit klappernden Krebsscheren-Händen!" },
+/* SPECIALS turn up every now and then.
+   kind "extra":     comes on top of a normal question.
+   kind "own":       instead of a question. {wer} (who) is replaced by a name.
+   kind "movement":  for fidgeting, never appears when reading aloud and never on the drive.
+   The driver must be able to join in with everything in "extra" and "own": only talking, touching nothing, looking at nothing. */
+const SPECIAL_TEXTS = [
+  { kind:"extra", text:"Begründet eure Wahl wie Piraten. Arrr!" },
+  { kind:"extra", text:"Begründet flüsternd. Ein Krebs schläft!" },
+  { kind:"extra", text:"Begründet wie in den Nachrichten." },
+  { kind:"extra", text:"Singt eure Begründung. Schief ist schön!" },
+  { kind:"extra", text:"Begründet wie eine hungrige Möwe." },
+  { kind:"extra", text:"Begründet mit genau drei Wörtern." },
+  { kind:"extra", text:"Begründet wie eine uralte Schildkröte." },
+  { kind:"extra", text:"Begründet wie ein Roboter. Piep!" },
+  { kind:"extra", text:"Begründet wie eine vornehme Königin." },
+  { kind:"extra", text:"Lobt die Seite, die ihr NICHT nehmt." },
+  { kind:"extra", text:"Begründet, ohne „weil“ zu sagen." },
+  { kind:"extra", text:"In die Begründung muss „Fischbrötchen“." },
+  { kind:"extra", text:"Erfindet eine Schlagzeile zu eurer Wahl." },
+  { kind:"own", text:"{wer} denkt sich selbst eine Frage aus!" },
+  { kind:"own", text:"{wer} erfindet eine Frage mit einem Tier!" },
+  { kind:"own", text:"{wer} erfindet eine eklige Essensfrage!" },
+  { kind:"own", text:"{wer} erfindet eine Frage über heute!" },
+  { kind:"movement", text:"Begründet auf einem Bein!" },
+  { kind:"movement", text:"Begründet ohne Worte, nur mit Gesten!" },
+  { kind:"movement", text:"Begründet mit klappernden Krebsscheren-Händen!" },
 ];
 
-// Echte Fakten, nachgelesen bei ostsee.de und Wikivoyage (Dezember 2026)
-const FAKTEN = [
+// Real facts, looked up at ostsee.de and Wikivoyage (December 2026)
+const FACTS = [
   "Die Fehmarnsundbrücke hat einen Spitznamen: Kleiderbügel. Schaut mal auf ihre Form!",
   "Die Fehmarnsundbrücke ist 963 Meter lang und wurde 1963 eingeweiht.",
   "Auf Fehmarn stehen fünf Leuchttürme. Auf den in Flügge kann man hinaufsteigen.",
   "Im Vogelreservat Wallnau rasten viele Zugvögel auf ihrer Reise.",
 ];
 
-const VORGABE = ["Neffe","Onkel"], BEREICHE = ["fahrt","fehmarn","gemischt"], STRECKEN = [10,20,40];
-const EIGEN = "eigen"; // Kennung einer selbst ausgedachten Frage
+const DEFAULT_NAMES = ["Neffe","Onkel"], AREAS = ["drive","fehmarn","mixed"], TRIP_LENGTHS = [10,20,40];
+const OWN = "own"; // Marks a question the players made up themselves
 
-// Fragen werden an ihrem Text erkannt. So darf man die Liste umsortieren und ergänzen, ohne den Spielstand zu stören.
-function kennung(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function baueKatalog(fragen){
-  const da=new Set(),liste=[];
-  for(const bereich of ["fahrt","fehmarn"])for(const f of (fragen[bereich]||[])){
-    if(!Array.isArray(f)||typeof f[0]!=="string"||typeof f[1]!=="string"||!f[0].trim()||!f[1].trim())continue; // Tippfehler überspringen
-    const id=kennung(f[0].trim()+"|"+f[1].trim());
-    if(!da.has(id)){da.add(id);liste.push({id,a:f[0].trim(),b:f[1].trim(),bereich})}
+// Questions are recognised by their text. So the list may be reordered and extended without upsetting the save.
+function textId(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function buildCatalog(questions){
+  const known=new Set(),list=[];
+  for(const area of ["drive","fehmarn"])for(const q of (questions[area]||[])){
+    if(!Array.isArray(q)||typeof q[0]!=="string"||typeof q[1]!=="string"||!q[0].trim()||!q[1].trim())continue; // skip typos
+    const id=textId(q[0].trim()+"|"+q[1].trim());
+    if(!known.has(id)){known.add(id);list.push({id,a:q[0].trim(),b:q[1].trim(),area})}
   }
-  return liste;
+  return list;
 }
-const KATALOG = baueKatalog(FRAGEN);
-const WUERFE = SONDER.map(s=>({...s,id:kennung(s.text)}));
-const frageMit = id=>KATALOG.find(f=>f.id===id), wurfMit = id=>WUERFE.find(s=>s.id===id);
-const topf = bereich=>KATALOG.filter(f=>bereich==="gemischt"||f.bereich===bereich);
-const wuerfeFuer = S=>WUERFE.filter(s=>s.art!=="bewegung"||(S.bereich==="fehmarn"&&!S.vorlesen));
+const CATALOG = buildCatalog(QUESTIONS);
+const SPECIALS = SPECIAL_TEXTS.map(s=>({...s,id:textId(s.text)}));
+const questionById = id=>CATALOG.find(q=>q.id===id), specialById = id=>SPECIALS.find(s=>s.id===id);
+const questionsFor = area=>CATALOG.filter(q=>area==="mixed"||q.area===area);
+const specialsFor = S=>SPECIALS.filter(s=>s.kind!=="movement"||(S.area==="fehmarn"&&!S.readAloud));
 
-// Zieht etwas Ungesehenes. Erst wenn alles aus diesem Topf dran war, geht er von vorn los.
-function zieheAus(liste,gesehen,letzte,zufall){
-  if(!liste.length)return null;
-  let offen=liste.filter(x=>!gesehen.has(x.id));
-  if(!offen.length){
-    for(const x of liste)gesehen.delete(x.id);
-    offen=liste.length>1?liste.filter(x=>x.id!==letzte):liste;
+// Draws something unseen. Only when everything in this pool has had its turn does it start over.
+function drawFrom(list,seen,last,random){
+  if(!list.length)return null;
+  let unseen=list.filter(x=>!seen.has(x.id));
+  if(!unseen.length){
+    for(const x of list)seen.delete(x.id);
+    unseen=list.length>1?list.filter(x=>x.id!==last):list;
   }
-  const x=offen[Math.min(offen.length-1,Math.floor(zufall()*offen.length))];
-  gesehen.add(x.id);return x;
+  const x=unseen[Math.min(unseen.length-1,Math.floor(random()*unseen.length))];
+  seen.add(x.id);return x;
 }
 
-/* Wer tippt wann? Eine Runde hat immer zwei Schritte.
-   wer = wessen Zug, art = "antwort" (eigene Wahl) oder "tipp" (raten, was der andere wählt).
-   Im Vorlesemodus bleibt das Handy bei einer Person. Wird die andere erraten, muss der Tipp ZUERST kommen,
-   denn deren Antwort hört man ja laut. */
-function planeSchritte(modus,vorlesen,handy,nr){
-  if(modus==="beide"){const erst=vorlesen?handy:nr%2;return [{wer:erst,art:"antwort"},{wer:1-erst,art:"antwort"}]}
-  const geheim=nr%2,rater=1-geheim,A={wer:geheim,art:"antwort"},T={wer:rater,art:"tipp"};
-  return vorlesen&&geheim!==handy?[T,A]:[A,T];
+/* Who taps when? A round always has two steps.
+   who = whose turn, kind = "answer" (own choice) or "guess" (guessing what the other one picks).
+   In read-aloud mode the phone stays with one person. If the other one is being guessed, the guess has to come FIRST,
+   because their answer is said out loud. */
+function planSteps(mode,readAloud,phone,index){
+  if(mode==="both"){const first=readAloud?phone:index%2;return [{who:first,kind:"answer"},{who:1-first,kind:"answer"}]}
+  const secret=index%2,guesser=1-secret,answer={who:secret,kind:"answer"},guess={who:guesser,kind:"guess"};
+  return readAloud&&secret!==phone?[guess,answer]:[answer,guess];
 }
-function neueReise(S){S.reise={ziel:S.strecke,angekommen:false,verlauf:[],runde:null}}
-function neueRunde(S,zufall){
-  const R=S.reise;let sonder=null,frage=null;
-  if(--S.bisSonder<=0){
-    sonder=zieheAus(wuerfeFuer(S),S.sonderGesehen,S.letzterSonder,zufall);
-    if(sonder)S.letzterSonder=sonder.id;
-    S.bisSonder=4+Math.floor(zufall()*4);
+function newTrip(S){S.trip={goal:S.tripLength,arrived:false,history:[],round:null}}
+function newRound(S,random){
+  const trip=S.trip;let special=null,question=null;
+  if(--S.untilSpecial<=0){
+    special=drawFrom(specialsFor(S),S.seenSpecials,S.lastSpecial,random);
+    if(special)S.lastSpecial=special.id;
+    S.untilSpecial=4+Math.floor(random()*4);
   }
-  if(!sonder||sonder.art!==EIGEN){frage=zieheAus(topf(S.bereich),S.gesehen,S.letzte,zufall);if(frage)S.letzte=frage.id}
-  R.runde={frage:frage?frage.id:EIGEN,sonder:sonder?sonder.id:null,wer:zufall()<.5?0:1,modus:S.modus,vorlesen:S.vorlesen,handy:S.handy,wahl:[]};
+  if(!special||special.kind!==OWN){question=drawFrom(questionsFor(S.area),S.seen,S.lastQuestion,random);if(question)S.lastQuestion=question.id}
+  trip.round={question:question?question.id:OWN,special:special?special.id:null,who:random()<.5?0:1,mode:S.mode,readAloud:S.readAloud,phone:S.phone,choices:[]};
 }
-const planVon = R=>planeSchritte(R.runde.modus,R.runde.vorlesen,R.runde.handy,fertig(R)?R.verlauf.length-1:R.verlauf.length);
-const fertig = R=>!!R.runde&&R.runde.wahl.length===2;
-function waehle(R,seite){
-  if(!R.runde||fertig(R)||(seite!==0&&seite!==1))return false;
-  const plan=planVon(R),w=R.runde.wahl;w.push(seite);
+const planOf = trip=>planSteps(trip.round.mode,trip.round.readAloud,trip.round.phone,isDone(trip)?trip.history.length-1:trip.history.length);
+const isDone = trip=>!!trip.round&&trip.round.choices.length===2;
+function choose(trip,side){
+  if(!trip.round||isDone(trip)||(side!==0&&side!==1))return false;
+  const plan=planOf(trip),w=trip.round.choices;w.push(side);
   if(w.length===2){
-    const s=[0,0];plan.forEach((p,i)=>s[p.wer]=w[i]);
-    R.verlauf.push({f:R.runde.frage,m:R.runde.modus,s,g:R.runde.modus==="rate"?plan.find(p=>p.art==="antwort").wer:0});
+    const s=[0,0];plan.forEach((p,i)=>s[p.who]=w[i]);
+    trip.history.push({q:trip.round.question,m:trip.round.mode,s,g:trip.round.mode==="guess"?plan.find(p=>p.kind==="answer").who:0});
   }
   return true;
 }
-function nimmZurueck(R){
-  if(!R.runde||!R.runde.wahl.length)return false;
-  if(fertig(R))R.verlauf.pop();
-  R.runde.wahl.pop();return true;
+function undoChoice(trip){
+  if(!trip.round||!trip.round.choices.length)return false;
+  if(isDone(trip))trip.history.pop();
+  trip.round.choices.pop();return true;
 }
-// Einstellungen im Menü geändert? Dann die offene Runde anpassen. Antwort: passt die Frage noch?
-function passeRundeAn(S){
-  const R=S.reise,r=R.runde;
-  if(!R.angekommen)R.ziel=S.strecke;
-  if(!r||fertig(R))return !!r;
-  const f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder);
-  if((f&&S.bereich!=="gemischt"&&f.bereich!==S.bereich)||(s&&!wuerfeFuer(S).includes(s))){
-    if(f)S.gesehen.delete(f.id);
-    R.runde=null;return false;
+// Settings changed in the menu? Then adjust the open round. Returns: does the question still fit?
+function adjustRound(S){
+  const trip=S.trip,r=trip.round;
+  if(!trip.arrived)trip.goal=S.tripLength;
+  if(!r||isDone(trip))return !!r;
+  const q=questionById(r.question),s=r.special&&specialById(r.special);
+  if((q&&S.area!=="mixed"&&q.area!==S.area)||(s&&!specialsFor(S).includes(s))){
+    if(q)S.seen.delete(q.id);
+    trip.round=null;return false;
   }
-  if(r.modus!==S.modus||r.vorlesen!==S.vorlesen||r.handy!==S.handy)Object.assign(r,{modus:S.modus,vorlesen:S.vorlesen,handy:S.handy,wahl:[]});
+  if(r.mode!==S.mode||r.readAloud!==S.readAloud||r.phone!==S.phone)Object.assign(r,{mode:S.mode,readAloud:S.readAloud,phone:S.phone,choices:[]});
   return true;
 }
-function zaehle(verlauf){
-  const z={beide:0,gleich:0,serie:0,tipps:[0,0],treffer:[0,0]};let lauf=0;
-  for(const v of verlauf){
-    const gleich=v.s[0]===v.s[1];
-    if(v.m==="rate"){z.tipps[1-v.g]++;if(gleich)z.treffer[1-v.g]++}
-    else{z.beide++;if(gleich){z.gleich++;lauf++;z.serie=Math.max(z.serie,lauf)}else lauf=0}
+function tally(history){
+  const z={both:0,same:0,streak:0,guesses:[0,0],hits:[0,0]};let run=0;
+  for(const v of history){
+    const same=v.s[0]===v.s[1];
+    if(v.m==="guess"){z.guesses[1-v.g]++;if(same)z.hits[1-v.g]++}
+    else{z.both++;if(same){z.same++;run++;z.streak=Math.max(z.streak,run)}else run=0}
   }
-  z.prozent=z.beide?Math.round(z.gleich/z.beide*100):null;
-  const t=z.tipps[0]+z.tipps[1];z.ratProzent=t?Math.round((z.treffer[0]+z.treffer[1])/t*100):null;
+  z.percent=z.both?Math.round(z.same/z.both*100):null;
+  const t=z.guesses[0]+z.guesses[1];z.guessPercent=t?Math.round((z.hits[0]+z.hits[1])/t*100):null;
   return z;
 }
-const URTEILE = [
+const VERDICTS = [
   [20,"Wie Fischbrötchen und Vanillesoße","Ihr nehmt fast nie dasselbe. Langweilig wird es mit euch bestimmt nicht!"],
   [40,"Zwei linke Gummistiefel","Ihr passt eigentlich nicht zusammen und stapft trotzdem fröhlich nebeneinander her."],
   [60,"Halb Möwe, halb Krebs","Mal so, mal so. Perfekt zum Eisteilen: Da bleibt für beide etwas übrig."],
@@ -591,162 +591,162 @@ const URTEILE = [
   [100,"Ein Hirn, vier Füße","Ihr denkt fast immer dasselbe. Wer hat hier von wem abgeguckt?"],
   [101,"Doppelt gemoppelt","Immer einer Meinung! Seid ihr sicher, dass ihr zwei verschiedene Leute seid?"],
 ];
-const RATURTEILE = [
+const GUESS_VERDICTS = [
   [40,"Gedanken im Küstennebel","Beim Raten seht ihr noch nicht weit. Das heißt: Ihr könnt euch gut überraschen!"],
   [70,"Gedankenleser mit Fernglas","Ihr trefft schon oft. Manche Geheimnisse bleiben aber lieber geheim."],
   [101,"Leuchtturm-Durchblicker","Ihr schaut euch direkt in den Kopf. Vorsicht beim Geheimnishaben!"],
 ];
-function urteil(z){
-  const [p,liste]=z.prozent!==null?[z.prozent,URTEILE]:[z.ratProzent,RATURTEILE];
-  if(p===null)return {titel:"Noch alles offen",satz:"Beantwortet erst ein paar Fragen. Dann verrät die Möwe, wie ihr tickt."};
-  const u=liste.find(x=>p<x[0]);return {titel:u[1],satz:u[2]};
+function verdict(z){
+  const [p,list]=z.percent!==null?[z.percent,VERDICTS]:[z.guessPercent,GUESS_VERDICTS];
+  if(p===null)return {title:"Noch alles offen",sentence:"Beantwortet erst ein paar Fragen. Dann verrät die Möwe, wie ihr tickt."};
+  const u=list.find(x=>p<x[0]);return {title:u[1],sentence:u[2]};
 }
-function ansage(R,namen){
-  const r=R.runde,plan=planVon(R),i=r.wahl.length,p=plan[i],ich=namen[p.wer],du=namen[1-p.wer];
-  if(p.art==="tipp"){
-    if(!r.vorlesen)return [`Handy an ${ich}!`,`Was hat ${du} wohl gewählt?`];
-    return i===0?[`${ich}, was nimmt ${du}?`,`Tipp leise. ${du} wählt solange nur im Kopf.`]:[`${ich} rät jetzt laut!`,`Was hat ${du} wohl gewählt? Tipp es an.`];
+function announcement(trip,names){
+  const r=trip.round,plan=planOf(trip),i=r.choices.length,p=plan[i],me=names[p.who],you=names[1-p.who];
+  if(p.kind==="guess"){
+    if(!r.readAloud)return [`Handy an ${me}!`,`Was hat ${you} wohl gewählt?`];
+    return i===0?[`${me}, was nimmt ${you}?`,`Tipp leise. ${you} wählt solange nur im Kopf.`]:[`${me} rät jetzt laut!`,`Was hat ${you} wohl gewählt? Tipp es an.`];
   }
-  if(r.vorlesen)return i===0?[`${ich}, was nimmst du?`,"Erst laut vorlesen, dann leise tippen."]:[`${ich} sagt es jetzt laut!`,`Tipp an, was ${ich} nimmt.`];
-  return i===0?[`${ich}, was nimmst du?`,`${du} schaut kurz weg.`]:[`Handy an ${ich}!`,`${ich}, was nimmst du?`];
+  if(r.readAloud)return i===0?[`${me}, was nimmst du?`,"Erst laut vorlesen, dann leise tippen."]:[`${me} sagt es jetzt laut!`,`Tipp an, was ${me} nimmt.`];
+  return i===0?[`${me}, was nimmst du?`,`${you} schaut kurz weg.`]:[`Handy an ${me}!`,`${me}, was nimmst du?`];
 }
-const GLEICH=["Gleich getickt!","Zwei Möwen, ein Gedanke!","Ihr seid euch einig!","Volltreffer im Doppelpack!"];
-const ANDERS=["Da trennen sich die Wege!","Zwei Köpfe, zwei Richtungen!","Ganz verschieden getickt!","Einer links, einer rechts!"];
-function ergebnis(R,namen){
-  const v=R.verlauf[R.verlauf.length-1],nr=R.verlauf.length,gleich=v.s[0]===v.s[1];
-  if(v.m==="rate")return {gleich,titel:gleich?`Treffer, ${namen[1-v.g]}!`:"Reingezwickt!",text:gleich?`${namen[v.g]} nimmt wirklich ${"AB"[v.s[v.g]]}.`:`${namen[v.g]} nimmt doch ${"AB"[v.s[v.g]]}.`};
-  return {gleich,titel:(gleich?GLEICH:ANDERS)[nr%4],text:"Und warum? Erzählt mal!"};
+const SAME_LINES=["Gleich getickt!","Zwei Möwen, ein Gedanke!","Ihr seid euch einig!","Volltreffer im Doppelpack!"];
+const DIFFERENT_LINES=["Da trennen sich die Wege!","Zwei Köpfe, zwei Richtungen!","Ganz verschieden getickt!","Einer links, einer rechts!"];
+function outcome(trip,names){
+  const v=trip.history[trip.history.length-1],count=trip.history.length,same=v.s[0]===v.s[1];
+  if(v.m==="guess")return {same,title:same?`Treffer, ${names[1-v.g]}!`:"Reingezwickt!",text:same?`${names[v.g]} nimmt wirklich ${"AB"[v.s[v.g]]}.`:`${names[v.g]} nimmt doch ${"AB"[v.s[v.g]]}.`};
+  return {same,title:(same?SAME_LINES:DIFFERENT_LINES)[count%4],text:"Und warum? Erzählt mal!"};
 }
-const saubererName=(n,i)=>{const s=typeof n==="string"?Array.from(n.replace(/\s+/g," ").trim()).slice(0,14).join("").trim():"";return s||VORGABE[i]};
+const cleanName=(n,i)=>{const s=typeof n==="string"?Array.from(n.replace(/\s+/g," ").trim()).slice(0,14).join("").trim():"";return s||DEFAULT_NAMES[i]};
 
-function leererStand(){return {namen:[...VORGABE],bereich:"fahrt",modus:"beide",vorlesen:true,handy:0,strecke:20,ton:2,selbst:false,
-  gesehen:new Set(),sonderGesehen:new Set(),letzte:"",letzterSonder:"",bisSonder:3,reise:null}}
-// Nimmt aus einem gespeicherten Text nur, was heil ist. Alles andere bleibt auf Vorgabe.
-function leseStand(text){
-  const S=leererStand();let d;
+function emptySave(){return {names:[...DEFAULT_NAMES],area:"drive",mode:"both",readAloud:true,phone:0,tripLength:20,sound:2,autoRead:false,
+  seen:new Set(),seenSpecials:new Set(),lastQuestion:"",lastSpecial:"",untilSpecial:3,trip:null}}
+// Takes only what is intact from a saved text. Everything else stays at its default.
+function parseSave(text){
+  const S=emptySave();let d;
   try{d=JSON.parse(text)}catch(e){return S}
   if(!d||typeof d!=="object"||Array.isArray(d))return S;
-  const eins=(w,liste,sonst)=>liste.includes(w)?w:sonst,feld=x=>Array.isArray(x)?x:[];
-  S.namen=[0,1].map(i=>saubererName(feld(d.namen)[i],i));
-  S.bereich=eins(d.bereich,BEREICHE,S.bereich);S.modus=eins(d.modus,["beide","rate"],S.modus);
-  S.vorlesen=typeof d.vorlesen==="boolean"?d.vorlesen:S.bereich!=="fehmarn";
-  S.handy=eins(d.handy,[0,1],0);S.strecke=eins(d.strecke,STRECKEN,20);S.ton=eins(d.ton,[0,1,2],2);S.selbst=d.selbst===true;
-  S.gesehen=new Set(feld(d.gesehen).filter(frageMit));S.sonderGesehen=new Set(feld(d.sonderGesehen).filter(wurfMit));
-  if(frageMit(d.letzte))S.letzte=d.letzte;if(wurfMit(d.letzterSonder))S.letzterSonder=d.letzterSonder;
-  S.bisSonder=eins(d.bisSonder,[1,2,3,4,5,6,7],3);
-  const r=d.reise;
+  const oneOf=(w,list,fallback)=>list.includes(w)?w:fallback,asArray=x=>Array.isArray(x)?x:[];
+  S.names=[0,1].map(i=>cleanName(asArray(d.names)[i],i));
+  S.area=oneOf(d.area,AREAS,S.area);S.mode=oneOf(d.mode,["both","guess"],S.mode);
+  S.readAloud=typeof d.readAloud==="boolean"?d.readAloud:S.area!=="fehmarn";
+  S.phone=oneOf(d.phone,[0,1],0);S.tripLength=oneOf(d.tripLength,TRIP_LENGTHS,20);S.sound=oneOf(d.sound,[0,1,2],2);S.autoRead=d.autoRead===true;
+  S.seen=new Set(asArray(d.seen).filter(questionById));S.seenSpecials=new Set(asArray(d.seenSpecials).filter(specialById));
+  if(questionById(d.lastQuestion))S.lastQuestion=d.lastQuestion;if(specialById(d.lastSpecial))S.lastSpecial=d.lastSpecial;
+  S.untilSpecial=oneOf(d.untilSpecial,[1,2,3,4,5,6,7],3);
+  const r=d.trip;
   if(r&&typeof r==="object"&&!Array.isArray(r)){
-    const seite=x=>x===0||x===1;
-    S.reise={ziel:eins(r.ziel,STRECKEN,S.strecke),angekommen:r.angekommen===true,runde:null,
-      verlauf:feld(r.verlauf).filter(v=>v&&typeof v.f==="string"&&["beide","rate"].includes(v.m)&&Array.isArray(v.s)&&v.s.length===2&&v.s.every(seite)&&seite(v.g)).map(v=>({f:v.f,m:v.m,s:[...v.s],g:v.g}))};
-    const u=r.runde;
-    if(u&&typeof u==="object"&&(u.frage===EIGEN||frageMit(u.frage))&&(u.sonder===null||wurfMit(u.sonder))&&!(u.frage===EIGEN&&!u.sonder)&&seite(u.wer)&&seite(u.handy)&&["beide","rate"].includes(u.modus)&&typeof u.vorlesen==="boolean"&&Array.isArray(u.wahl)&&u.wahl.length<=2&&u.wahl.every(seite)&&(u.wahl.length<2||S.reise.verlauf.length))
-      S.reise.runde={frage:u.frage,sonder:u.sonder,wer:u.wer,modus:u.modus,vorlesen:u.vorlesen,handy:u.handy,wahl:[...u.wahl]};
+    const isSide=x=>x===0||x===1;
+    S.trip={goal:oneOf(r.goal,TRIP_LENGTHS,S.tripLength),arrived:r.arrived===true,round:null,
+      history:asArray(r.history).filter(v=>v&&typeof v.q==="string"&&["both","guess"].includes(v.m)&&Array.isArray(v.s)&&v.s.length===2&&v.s.every(isSide)&&isSide(v.g)).map(v=>({q:v.q,m:v.m,s:[...v.s],g:v.g}))};
+    const u=r.round;
+    if(u&&typeof u==="object"&&(u.question===OWN||questionById(u.question))&&(u.special===null||specialById(u.special))&&!(u.question===OWN&&!u.special)&&isSide(u.who)&&isSide(u.phone)&&["both","guess"].includes(u.mode)&&typeof u.readAloud==="boolean"&&Array.isArray(u.choices)&&u.choices.length<=2&&u.choices.every(isSide)&&(u.choices.length<2||S.trip.history.length))
+      S.trip.round={question:u.question,special:u.special,who:u.who,mode:u.mode,readAloud:u.readAloud,phone:u.phone,choices:[...u.choices]};
   }
   return S;
 }
-const schreibStand = S=>JSON.stringify({...S,gesehen:[...S.gesehen],sonderGesehen:[...S.sonderGesehen]});
-/*</LOGIK>*/
+const serializeSave = S=>JSON.stringify({...S,seen:[...S.seen],seenSpecials:[...S.seenSpecials]});
+/*</LOGIC>*/
 
-/* ============ MALKASTEN ============ */
+/* ============ PAINT BOX ============ */
 const TAU=Math.PI*2;
 const poly=(g,...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
 const ell=(g,x,y,rx,ry=rx,w=0)=>{g.beginPath();g.ellipse(x,y,rx,ry,w,0,TAU);g.fill()};
-const kiste=(g,x,y,w,h,r=0)=>{g.beginPath();if(r&&g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
-const strich=(g,c,b,...p)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.lineJoin="round";g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+const box=(g,x,y,w,h,r=0)=>{g.beginPath();if(r&&g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
+const stroke=(g,c,b,...p)=>{g.strokeStyle=c;g.lineWidth=b;g.lineCap="round";g.lineJoin="round";g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
 
-/* ============ FIGUREN ============ Ursprung = Füße in der Mitte. t = Sekunden */
-function malAuge(g,x,y,r,t,bx=0,by=0){
-  if(t%4.1<.12){strich(g,"#14202b",r*.4,x-r*.8,y,x+r*.8,y);return}
+/* ============ CHARACTERS ============ Origin = feet in the middle. t = seconds */
+function drawEye(g,x,y,r,t,bx=0,by=0){
+  if(t%4.1<.12){stroke(g,"#14202b",r*.4,x-r*.8,y,x+r*.8,y);return}
   g.fillStyle="#fff";ell(g,x,y,r,r*1.1);g.fillStyle="#14202b";ell(g,x+bx*r*.4,y+by*r*.4,r*.55);g.fillStyle="#fff";ell(g,x+bx*r*.4-r*.17,y+by*r*.4-r*.2,r*.17);
 }
-// Die Zwickmöwe, etwa 100 breit und 96 hoch, schaut nach links. auf = Schnabel offen, 0 bis 1
-function malMoewe(g,t,auf=0){
+// The seagull of the game, about 100 wide and 96 high, looks to the left. open = beak open, 0 to 1
+function drawSeagull(g,t,open=0){
   const n=Math.sin(t*2)*1.2;
-  strich(g,"#f08a24",4,-4,-16,-6,-1,-14,-1);strich(g,"#f08a24",4,10,-16,9,-1,1,-1);
+  stroke(g,"#f08a24",4,-4,-16,-6,-1,-14,-1);stroke(g,"#f08a24",4,10,-16,9,-1,1,-1);
   g.fillStyle="#3b4754";poly(g,30,-38,56,-30,52,-22,26,-22);
   g.fillStyle="#fbfcfa";g.beginPath();g.moveTo(-30,-60);g.bezierCurveTo(-36,-30,-26,-10,4,-11);g.bezierCurveTo(26,-11,40,-24,38,-36);g.bezierCurveTo(26,-46,10,-48,6,-64);g.closePath();g.fill();
   g.fillStyle="#dfe7ea";g.beginPath();g.moveTo(-22,-20);g.quadraticCurveTo(-4,-7,18,-14);g.quadraticCurveTo(-2,-16,-22,-20);g.fill();
-  g.save();g.translate(12,-42);g.rotate(-auf*.9+Math.sin(t*2)*.03);
+  g.save();g.translate(12,-42);g.rotate(-open*.9+Math.sin(t*2)*.03);
   g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-14,2);g.bezierCurveTo(-8,-12,18,-8,36,14);g.bezierCurveTo(16,22,-10,18,-14,2);g.fill();
   g.fillStyle="#3b4754";poly(g,24,3,38,15,20,17);g.restore();
   g.save();g.translate(0,n);
   g.fillStyle="#fbfcfa";ell(g,-12,-70,23,21);
   g.fillStyle="#e8503a";g.beginPath();g.moveTo(-33,-56);g.quadraticCurveTo(-12,-42,9,-58);g.lineTo(10,-49);g.quadraticCurveTo(-12,-34,-32,-47);g.closePath();g.fill();
   g.fillStyle="#c23a28";poly(g,2,-51,14,-32,5,-28,-5,-46);
-  g.save();g.translate(-27,-65);g.rotate(-auf*.55);g.fillStyle="#d9731a";g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(-14,8,-25,4);g.quadraticCurveTo(-14,-2,2,-5);g.fill();g.restore();
-  if(auf>.15){g.fillStyle="#a3263a";poly(g,-24,-68,-40,-66+auf*5,-26,-61+auf*4)}
-  g.save();g.translate(-27,-69);g.rotate(auf*.4);g.fillStyle="#ffab2e";g.beginPath();g.moveTo(3,-8);g.quadraticCurveTo(-22,-12,-33,4);g.quadraticCurveTo(-33,9,-29,7);g.quadraticCurveTo(-18,2,3,5);g.closePath();g.fill();g.fillStyle="#d9731a";ell(g,-15,-3,2.4,1.4,-.3);g.restore();
-  malAuge(g,-21,-79,7.6,t,-.8,.1);malAuge(g,-4,-79,8.6,t,-.8,.1);
-  strich(g,"#14202b",3.2,-29,-88,-18,-90);strich(g,"#14202b",3.2,-11,-95-auf*3,5,-90-auf*3);
-  strich(g,"#fbfcfa",3,-8,-90,-4,-99,2,-94);
+  g.save();g.translate(-27,-65);g.rotate(-open*.55);g.fillStyle="#d9731a";g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(-14,8,-25,4);g.quadraticCurveTo(-14,-2,2,-5);g.fill();g.restore();
+  if(open>.15){g.fillStyle="#a3263a";poly(g,-24,-68,-40,-66+open*5,-26,-61+open*4)}
+  g.save();g.translate(-27,-69);g.rotate(open*.4);g.fillStyle="#ffab2e";g.beginPath();g.moveTo(3,-8);g.quadraticCurveTo(-22,-12,-33,4);g.quadraticCurveTo(-33,9,-29,7);g.quadraticCurveTo(-18,2,3,5);g.closePath();g.fill();g.fillStyle="#d9731a";ell(g,-15,-3,2.4,1.4,-.3);g.restore();
+  drawEye(g,-21,-79,7.6,t,-.8,.1);drawEye(g,-4,-79,8.6,t,-.8,.1);
+  stroke(g,"#14202b",3.2,-29,-88,-18,-90);stroke(g,"#14202b",3.2,-11,-95-open*3,5,-90-open*3);
+  stroke(g,"#fbfcfa",3,-8,-90,-4,-99,2,-94);
   g.restore();
 }
-// Der Krebs mit dem blauen Eimerhut, etwa 72 breit und 66 hoch
-function malKrebs(g,t){
+// The crab with the blue bucket hat, about 72 wide and 66 high
+function drawCrab(g,t){
   const w=Math.sin(t*3)*2;
-  for(const s of [-1,1]){for(let i=0;i<3;i++)strich(g,"#b93421",3.6,s*(13+i*4),-13,s*(22+i*5),-11-i*2,s*(21+i*7),-1);
-    strich(g,"#d94a30",6,s*18,-22,s*28,-31+w*s);g.save();g.translate(s*30,-38+w*s);g.scale(s,1);g.fillStyle="#ef5f40";ell(g,0,0,9,10);g.fillStyle="#b93421";poly(g,-1,-1,-3,-13,6,-12);g.restore();
-    strich(g,"#d94a30",4,s*8,-30,s*9,-42)}
+  for(const s of [-1,1]){for(let i=0;i<3;i++)stroke(g,"#b93421",3.6,s*(13+i*4),-13,s*(22+i*5),-11-i*2,s*(21+i*7),-1);
+    stroke(g,"#d94a30",6,s*18,-22,s*28,-31+w*s);g.save();g.translate(s*30,-38+w*s);g.scale(s,1);g.fillStyle="#ef5f40";ell(g,0,0,9,10);g.fillStyle="#b93421";poly(g,-1,-1,-3,-13,6,-12);g.restore();
+    stroke(g,"#d94a30",4,s*8,-30,s*9,-42)}
   g.fillStyle="#ef5f40";ell(g,0,-20,24,16);g.fillStyle="#ff8a66";ell(g,-7,-28,9,4,-.2);
-  g.fillStyle="#2380c4";poly(g,-13,-50,-9,-65,9,-65,13,-50);g.fillStyle="#1a639a";kiste(g,-17,-52,34,5,2.5);
-  malAuge(g,-9,-43,6.4,t,.2,.2);malAuge(g,9,-43,6.4,t,.2,.2);
+  g.fillStyle="#2380c4";poly(g,-13,-50,-9,-65,9,-65,13,-50);g.fillStyle="#1a639a";box(g,-17,-52,34,5,2.5);
+  drawEye(g,-9,-43,6.4,t,.2,.2);drawEye(g,9,-43,6.4,t,.2,.2);
   g.strokeStyle="#7a1d10";g.lineWidth=3;g.lineCap="round";g.beginPath();g.arc(0,-22,9,.3,Math.PI-.3);g.stroke();
 }
-// Der Seehund mit Schnurrbart und gelber Pudelmütze, etwa 64 breit und 82 hoch
-function malRobbe(g,t){
+// The seal with a moustache and a yellow bobble hat, about 64 wide and 82 high
+function drawSeal(g,t){
   const w=Math.sin(t*2.4)*.08;
   g.fillStyle="#5c628c";poly(g,14,-8,38,-12,34,-4,40,2,12,0);
   g.fillStyle="#7b82b0";g.beginPath();g.moveTo(-24,0);g.bezierCurveTo(-32,-30,-26,-70,0,-70);g.bezierCurveTo(26,-70,32,-30,24,0);g.closePath();g.fill();
   g.fillStyle="#c9cde6";g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-17,-28,0,-29);g.quadraticCurveTo(17,-28,14,0);g.fill();
   for(const s of [-1,1]){g.save();g.translate(s*23,-24);g.rotate(s*(-.7+w));g.fillStyle="#5c628c";ell(g,0,8,6,13);g.restore()}
-  malAuge(g,-10,-50,6.2,t,.1,.1);malAuge(g,10,-50,6.2,t,.1,.1);
+  drawEye(g,-10,-50,6.2,t,.1,.1);drawEye(g,10,-50,6.2,t,.1,.1);
   g.fillStyle="#e4e6f3";ell(g,-7,-37,9,7);ell(g,7,-37,9,7);
   g.fillStyle="#6a4526";g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(-12,-41,-19,-30);g.quadraticCurveTo(-8,-29,0,-34);g.quadraticCurveTo(8,-29,19,-30);g.quadraticCurveTo(12,-41,0,-39);g.fill();
   g.fillStyle="#14202b";ell(g,0,-42,4.4,3.2);
   g.fillStyle="#ffcb1f";g.beginPath();g.moveTo(-21,-59);g.quadraticCurveTo(-18,-79,0,-79);g.quadraticCurveTo(18,-79,21,-59);g.closePath();g.fill();
-  g.fillStyle="#e0a800";kiste(g,-23,-63,46,7,3.5);g.fillStyle="#fff3c4";ell(g,0,-80,5.5);
+  g.fillStyle="#e0a800";box(g,-23,-63,46,7,3.5);g.fillStyle="#fff3c4";ell(g,0,-80,5.5);
 }
-const FIGUREN=[malKrebs,malRobbe];
-// Das Strandkorbmobil, etwa 124 breit und 104 hoch, fährt nach rechts
-function malMobil(g,t,rollt=0){
-  const h=Math.abs(Math.sin(t*7))*1.6*(rollt?1:.3);
+const CHARACTERS=[drawCrab,drawSeal];
+// The beach chair car, about 124 wide and 104 high, drives to the right
+function drawBeachChairCar(g,t,rolling=0){
+  const h=Math.abs(Math.sin(t*7))*1.6*(rolling?1:.3);
   g.save();g.translate(0,-h);
-  strich(g,"#7a5a36",3,-52,-24,-52,-106);g.fillStyle="#e8503a";g.beginPath();g.moveTo(-52,-106);g.quadraticCurveTo(-66,-108+Math.sin(t*5)*3,-80,-99);g.quadraticCurveTo(-66,-94+Math.sin(t*5)*3,-52,-90);g.fill();
+  stroke(g,"#7a5a36",3,-52,-24,-52,-106);g.fillStyle="#e8503a";g.beginPath();g.moveTo(-52,-106);g.quadraticCurveTo(-66,-108+Math.sin(t*5)*3,-80,-99);g.quadraticCurveTo(-66,-94+Math.sin(t*5)*3,-52,-90);g.fill();
   g.fillStyle="#e3b873";g.beginPath();g.moveTo(-48,-20);g.lineTo(-48,-66);g.quadraticCurveTo(-46,-98,-14,-98);g.lineTo(34,-98);g.quadraticCurveTo(48,-96,48,-78);g.lineTo(48,-20);g.closePath();g.fill();
-  g.fillStyle="#24506e";kiste(g,-41,-84,82,60,10);
-  g.save();g.translate(-19,-28);g.scale(.62,.62);malKrebs(g,t);g.restore();
-  g.save();g.translate(18,-24);g.scale(.62,.62);malRobbe(g,t+1);g.restore();
+  g.fillStyle="#24506e";box(g,-41,-84,82,60,10);
+  g.save();g.translate(-19,-28);g.scale(.62,.62);drawCrab(g,t);g.restore();
+  g.save();g.translate(18,-24);g.scale(.62,.62);drawSeal(g,t+1);g.restore();
   for(let i=0;i<8;i++){const x=-50+i*13;g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.beginPath();g.moveTo(x,-98);g.lineTo(x+13,-98);g.lineTo(x+13,-84);g.arc(x+6.5,-84,6.5,0,Math.PI);g.closePath();g.fill()}
-  g.fillStyle="#d2a35c";kiste(g,-54,-40,112,28,8);
+  g.fillStyle="#d2a35c";box(g,-54,-40,112,28,8);
   g.strokeStyle="#a97b3c";g.lineWidth=1.6;g.beginPath();for(let i=0;i<9;i++){g.moveTo(-50+i*12,-38);g.lineTo(-44+i*12,-14);g.moveTo(-44+i*12,-38);g.lineTo(-50+i*12,-14)}g.stroke();
   g.fillStyle="#fff2a8";ell(g,57,-28,5,6);g.restore();
-  for(const x of [-32,34]){g.fillStyle="#14202b";ell(g,x,-12,12.5);g.fillStyle="#fdfdf8";ell(g,x,-12,6.5);const a=t*(rollt?9:0);strich(g,"#14202b",2,x-Math.cos(a)*6,-12-Math.sin(a)*6,x+Math.cos(a)*6,-12+Math.sin(a)*6)}
+  for(const x of [-32,34]){g.fillStyle="#14202b";ell(g,x,-12,12.5);g.fillStyle="#fdfdf8";ell(g,x,-12,6.5);const a=t*(rolling?9:0);stroke(g,"#14202b",2,x-Math.cos(a)*6,-12-Math.sin(a)*6,x+Math.cos(a)*6,-12+Math.sin(a)*6)}
 }
-function malLeuchtturm(g,t,s=1){
+function drawLighthouse(g,t,s=1){
   g.save();g.scale(s,s);
   g.fillStyle="#fdfdf8";poly(g,-10,0,-6.5,-48,6.5,-48,10,0);
   g.fillStyle="#d8412f";poly(g,-9.2,-11,-8,-26,8,-26,9.2,-11);poly(g,-7.2,-38,-6.5,-48,6.5,-48,7.2,-38);
-  g.fillStyle="#14202b";kiste(g,-9,-51,18,3,1);g.fillStyle=Math.sin(t*2)>0?"#fff7a8":"#ffd21f";kiste(g,-5,-59,10,8);g.fillStyle="#d8412f";poly(g,-8,-59,0,-68,8,-59);g.restore();
+  g.fillStyle="#14202b";box(g,-9,-51,18,3,1);g.fillStyle=Math.sin(t*2)>0?"#fff7a8":"#ffd21f";box(g,-5,-59,10,8);g.fillStyle="#d8412f";poly(g,-8,-59,0,-68,8,-59);g.restore();
 }
-const malBaum=(g,x,y,s)=>{g.fillStyle="#6b4a2c";g.fillRect(x-1.5*s,y-10*s,3*s,10*s);g.fillStyle="#3f8a45";ell(g,x,y-17*s,9*s,10*s);g.fillStyle="#57a552";ell(g,x-2*s,y-20*s,5*s,5*s)};
-const malZelt=(g,x,y,f,s=1)=>{g.fillStyle=f;poly(g,x-15*s,y,x,y-20*s,x+15*s,y);g.fillStyle="#14202b99";poly(g,x-4*s,y,x,y-13*s,x+4*s,y)};
-const weich=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const drawTree=(g,x,y,s)=>{g.fillStyle="#6b4a2c";g.fillRect(x-1.5*s,y-10*s,3*s,10*s);g.fillStyle="#3f8a45";ell(g,x,y-17*s,9*s,10*s);g.fillStyle="#57a552";ell(g,x-2*s,y-20*s,5*s,5*s)};
+const drawTent=(g,x,y,f,s=1)=>{g.fillStyle=f;poly(g,x-15*s,y,x,y-20*s,x+15*s,y);g.fillStyle="#14202b99";poly(g,x-4*s,y,x,y-13*s,x+4*s,y)};
+const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 
-/* Der ganze Reiseweg als Streifen, 100 Einheiten hoch. p = 0 (zu Hause) bis 1 (angekommen) */
-function malStrecke(g,W,p,t,insel,rollt){
-  if(insel){
+/* The whole trip as a strip, 100 units high. p = 0 (at home) to 1 (arrived) */
+function drawRoute(g,W,p,t,island,rolling){
+  if(island){
     g.fillStyle="#2f8fb5";g.fillRect(0,58,W,42);g.fillStyle="#7cc3d8";for(let i=0;i<W/34;i++)g.fillRect((i*47+Math.sin(t+i)*4)%W,62+(i*7)%9,13,1.4);
-    // Kite über dem Wasser
+    // Kite above the water
     const kx=W*.4+Math.sin(t*.6)*W*.05,ky=20+Math.sin(t*1.1)*5;
-    strich(g,"#14202b66",.7,kx,ky,kx-16,59);g.strokeStyle="#e8503a";g.lineWidth=6;g.lineCap="round";g.beginPath();g.arc(kx,ky+9,13,Math.PI*1.1,Math.PI*1.8);g.stroke();
-    strich(g,"#14202b",2.4,kx-17,52,kx-16,59);strich(g,"#ffd21f",2.6,kx-25,61,kx-9,61);
+    stroke(g,"#14202b66",.7,kx,ky,kx-16,59);g.strokeStyle="#e8503a";g.lineWidth=6;g.lineCap="round";g.beginPath();g.arc(kx,ky+9,13,Math.PI*1.1,Math.PI*1.8);g.stroke();
+    stroke(g,"#14202b",2.4,kx-17,52,kx-16,59);stroke(g,"#ffd21f",2.6,kx-25,61,kx-9,61);
     g.fillStyle="#efd799";g.beginPath();g.moveTo(0,100);g.lineTo(0,64);g.quadraticCurveTo(W*.2,57,W*.42,68);g.quadraticCurveTo(W*.7,76,W,66);g.lineTo(W,100);g.fill();
     g.fillStyle="#93b765";for(let i=0;i<7;i++){const x=W*(.02+i*.035);poly(g,x,66,x-3,57,x+2,62,x+5,56,x+5,66)}
-    malZelt(g,W*.13,70,"#e07b39");malZelt(g,W*.21,71,"#4f9bc4",.8);
-    g.save();g.translate(W*.6,74);malLeuchtturm(g,t,1.02);g.restore();
-    // Eisbude am Ziel
-    g.save();g.translate(W-20,78);g.fillStyle="#fdfdf8";kiste(g,-14,-27,30,27,2);g.fillStyle="#24506e";kiste(g,-10,-20,22,11,1);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#e8503a";g.fillRect(-17+i*7.2,-33,7.2,9)}g.fillStyle="#e3a75a";poly(g,-4,-40,4,-40,0,-32);g.fillStyle="#ffb3c4";ell(g,0,-43,5);g.restore();
+    drawTent(g,W*.13,70,"#e07b39");drawTent(g,W*.21,71,"#4f9bc4",.8);
+    g.save();g.translate(W*.6,74);drawLighthouse(g,t,1.02);g.restore();
+    // Ice cream stand at the finish
+    g.save();g.translate(W-20,78);g.fillStyle="#fdfdf8";box(g,-14,-27,30,27,2);g.fillStyle="#24506e";box(g,-10,-20,22,11,1);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#e8503a";g.fillRect(-17+i*7.2,-33,7.2,9)}g.fillStyle="#e3a75a";poly(g,-4,-40,4,-40,0,-32);g.fillStyle="#ffb3c4";ell(g,0,-43,5);g.restore();
     g.fillStyle="#d9bb74";g.fillRect(0,79,W,13);
   }else{
     const u=W*.54,i0=W*.85;
@@ -754,104 +754,104 @@ function malStrecke(g,W,p,t,insel,rollt){
     g.fillStyle="#2f8fb5";g.fillRect(u-20,70,W-u+20,30);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect(u+(i*41+Math.sin(t+i)*4)%(i0-u),80+(i*7)%16,12,1.4);
     g.fillStyle="#efd799";g.beginPath();g.moveTo(i0-14,100);g.quadraticCurveTo(i0+2,72,i0+22,71);g.lineTo(W,69);g.lineTo(W,100);g.fill();
     g.fillStyle="#86bd5c";g.beginPath();g.moveTo(i0+10,74);g.quadraticCurveTo(W*.93,64,W,64);g.lineTo(W,80);g.lineTo(i0+4,80);g.fill();
-    g.save();g.translate(W-13,68);malLeuchtturm(g,t,.86);g.restore();
-    // Sundbrücke mit dem Bogen
-    const b0=u+(i0-u)*.24,b1=u+(i0-u)*.78,m=(b0+b1)/2,ho=44;
-    g.strokeStyle="#5f7480";g.lineWidth=1;g.beginPath();for(let i=1;i<10;i++){const q=i/10,x=b0+(b1-b0)*q,y=66-Math.sin(q*Math.PI)*ho;g.moveTo(x,y);g.lineTo(x+(b1-b0)*.06*(q<.5?1:-1),66)}g.stroke();
-    g.strokeStyle="#5f7480";g.lineWidth=4;g.beginPath();for(let i=0;i<=20;i++){const q=i/20;g.lineTo(b0+(b1-b0)*q,66-Math.sin(q*Math.PI)*ho)}g.stroke();
+    g.save();g.translate(W-13,68);drawLighthouse(g,t,.86);g.restore();
+    // Fehmarn Sound Bridge with its arch
+    const b0=u+(i0-u)*.24,b1=u+(i0-u)*.78,m=(b0+b1)/2,rise=44;
+    g.strokeStyle="#5f7480";g.lineWidth=1;g.beginPath();for(let i=1;i<10;i++){const q=i/10,x=b0+(b1-b0)*q,y=66-Math.sin(q*Math.PI)*rise;g.moveTo(x,y);g.lineTo(x+(b1-b0)*.06*(q<.5?1:-1),66)}g.stroke();
+    g.strokeStyle="#5f7480";g.lineWidth=4;g.beginPath();for(let i=0;i<=20;i++){const q=i/20;g.lineTo(b0+(b1-b0)*q,66-Math.sin(q*Math.PI)*rise)}g.stroke();
     g.fillStyle="#8b9aa4";for(let i=0;i<5;i++){const x=u+(i0-u)*(.06+i*.22);if(x<b0+3||x>b1-3)g.fillRect(x-2,68,4,20)}
     g.fillStyle="#86bd5c";g.beginPath();g.moveTo(0,100);g.lineTo(0,70);g.lineTo(u-10,71);g.quadraticCurveTo(u+6,80,u+8,100);g.fill();
-    // Zuhause
+    // Home
     g.fillStyle="#f6e3c0";g.fillRect(6,52,24,22);g.fillStyle="#c4523a";poly(g,2,53,18,38,34,53);g.fillStyle="#24506e";g.fillRect(11,58,6,6);g.fillStyle="#7a5a36";g.fillRect(20,61,6,13);
-    malBaum(g,W*.2,73,1);malBaum(g,W*.24,74,.8);malBaum(g,W*.4,74,1.1);malBaum(g,W*.47,74,.75);
+    drawTree(g,W*.2,73,1);drawTree(g,W*.24,74,.8);drawTree(g,W*.4,74,1.1);drawTree(g,W*.47,74,.75);
   }
-  // Fahrbahn
-  const hoch=x=>insel?86:86-18*weich((x-W*.46)/(W*.1))+10*weich((x-W*.82)/(W*.08));
-  g.lineJoin="round";g.strokeStyle="#46525e";g.lineWidth=7;g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,hoch(W*i/60));g.stroke();
-  g.strokeStyle="#fdfdf8";g.lineWidth=1.2;g.setLineDash([7,7]);g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,hoch(W*i/60));g.stroke();g.setLineDash([]);
-  const x=38+(W-38-(insel?58:52))*p,y=hoch(x);
-  g.save();g.translate(x,y+1);g.rotate(Math.atan2(hoch(x+4)-hoch(x-4),8));g.scale(.5,.5);malMobil(g,t,rollt);g.restore();
+  // Roadway
+  const roadY=x=>island?86:86-18*smooth((x-W*.46)/(W*.1))+10*smooth((x-W*.82)/(W*.08));
+  g.lineJoin="round";g.strokeStyle="#46525e";g.lineWidth=7;g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,roadY(W*i/60));g.stroke();
+  g.strokeStyle="#fdfdf8";g.lineWidth=1.2;g.setLineDash([7,7]);g.beginPath();for(let i=0;i<=60;i++)g.lineTo(W*i/60,roadY(W*i/60));g.stroke();g.setLineDash([]);
+  const x=38+(W-38-(island?58:52))*p,y=roadY(x);
+  g.save();g.translate(x,y+1);g.rotate(Math.atan2(roadY(x+4)-roadY(x-4),8));g.scale(.5,.5);drawBeachChairCar(g,t,rolling);g.restore();
 }
 
-/* ============ ICH-SICHT ============ als säße man selbst mittendrin.
-   Hier wird nur gemalt. Kein Math.random: sonst bekämen beide Sichten verschiedene Fragen. */
-const streu=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
-const grenze=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* ============ FIRST-PERSON VIEW ============ as if you were sitting right in the middle of it.
+   This part only paints. No Math.random: otherwise the two views would get different questions. */
+const scatter=i=>{const x=Math.sin(i*127.1+3.3)*43758.5453;return x-Math.floor(x)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rgb=c=>`rgb(${c.map(Math.round)})`;
-const verlauf=(g,y0,y1,a,b)=>{const v=g.createLinearGradient(0,y0,0,y1);v.addColorStop(0,a);v.addColorStop(1,b);return v};
-const matt=(g,a,fn)=>{if(a<=.01)return;g.save();g.globalAlpha*=Math.min(1,a);fn();g.restore()};
-function malWolken(g,W,y0,t,menge,farbe){
-  g.fillStyle=farbe;const breit=W+260;
-  for(let i=0;i<9;i++){const x=(streu(i)*breit+t*(1.2+streu(i+20)))%breit-130,y=y0*(.12+.74*streu(i+40)),k=(.5+.7*streu(i+60))*grenze(y0/260,.35,1.5);
-    matt(g,(menge*9-i)*.9,()=>{ell(g,x,y,46*k,13*k);ell(g,x-14*k,y-11*k,20*k,15*k);ell(g,x+13*k,y-8*k,16*k,12*k)})}
+const gradient=(g,y0,y1,a,b)=>{const v=g.createLinearGradient(0,y0,0,y1);v.addColorStop(0,a);v.addColorStop(1,b);return v};
+const withAlpha=(g,a,fn)=>{if(a<=.01)return;g.save();g.globalAlpha*=Math.min(1,a);fn();g.restore()};
+function drawClouds(g,W,y0,t,amount,color){
+  g.fillStyle=color;const span=W+260;
+  for(let i=0;i<9;i++){const x=(scatter(i)*span+t*(1.2+scatter(i+20)))%span-130,y=y0*(.12+.74*scatter(i+40)),k=(.5+.7*scatter(i+60))*clamp(y0/260,.35,1.5);
+    withAlpha(g,(amount*9-i)*.9,()=>{ell(g,x,y,46*k,13*k);ell(g,x-14*k,y-11*k,20*k,15*k);ell(g,x+13*k,y-8*k,16*k,12*k)})}
 }
-/* Blick durch die Scheibe. y0 = Horizont, yB = Oberkante Armaturenbrett, p = Reiseweg 0 bis 1, weg = gefahrene Meter.
-   Wir sitzen rechts: Mittellinie links von uns, Straßenrand rechts. Abstände in Metern. */
-function malFahrt(g,W,H,y0,yB,p,t,weg){
-  const d=Math.max(12,yB-y0),F=d*2.5,vx=W*.5,X=(x,z)=>vx+x*F/z,Y=(h,z)=>y0+(1.2-h)*F/z,unten=Math.max(H,yB);
-  g.fillStyle=verlauf(g,0,y0,"#7cc6ea","#e4f4f2");g.fillRect(0,0,W,y0+1);
+/* View through the windscreen. y0 = horizon, yB = top edge of the dashboard, p = trip from 0 to 1, distance = metres driven.
+   We sit on the right: centre line to our left, edge of the road to the right. Distances in metres. */
+function drawDrive(g,W,H,y0,yB,p,t,distance){
+  const d=Math.max(12,yB-y0),F=d*2.5,vx=W*.5,X=(x,z)=>vx+x*F/z,Y=(h,z)=>y0+(1.2-h)*F/z,bottom=Math.max(H,yB);
+  g.fillStyle=gradient(g,0,y0,"#7cc6ea","#e4f4f2");g.fillRect(0,0,W,y0+1);
   g.fillStyle="#fff3b0";ell(g,W*.86,y0*.34,Math.min(34,W*.07));
-  malWolken(g,W,y0,t,.6,"#ffffffd9");
-  // Ferne: Insel mit Leuchtturm, davor die Sundbrücke. Beides wächst mit jeder Frage.
-  const nah=p*p,ib=W*(.3+.75*nah),ih=d*(.05+.32*nah),ix=vx+W*.12;
-  g.fillStyle="#7fb08a";g.beginPath();g.ellipse(ix,y0+1,ib*.62,ih,0,Math.PI,TAU);g.fill();
-  g.fillStyle="#efd799";g.fillRect(ix-ib*.62,y0-1-2*nah,ib*1.24,2+2*nah);
-  g.save();g.translate(ix+W*.16,y0-ih*.5);malLeuchtturm(g,t,(.22+1.05*nah)*grenze(d/75,.4,1.8));g.restore();
-  const ufer=y0+d*1.15*(p/.72)**2,strand=p>.78?y0+d*1.2*((p-.78)/.17)**2:y0;
-  g.fillStyle=verlauf(g,y0,y0+d,"#5fb0cb","#2a83ab");g.fillRect(0,y0,W,unten-y0);
-  g.fillStyle="#ffffff4d";for(let i=0;i<26;i++){const q=streu(i+80),y=y0+d*1.3*q*q+2;g.fillRect((streu(i+110)*W+Math.sin(t*.5+i)*5),y,10+46*q,1+1.6*q)}
-  matt(g,1-weich((p-.6)/.12),()=>{
-    const bw=Math.min(W*.8,W*(.14+.9*nah)),bh=bw*.27,bx=vx-bw*.1,s=1+2.6*nah,yy=y0-2-3*nah;
+  drawClouds(g,W,y0,t,.6,"#ffffffd9");
+  // Far away: the island with its lighthouse, in front of it the bridge. Both grow with every question.
+  const closeness=p*p,iw=W*(.3+.75*closeness),ih=d*(.05+.32*closeness),ix=vx+W*.12;
+  g.fillStyle="#7fb08a";g.beginPath();g.ellipse(ix,y0+1,iw*.62,ih,0,Math.PI,TAU);g.fill();
+  g.fillStyle="#efd799";g.fillRect(ix-iw*.62,y0-1-2*closeness,iw*1.24,2+2*closeness);
+  g.save();g.translate(ix+W*.16,y0-ih*.5);drawLighthouse(g,t,(.22+1.05*closeness)*clamp(d/75,.4,1.8));g.restore();
+  const shore=y0+d*1.15*(p/.72)**2,beach=p>.78?y0+d*1.2*((p-.78)/.17)**2:y0;
+  g.fillStyle=gradient(g,y0,y0+d,"#5fb0cb","#2a83ab");g.fillRect(0,y0,W,bottom-y0);
+  g.fillStyle="#ffffff4d";for(let i=0;i<26;i++){const q=scatter(i+80),y=y0+d*1.3*q*q+2;g.fillRect((scatter(i+110)*W+Math.sin(t*.5+i)*5),y,10+46*q,1+1.6*q)}
+  withAlpha(g,1-smooth((p-.6)/.12),()=>{
+    const bw=Math.min(W*.8,W*(.14+.9*closeness)),bh=bw*.27,bx=vx-bw*.1,s=1+2.6*closeness,yy=y0-2-3*closeness;
     g.strokeStyle="#5f7480";g.lineWidth=s*1.3;g.beginPath();g.moveTo(bx-bw,yy);g.lineTo(bx+bw,yy);g.stroke();
     g.lineWidth=s*.6;g.beginPath();for(let i=1;i<12;i++){const q=i/12,x=bx-bw/2+bw*q;g.moveTo(x,yy-Math.sin(q*Math.PI)*bh);g.lineTo(x+bw*.05*(q<.5?1:-1),yy)}g.stroke();
     g.lineWidth=s*1.8;g.beginPath();for(let i=0;i<=24;i++)g.lineTo(bx-bw/2+bw*i/24,yy-Math.sin(i/24*Math.PI)*bh);g.stroke();
   });
-  if(ufer<unten){
-    g.fillStyle=verlauf(g,ufer,ufer+d,"#9ccb72","#77b04d");g.fillRect(0,ufer,W,unten-ufer);
-    if(p>.12){g.fillStyle="#efd799";g.fillRect(0,ufer-1,W,2+5*p)}
-    const f=ufer+d*.09;g.fillStyle="#f0d640";poly(g,0,f,X(-26,14),f,X(-14,6),f+d*.24,0,f+d*.24);g.fillStyle="#68a145";poly(g,W,f+d*.03,X(20,16),f+d*.03,X(13,7),f+d*.2,W,f+d*.2);
+  if(shore<bottom){
+    g.fillStyle=gradient(g,shore,shore+d,"#9ccb72","#77b04d");g.fillRect(0,shore,W,bottom-shore);
+    if(p>.12){g.fillStyle="#efd799";g.fillRect(0,shore-1,W,2+5*p)}
+    const f=shore+d*.09;g.fillStyle="#f0d640";poly(g,0,f,X(-26,14),f,X(-14,6),f+d*.24,0,f+d*.24);g.fillStyle="#68a145";poly(g,W,f+d*.03,X(20,16),f+d*.03,X(13,7),f+d*.2,W,f+d*.2);
   }
-  if(strand>y0){g.fillStyle="#efd799";g.fillRect(0,y0,W,strand-y0);g.fillStyle=verlauf(g,y0,strand,"#9ccb72","#86bd5c");g.fillRect(0,y0,W,(strand-y0)*.9)}
-  // Straße
-  const fern=170,vorn=1.1,bruecke=weich((p-.6)/.12)*(1-weich((p-.86)/.06));
-  matt(g,bruecke,()=>{g.fillStyle="#a3adb4";poly(g,X(-6.3,fern),Y(0,fern),X(2,fern),Y(0,fern),X(2,.3),Y(0,.3),X(-6.3,.3),Y(0,.3))});
-  g.fillStyle=verlauf(g,y0,yB,"#7d8a94","#4a5661");poly(g,X(-5.7,fern),Y(0,fern),X(1.35,fern),Y(0,fern),X(1.35,vorn),Y(0,vorn),X(-5.7,vorn),Y(0,vorn));
-  g.fillStyle="#fdfdf8cc";for(const x of [-5.45,1.02])poly(g,X(x,fern),Y(0,fern),X(x+.13,fern),Y(0,fern),X(x+.13,vorn),Y(0,vorn),X(x,vorn),Y(0,vorn));
-  g.fillStyle="#fdfdf8b3";for(let i=0;i<9;i++){const a=i*12-weg%12+vorn,b=a+4.5;if(b<vorn+.2)continue;const z=Math.max(vorn,a);poly(g,X(-2.27,b),Y(0,b),X(-2.13,b),Y(0,b),X(-2.13,z),Y(0,z),X(-2.27,z),Y(0,z))}
-  // Am Straßenrand, von hinten nach vorn: Bäume an Land, Seile auf der Brücke, Strandsachen auf der Insel
-  const bogen=z=>27*Math.sin(Math.PI*grenze((z+24)/110,0,1));
-  matt(g,bruecke,()=>{
+  if(beach>y0){g.fillStyle="#efd799";g.fillRect(0,y0,W,beach-y0);g.fillStyle=gradient(g,y0,beach,"#9ccb72","#86bd5c");g.fillRect(0,y0,W,(beach-y0)*.9)}
+  // Road
+  const far=170,near=1.1,bridge=smooth((p-.6)/.12)*(1-smooth((p-.86)/.06));
+  withAlpha(g,bridge,()=>{g.fillStyle="#a3adb4";poly(g,X(-6.3,far),Y(0,far),X(2,far),Y(0,far),X(2,.3),Y(0,.3),X(-6.3,.3),Y(0,.3))});
+  g.fillStyle=gradient(g,y0,yB,"#7d8a94","#4a5661");poly(g,X(-5.7,far),Y(0,far),X(1.35,far),Y(0,far),X(1.35,near),Y(0,near),X(-5.7,near),Y(0,near));
+  g.fillStyle="#fdfdf8cc";for(const x of [-5.45,1.02])poly(g,X(x,far),Y(0,far),X(x+.13,far),Y(0,far),X(x+.13,near),Y(0,near),X(x,near),Y(0,near));
+  g.fillStyle="#fdfdf8b3";for(let i=0;i<9;i++){const a=i*12-distance%12+near,b=a+4.5;if(b<near+.2)continue;const z=Math.max(near,a);poly(g,X(-2.27,b),Y(0,b),X(-2.13,b),Y(0,b),X(-2.13,z),Y(0,z),X(-2.27,z),Y(0,z))}
+  // At the roadside, from back to front: trees on the mainland, cables on the bridge, beach things on the island
+  const cableHeight=z=>27*Math.sin(Math.PI*clamp((z+24)/110,0,1));
+  withAlpha(g,bridge,()=>{
     for(const s of [-1,1]){
-      g.strokeStyle="#5f7480";g.lineJoin="round";g.lineWidth=grenze(d*.07,2.5,9);g.beginPath();for(let z=86;z>=4;z-=z>20?6:2)g.lineTo(X(s<0?-6.4+z*.03:2.1-z*.03,z),Y(bogen(z),z));g.stroke();
-      const x=s<0?-6.2:1.9;g.fillStyle="#8b9aa4";poly(g,X(x,fern),Y(.8,fern),X(x,.2),Y(.8,.2),X(x,.2),Y(.68,.2),X(x,fern),Y(.68,fern));
+      g.strokeStyle="#5f7480";g.lineJoin="round";g.lineWidth=clamp(d*.07,2.5,9);g.beginPath();for(let z=86;z>=4;z-=z>20?6:2)g.lineTo(X(s<0?-6.4+z*.03:2.1-z*.03,z),Y(cableHeight(z),z));g.stroke();
+      const x=s<0?-6.2:1.9;g.fillStyle="#8b9aa4";poly(g,X(x,far),Y(.8,far),X(x,.2),Y(.8,.2),X(x,.2),Y(.68,.2),X(x,far),Y(.68,far));
     }
   });
-  const abstand=9,erstes=Math.floor(weg/abstand);
-  for(let n=erstes+14;n>=erstes;n--){
-    const z=n*abstand-weg+3;if(z<.4)continue;const y=Y(0,z),k=F/z,q=streu(n),da=weich((130-z)/30);
-    matt(g,bruecke*da,()=>{g.strokeStyle="#7d8f9b";g.lineWidth=Math.max(.7,k*.06);g.beginPath();for(const x of [-6.2,1.9]){g.moveTo(X(x,z),Y(0,z));g.lineTo(X(x<0?-6.4+z*.03:2.1-z*.03,z),Y(bogen(z),z))}g.stroke()});
-    const land=(y-ufer)/Math.max(3,d*.05),insel=(strand-y)/Math.max(3,d*.05);
-    if(land>0)matt(g,da*grenze(land,0,1),()=>{
-      malBaum(g,X(-11-7*q,z),y,k*.24*(.8+.5*streu(n+9)));if(n%2)malBaum(g,X(6.5+6*q,z),y,k*.22*(.8+.5*streu(n+5)));
+  const spacing=9,first=Math.floor(distance/spacing);
+  for(let n=first+14;n>=first;n--){
+    const z=n*spacing-distance+3;if(z<.4)continue;const y=Y(0,z),k=F/z,q=scatter(n),fade=smooth((130-z)/30);
+    withAlpha(g,bridge*fade,()=>{g.strokeStyle="#7d8f9b";g.lineWidth=Math.max(.7,k*.06);g.beginPath();for(const x of [-6.2,1.9]){g.moveTo(X(x,z),Y(0,z));g.lineTo(X(x<0?-6.4+z*.03:2.1-z*.03,z),Y(cableHeight(z),z))}g.stroke()});
+    const land=(y-shore)/Math.max(3,d*.05),island=(beach-y)/Math.max(3,d*.05);
+    if(land>0)withAlpha(g,fade*clamp(land,0,1),()=>{
+      drawTree(g,X(-11-7*q,z),y,k*.24*(.8+.5*scatter(n+9)));if(n%2)drawTree(g,X(6.5+6*q,z),y,k*.22*(.8+.5*scatter(n+5)));
       else{const x=X(2.6,z);g.fillStyle="#fdfdf8";g.fillRect(x-k*.06,y-k,k*.12,k);g.fillStyle="#14202b";g.fillRect(x-k*.06,y-k*.82,k*.12,k*.2)}
-      if(n%5===0){const x=X(-24,z),m=k*13,w=t*.35+n;strich(g,"#fdfdf8",Math.max(1,k*.35),x,y,x,y-m);for(let i=0;i<3;i++)strich(g,"#fdfdf8",Math.max(1,k*.28),x,y-m,x+Math.cos(w+i*TAU/3)*k*6,y-m+Math.sin(w+i*TAU/3)*k*6)}
+      if(n%5===0){const x=X(-24,z),m=k*13,w=t*.35+n;stroke(g,"#fdfdf8",Math.max(1,k*.35),x,y,x,y-m);for(let i=0;i<3;i++)stroke(g,"#fdfdf8",Math.max(1,k*.28),x,y-m,x+Math.cos(w+i*TAU/3)*k*6,y-m+Math.sin(w+i*TAU/3)*k*6)}
     });
-    if(insel>0&&strand>y0)matt(g,da*grenze(insel,0,1),()=>{
+    if(island>0&&beach>y0)withAlpha(g,fade*clamp(island,0,1),()=>{
       const x=X(n%2?4.6+3*q:-9-4*q,z);
-      if(n%3===0)malZelt(g,x,y,q>.5?"#e07b39":"#4f9bc4",k*.12);
-      else if(n%3===1){g.save();g.translate(x,y);g.scale(k*.022,k*.022);malKorbKlein(g);g.restore()}
-      else malBaum(g,x,y,k*.18);
+      if(n%3===0)drawTent(g,x,y,q>.5?"#e07b39":"#4f9bc4",k*.12);
+      else if(n%3===1){g.save();g.translate(x,y);g.scale(k*.022,k*.022);drawBeachChair(g);g.restore()}
+      else drawTree(g,x,y,k*.18);
     });
   }
-  const linse=g.createLinearGradient(0,0,W,y0);linse.addColorStop(.3,"#ffffff00");linse.addColorStop(.42,"#ffffff2e");linse.addColorStop(.5,"#ffffff00");g.fillStyle=linse;g.fillRect(0,0,W,yB);
+  const glare=g.createLinearGradient(0,0,W,y0);glare.addColorStop(.3,"#ffffff00");glare.addColorStop(.42,"#ffffff2e");glare.addColorStop(.5,"#ffffff00");g.fillStyle=glare;g.fillRect(0,0,W,yB);
 }
-// Strandkorb von außen, etwa 80 breit und 100 hoch
-function malKorbKlein(g){
+// Beach chair from the outside, about 80 wide and 100 high
+function drawBeachChair(g){
   g.fillStyle="#d2a35c";g.beginPath();g.moveTo(-40,0);g.lineTo(-40,-60);g.quadraticCurveTo(-38,-100,0,-100);g.quadraticCurveTo(38,-100,40,-60);g.lineTo(40,0);g.fill();
-  g.fillStyle="#24506e";kiste(g,-31,-70,62,48,6);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(-32.5+i*13,-82,13,16)}
+  g.fillStyle="#24506e";box(g,-31,-70,62,48,6);for(let i=0;i<5;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(-32.5+i*13,-82,13,16)}
 }
-/* Wetter am Strand: Himmel oben, Himmel unten, Meer, Wolkenfarbe, dann Sonne, Wolken, Regen, Regenbogen, Wellen */
-const WETTER=[
+/* Weather at the beach: top of the sky, bottom of the sky, sea, cloud colour, then sun, clouds, rain, rainbow, waves */
+const WEATHER=[
   [[108,190,234],[253,240,210],[40,140,180],[255,255,255],1,.3,0,0,.4],
   [[140,186,212],[226,236,236],[56,130,160],[250,252,252],.45,.8,0,0,.7],
   [[138,158,172],[198,209,214],[70,112,132],[176,190,200],0,1,1,0,1],
@@ -859,39 +859,39 @@ const WETTER=[
   [[100,180,226],[214,238,244],[30,122,164],[255,255,255],.9,.45,0,0,1.5],
   [[244,176,130],[255,226,170],[92,116,150],[255,214,190],1,.35,0,0,.3],
 ];
-const mische=(a,b,u)=>a.map((x,i)=>Array.isArray(x)?mische(x,b[i],u):x+(b[i]-x)*u);
-function malMeer(g,W,H,y0,yB,p,t,wetter){
-  const [oben,unten,meer,wolke,sonne,wolken,regen,bogen,welle]=wetter,d=Math.max(12,yB-y0),s=grenze(d/110,.4,1.7),strand=y0+d*.56;
-  g.fillStyle=verlauf(g,0,y0,rgb(oben),rgb(unten));g.fillRect(0,0,W,y0+1);
-  matt(g,sonne,()=>{const r=Math.min(38,W*.08),x=W*.8,y=y0*.46;g.fillStyle="#fff3b04d";ell(g,x,y,r*1.6);g.fillStyle="#fff3b0";ell(g,x,y,r)});
-  matt(g,bogen*.6,()=>{const r=Math.min(W*.46,y0*.95);["#e8503a","#ff9d2e","#ffd21f","#57a552","#2380c4","#7b62b0"].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=r*.034;g.beginPath();g.arc(W*.42,y0,r*(1-i*.034),Math.PI,TAU);g.stroke()})});
-  malWolken(g,W,y0,t*(1+welle),wolken,rgb(wolke));
-  // Küste mit Leuchtturm. Das Segelboot fährt mit jeder Frage näher heran.
+const mix=(a,b,u)=>a.map((x,i)=>Array.isArray(x)?mix(x,b[i],u):x+(b[i]-x)*u);
+function drawSea(g,W,H,y0,yB,p,t,weather){
+  const [skyTop,skyBottom,sea,cloudColor,sun,clouds,rain,rainbow,waves]=weather,d=Math.max(12,yB-y0),s=clamp(d/110,.4,1.7),beach=y0+d*.56;
+  g.fillStyle=gradient(g,0,y0,rgb(skyTop),rgb(skyBottom));g.fillRect(0,0,W,y0+1);
+  withAlpha(g,sun,()=>{const r=Math.min(38,W*.08),x=W*.8,y=y0*.46;g.fillStyle="#fff3b04d";ell(g,x,y,r*1.6);g.fillStyle="#fff3b0";ell(g,x,y,r)});
+  withAlpha(g,rainbow*.6,()=>{const r=Math.min(W*.46,y0*.95);["#e8503a","#ff9d2e","#ffd21f","#57a552","#2380c4","#7b62b0"].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=r*.034;g.beginPath();g.arc(W*.42,y0,r*(1-i*.034),Math.PI,TAU);g.stroke()})});
+  drawClouds(g,W,y0,t*(1+waves),clouds,rgb(cloudColor));
+  // Coast with lighthouse. The sailing boat comes closer with every question.
   g.fillStyle="#86ad72";g.beginPath();g.ellipse(W*.9,y0+1,W*.17,d*.09,0,Math.PI,TAU);g.fill();
-  g.save();g.translate(W*.84,y0-d*.06);malLeuchtturm(g,t,s*.95);g.restore();
-  g.fillStyle=verlauf(g,y0,strand,rgb(meer),rgb(mische(meer,[150,214,220],.45)));g.fillRect(0,y0,W,strand-y0+d*.1);
+  g.save();g.translate(W*.84,y0-d*.06);drawLighthouse(g,t,s*.95);g.restore();
+  g.fillStyle=gradient(g,y0,beach,rgb(sea),rgb(mix(sea,[150,214,220],.45)));g.fillRect(0,y0,W,beach-y0+d*.1);
   g.strokeStyle="#ffffff80";g.lineCap="round";
-  for(let i=0;i<7;i++){const q=(i+.6)/7,y=y0+(strand-y0)*q*q;g.lineWidth=.8+1.8*q*s;g.beginPath();
-    for(let j=0;j<Math.ceil(W/150)+1;j++){const l=(16+40*q)*(.7+.4*welle),x=(streu(i*13+j)*150+j*150+Math.sin(t*.45+i)*9*q)%(W+60)-30;g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-(1+4*q)*welle*s,x+l,y)}g.stroke()}
-  g.save();g.translate(W*(.12+.6*p),y0+d*.05+Math.sin(t*.8)*.8);g.rotate(Math.sin(t*.7)*.03*(.5+welle));g.scale(s*.8,s*.8);
+  for(let i=0;i<7;i++){const q=(i+.6)/7,y=y0+(beach-y0)*q*q;g.lineWidth=.8+1.8*q*s;g.beginPath();
+    for(let j=0;j<Math.ceil(W/150)+1;j++){const l=(16+40*q)*(.7+.4*waves),x=(scatter(i*13+j)*150+j*150+Math.sin(t*.45+i)*9*q)%(W+60)-30;g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-(1+4*q)*waves*s,x+l,y)}g.stroke()}
+  g.save();g.translate(W*(.12+.6*p),y0+d*.05+Math.sin(t*.8)*.8);g.rotate(Math.sin(t*.7)*.03*(.5+waves));g.scale(s*.8,s*.8);
   g.fillStyle="#fdfdf8";poly(g,2,-6,2,-46,26,-8);g.fillStyle="#e8503a";poly(g,-2,-6,-2,-38,-17,-8);g.fillStyle="#7a5a36";poly(g,-20,-4,24,-4,17,5,-14,5);g.restore();
-  // Spülsaum und Sand
-  const saum=x=>strand+Math.sin(x*.012+1)*d*.03+Math.sin(t*.5)*d*.018;
-  g.fillStyle="#ffffffb3";g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,saum(x)-d*.02);g.lineTo(W,H);g.fill();
-  g.fillStyle=rgb(mische([239,215,153],[206,186,140],regen));g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,saum(x)+d*.02);g.lineTo(W,H);g.fill();
-  g.fillStyle="#c9a96480";for(let i=0;i<Math.min(60,W/9);i++)g.fillRect(streu(i+200)*W,strand+d*(.1+.6*streu(i+300)),2.4*s,1.4*s);
-  g.save();g.translate(W*.24,strand+d*.26);g.scale(s*.8,s*.8);g.fillStyle="#d9b46c";poly(g,-26,0,-20,-20,20,-20,26,0);poly(g,-12,-18,-9,-34,9,-34,12,-18);g.fillStyle="#b98f4b";kiste(g,-4,-11,8,11,4);strich(g,"#7a5a36",1.6,0,-34,0,-50);g.fillStyle="#e8503a";poly(g,0,-50,13,-45,0,-41);g.restore();
-  matt(g,regen,()=>{g.strokeStyle="#eef6fa99";g.lineWidth=1.3;g.beginPath();for(let i=0;i<Math.min(130,W/6);i++){const y=(streu(i+400)*yB+t*150*(.8+.4*streu(i+500)))%yB,x=streu(i+600)*W;g.moveTo(x,y);g.lineTo(x-2,y+11)}g.stroke()});
+  // Surf line and sand
+  const surfLine=x=>beach+Math.sin(x*.012+1)*d*.03+Math.sin(t*.5)*d*.018;
+  g.fillStyle="#ffffffb3";g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,surfLine(x)-d*.02);g.lineTo(W,H);g.fill();
+  g.fillStyle=rgb(mix([239,215,153],[206,186,140],rain));g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,surfLine(x)+d*.02);g.lineTo(W,H);g.fill();
+  g.fillStyle="#c9a96480";for(let i=0;i<Math.min(60,W/9);i++)g.fillRect(scatter(i+200)*W,beach+d*(.1+.6*scatter(i+300)),2.4*s,1.4*s);
+  g.save();g.translate(W*.24,beach+d*.26);g.scale(s*.8,s*.8);g.fillStyle="#d9b46c";poly(g,-26,0,-20,-20,20,-20,26,0);poly(g,-12,-18,-9,-34,9,-34,12,-18);g.fillStyle="#b98f4b";box(g,-4,-11,8,11,4);stroke(g,"#7a5a36",1.6,0,-34,0,-50);g.fillStyle="#e8503a";poly(g,0,-50,13,-45,0,-41);g.restore();
+  withAlpha(g,rain,()=>{g.strokeStyle="#eef6fa99";g.lineWidth=1.3;g.beginPath();for(let i=0;i<Math.min(130,W/6);i++){const y=(scatter(i+400)*yB+t*150*(.8+.4*scatter(i+500)))%yB,x=scatter(i+600)*W;g.moveTo(x,y);g.lineTo(x-2,y+11)}g.stroke()});
 }
-// Was uns umgibt: Dach und Holme im Auto, Markise und Korbwände im Strandkorb. k = Unterkante der Kopfzeile
-function malRahmen(g,W,H,szene,k,yB){
-  if(szene==="fahrt"){
-    const w=grenze(W*.05,14,60);
+// What surrounds us: roof and pillars in the car, awning and wicker walls in the beach chair. k = bottom edge of the header
+function drawSurroundings(g,W,H,scene,k,yB){
+  if(scene==="drive"){
+    const w=clamp(W*.05,14,60);
     g.fillStyle="#2f3841";g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,yB);g.lineTo(W-w*.35,yB);g.quadraticCurveTo(W-w*.7,k+50,W-w*1.5,k);g.quadraticCurveTo(W*.5,k-10,w,k);g.quadraticCurveTo(w*.4,k+40,0,k+90);g.closePath();g.fill();
     g.strokeStyle="#55626e";g.lineWidth=2.5;g.beginPath();g.moveTo(W-w*.35,yB);g.quadraticCurveTo(W-w*.7,k+50,W-w*1.5,k);g.quadraticCurveTo(W*.5,k-10,w,k);g.quadraticCurveTo(w*.4,k+40,0,k+90);g.stroke();
-    if(W>1000&&H>600){const x=W*.17;g.fillStyle="#1d242b";g.fillRect(x-4,k-8,8,18);kiste(g,x-72,k+6,144,42,12);g.fillStyle="#b9dbe6";kiste(g,x-66,k+12,132,30,8);g.fillStyle="#86bd5c";kiste(g,x-66,k+30,132,12,6);g.fillStyle="#5b6771";poly(g,x-8,k+30,x+8,k+30,x+26,k+42,x-26,k+42)}
+    if(W>1000&&H>600){const x=W*.17;g.fillStyle="#1d242b";g.fillRect(x-4,k-8,8,18);box(g,x-72,k+6,144,42,12);g.fillStyle="#b9dbe6";box(g,x-66,k+12,132,30,8);g.fillStyle="#86bd5c";box(g,x-66,k+30,132,12,6);g.fillStyle="#5b6771";poly(g,x-8,k+30,x+8,k+30,x+26,k+42,x-26,k+42)}
   }else{
-    const w=grenze(W*.05,13,80);
+    const w=clamp(W*.05,13,80);
     for(const s of [0,1]){g.save();if(s){g.translate(W,0);g.scale(-1,1)}
       g.beginPath();g.moveTo(0,0);g.lineTo(w*1.25,0);g.quadraticCurveTo(w*.9,H*.45,w*1.1,yB+4);g.lineTo(0,yB+4);g.closePath();g.fillStyle="#d2a35c";g.fill();
       g.save();g.clip();g.strokeStyle="#a97b3c";g.lineWidth=1.6;g.beginPath();for(let y=-w*1.3;y<yB+w;y+=11){g.moveTo(0,y);g.lineTo(w*1.3,y+w*1.3);g.moveTo(0,y+w*1.3);g.lineTo(w*1.3,y)}g.stroke();g.restore();
@@ -900,432 +900,446 @@ function malRahmen(g,W,H,szene,k,yB){
     g.fillStyle="#1d669f";g.fillRect(0,0,W,k-9);g.fillStyle="#14202b33";g.fillRect(0,k-9,W,3);
   }
 }
-// Die eigenen Hände: Krebsschere oder Seehundflosse, greift von unten über die Kante. Etwa 50 breit und 72 hoch
-function malHand(g,wer){
-  if(wer===0){
-    strich(g,"#d94a30",17,8,16,3,-10);g.fillStyle="#ef5f40";ell(g,0,-22,20,17);
+// Your own hands: crab claw or seal flipper, reaching over the edge from below. About 50 wide and 72 high
+function drawHand(g,who){
+  if(who===0){
+    stroke(g,"#d94a30",17,8,16,3,-10);g.fillStyle="#ef5f40";ell(g,0,-22,20,17);
     g.beginPath();g.moveTo(-19,-22);g.bezierCurveTo(-31,-54,-8,-74,11,-68);g.bezierCurveTo(-2,-56,-3,-44,3,-31);g.closePath();g.fill();
     g.beginPath();g.moveTo(3,-31);g.bezierCurveTo(8,-46,15,-54,26,-55);g.bezierCurveTo(31,-40,27,-24,17,-14);g.closePath();g.fill();
     g.fillStyle="#ff8a66";ell(g,-12,-42,4,12,.25);
   }else{
     g.fillStyle="#7b82b0";g.beginPath();g.moveTo(-18,18);g.bezierCurveTo(-26,-22,-20,-62,2,-66);g.bezierCurveTo(24,-62,24,-20,17,18);g.closePath();g.fill();
-    strich(g,"#5c628c",2.6,-6,-50,-8,-28);strich(g,"#5c628c",2.6,5,-51,6,-28);g.fillStyle="#9aa0c8";ell(g,-13,-34,2.6,12,.12);
+    stroke(g,"#5c628c",2.6,-6,-50,-8,-28);stroke(g,"#5c628c",2.6,5,-51,6,-28);g.fillStyle="#9aa0c8";ell(g,-13,-34,2.6,12,.12);
   }
 }
-const brettHoehe=h=>Math.min(h*.4,96);
-/* Steht still und wird nur neu gemalt, wenn sich etwas ändert: Armaturenbrett oder Tischkante, dazu die Hände.
-   ich und fahrer = 0 Krebs, 1 Seehund, 2 niemand von beiden (dann lenkt die Möwe) */
-function malVorn(g,W,H,szene,ich,fahrer,p){
-  const s=grenze(H/170,.42,1.35),b=brettHoehe(H),y=H-b;
-  if(szene==="fahrt"){
-    g.fillStyle=verlauf(g,y,H,"#4b5864","#2b343d");g.beginPath();g.moveTo(0,H);g.lineTo(0,y-b*.16);g.quadraticCurveTo(W*.16,y-b*.3,W*.32,y);g.quadraticCurveTo(W*.65,y-b*.08,W,y+b*.1);g.lineTo(W,H);g.fill();
+const dashHeight=h=>Math.min(h*.4,96);
+/* Stands still and is only repainted when something changes: dashboard or table edge, plus the hands.
+   me and driver = 0 crab, 1 seal, 2 neither of the two (then the seagull is at the wheel) */
+function drawForeground(g,W,H,scene,me,driver,p){
+  const s=clamp(H/170,.42,1.35),b=dashHeight(H),y=H-b;
+  if(scene==="drive"){
+    g.fillStyle=gradient(g,y,H,"#4b5864","#2b343d");g.beginPath();g.moveTo(0,H);g.lineTo(0,y-b*.16);g.quadraticCurveTo(W*.16,y-b*.3,W*.32,y);g.quadraticCurveTo(W*.65,y-b*.08,W,y+b*.1);g.lineTo(W,H);g.fill();
     g.strokeStyle="#6d7b87";g.lineWidth=2;g.beginPath();g.moveTo(0,y-b*.16);g.quadraticCurveTo(W*.16,y-b*.3,W*.32,y);g.quadraticCurveTo(W*.65,y-b*.08,W,y+b*.1);g.stroke();
-    // Anzeige: wie weit ist es noch?
-    const ax=W*.56,ab=W*.22,ah=grenze(b*.42,10,30),ay=y+b*.24;g.fillStyle="#14202b";kiste(g,ax,ay,ab,ah,ah*.3);
-    const l=ax+ah*.6,r=ax+ab-ah*.9,m=ay+ah*.62;strich(g,"#5d6b77",ah*.14,l,m,r,m);strich(g,"#ffd21f",ah*.14,l,m,l+(r-l)*p,m);g.fillStyle="#ffd21f";ell(g,l+(r-l)*p,m,ah*.2);g.save();g.translate(r+ah*.35,ay+ah*.86);malLeuchtturm(g,1,ah/88);g.restore();
-    // Lenkrad links, von der Fahrerseite angeschnitten
+    // Display: how far is it still?
+    const ax=W*.56,aw=W*.22,ah=clamp(b*.42,10,30),ay=y+b*.24;g.fillStyle="#14202b";box(g,ax,ay,aw,ah,ah*.3);
+    const l=ax+ah*.6,r=ax+aw-ah*.9,m=ay+ah*.62;stroke(g,"#5d6b77",ah*.14,l,m,r,m);stroke(g,"#ffd21f",ah*.14,l,m,l+(r-l)*p,m);g.fillStyle="#ffd21f";ell(g,l+(r-l)*p,m,ah*.2);g.save();g.translate(r+ah*.35,ay+ah*.86);drawLighthouse(g,1,ah/88);g.restore();
+    // Steering wheel on the left, cut off at the driver's side
     const R=88*s,cx=Math.max(W*.07,R*.35),cy=H+R*.12;
     g.lineWidth=13*s;g.strokeStyle="#14202b";g.beginPath();g.arc(cx,cy,R,0,TAU);g.stroke();g.lineWidth=3*s;g.strokeStyle="#4b5864";g.beginPath();g.arc(cx,cy,R+3*s,Math.PI*1.1,Math.PI*1.9);g.stroke();
-    strich(g,"#14202b",12*s,cx-R,cy-8*s,cx+R,cy-8*s);g.fillStyle="#24303a";ell(g,cx,cy-6*s,27*s);
-    g.save();g.translate(cx+R*.72,cy-R*.66);g.rotate(-.5);g.scale(s*.62,s*.62);if(fahrer<2){g.translate(0,26);malHand(g,fahrer)}else{g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-30,30);g.bezierCurveTo(-34,-10,-8,-32,26,-26);g.bezierCurveTo(24,0,6,26,-30,30);g.fill();g.fillStyle="#3b4754";poly(g,26,-26,10,-26,20,-8)}g.restore();
+    stroke(g,"#14202b",12*s,cx-R,cy-8*s,cx+R,cy-8*s);g.fillStyle="#24303a";ell(g,cx,cy-6*s,27*s);
+    g.save();g.translate(cx+R*.72,cy-R*.66);g.rotate(-.5);g.scale(s*.62,s*.62);if(driver<2){g.translate(0,26);drawHand(g,driver)}else{g.fillStyle="#9fb0bd";g.beginPath();g.moveTo(-30,30);g.bezierCurveTo(-34,-10,-8,-32,26,-26);g.bezierCurveTo(24,0,6,26,-30,30);g.fill();g.fillStyle="#3b4754";poly(g,26,-26,10,-26,20,-8)}g.restore();
   }else{
-    // Klapptisch und gepolsterte Armlehnen
-    g.fillStyle=verlauf(g,y+b*.35,H,"#e3b873","#c8954e");g.fillRect(0,y+b*.35,W,b);g.fillStyle="#f3d197";g.fillRect(0,y+b*.35,W,3);
+    // Folding table and padded armrests
+    g.fillStyle=gradient(g,y+b*.35,H,"#e3b873","#c8954e");g.fillRect(0,y+b*.35,W,b);g.fillStyle="#f3d197";g.fillRect(0,y+b*.35,W,3);
     g.strokeStyle="#b78541";g.lineWidth=1.4;for(let i=1;i<3;i++){g.beginPath();g.moveTo(0,y+b*(.35+i*.22));g.lineTo(W,y+b*(.35+i*.22));g.stroke()}
-    const w=grenze(W*.1,26,130);for(const q of [0,1]){g.save();if(q){g.translate(W,0);g.scale(-1,1)}g.beginPath();g.moveTo(0,y-b*.35);g.quadraticCurveTo(w,y-b*.4,w,y+b*.3);g.lineTo(w,H);g.lineTo(0,H);g.closePath();g.clip();for(let i=0;i<6;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(i*w/5,0,w/5+.5,H)}g.restore()}
+    const w=clamp(W*.1,26,130);for(const q of [0,1]){g.save();if(q){g.translate(W,0);g.scale(-1,1)}g.beginPath();g.moveTo(0,y-b*.35);g.quadraticCurveTo(w,y-b*.4,w,y+b*.3);g.lineTo(w,H);g.lineTo(0,H);g.closePath();g.clip();for(let i=0;i<6;i++){g.fillStyle=i%2?"#fdfdf8":"#2380c4";g.fillRect(i*w/5,0,w/5+.5,H)}g.restore()}
   }
   for(const q of [0,1]){
-    const x=q?W*.88:W*(szene==="fahrt"?.45:.12),n=grenze(H*.0086,.47,1.25);g.save();g.translate(x,H-2);g.scale(n*(q?-1:1),n);g.rotate(.1);
-    if(q&&szene==="korb"&&H>90){g.fillStyle="#e3a75a";poly(g,-6,-78,18,-78,8,-30);g.fillStyle="#ffb3c4";ell(g,6,-85,14,13);g.fillStyle="#fdf3d8";ell(g,3,-101,11,10)}
-    malHand(g,ich);g.restore();
+    const x=q?W*.88:W*(scene==="drive"?.45:.12),n=clamp(H*.0086,.47,1.25);g.save();g.translate(x,H-2);g.scale(n*(q?-1:1),n);g.rotate(.1);
+    if(q&&scene==="beach"&&H>90){g.fillStyle="#e3a75a";poly(g,-6,-78,18,-78,8,-30);g.fillStyle="#ffb3c4";ell(g,6,-85,14,13);g.fillStyle="#fdf3d8";ell(g,3,-101,11,10)}
+    drawHand(g,me);g.restore();
   }
 }
 
-/* ============ TON ============ alles selbst zusammengesetzt, nichts geladen */
-let ac=null,laut=null,musik=null,naechster=0,stelle=0;
-const LIED=[[71,2],[69,1],[67,3],[69,1],[71,1],[72,1],[74,3],[76,2],[74,1],[72,2],[69,1],[71,3],[67,3],[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[69,1],[62,3],[67,1],[69,1],[71,1],[72,2],[69,1],[67,5],[0,1]];
+/* ============ SOUND ============ all put together by the code itself, nothing is loaded */
+let ac=null,master=null,musicBus=null,nextTime=0,position=0;
+const MELODY=[[71,2],[69,1],[67,3],[69,1],[71,1],[72,1],[74,3],[76,2],[74,1],[72,2],[69,1],[71,3],[67,3],[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[69,1],[62,3],[67,1],[69,1],[71,1],[72,2],[69,1],[67,5],[0,1]];
 const BASS=[43,50,48,43,40,50,50,43];
-const ACHTEL=.2,noten=(()=>{let s=0;const n=LIED.map(([h,l])=>{const o={s,h,l,v:.05};s+=l;return o});BASS.forEach((b,i)=>{n.push({s:i*6,h:b,l:2,v:.07},{s:i*6+3,h:b+7,l:1,v:.045},{s:i*6+3,h:b+12,l:1,v:.03})});return n.sort((a,b)=>a.s-b.s)})();
+const EIGHTH=.2,notes=(()=>{let s=0;const n=MELODY.map(([h,l])=>{const o={s,h,l,v:.05};s+=l;return o});BASS.forEach((b,i)=>{n.push({s:i*6,h:b,l:2,v:.07},{s:i*6+3,h:b+7,l:1,v:.045},{s:i*6+3,h:b+12,l:1,v:.03})});return n.sort((a,b)=>a.s-b.s)})();
 const hz=m=>440*2**((m-69)/12);
-function weck(){
+function wakeAudio(){
   try{
     if(!ac){
       const K=window.AudioContext||window.webkitAudioContext;if(!K)return;
-      ac=new K();laut=ac.createGain();laut.connect(ac.destination);musik=ac.createGain();musik.gain.value=.8;musik.connect(laut);
+      ac=new K();master=ac.createGain();master.connect(ac.destination);musicBus=ac.createGain();musicBus.gain.value=.8;musicBus.connect(master);
     }
     if(ac.state!=="running"&&!document.hidden)ac.resume().catch(()=>{});
-    laut.gain.value=S.ton?.9:0;
+    master.gain.value=S.sound?.9:0;
   }catch(e){ac=null}
 }
-function ton(h0,h1,wann,dauer,v,art="triangle",ziel=laut){
-  if(!ac||!S.ton)return;
+function tone(h0,h1,delay,duration,v,wave="triangle",output=master){
+  if(!ac||!S.sound)return;
   try{
-    const o=ac.createOscillator(),a=ac.createGain(),z=ac.currentTime+wann;
-    o.type=art;o.frequency.setValueAtTime(h0,z);o.frequency.exponentialRampToValueAtTime(Math.max(20,h1),z+dauer);
-    a.gain.setValueAtTime(.0001,z);a.gain.exponentialRampToValueAtTime(v,z+.012);a.gain.exponentialRampToValueAtTime(.0001,z+dauer);
-    o.connect(a);a.connect(ziel);o.start(z);o.stop(z+dauer+.03);
+    const o=ac.createOscillator(),a=ac.createGain(),z=ac.currentTime+delay;
+    o.type=wave;o.frequency.setValueAtTime(h0,z);o.frequency.exponentialRampToValueAtTime(Math.max(20,h1),z+duration);
+    a.gain.setValueAtTime(.0001,z);a.gain.exponentialRampToValueAtTime(v,z+.012);a.gain.exponentialRampToValueAtTime(.0001,z+duration);
+    o.connect(a);a.connect(output);o.start(z);o.stop(z+duration+.03);
   }catch(e){}
 }
-const klang={
-  kraeh(){ton(900,1500,0,.09,.05,"sawtooth");ton(1500,760,.09,.22,.05,"sawtooth");ton(1350,700,.34,.18,.035,"sawtooth")},
-  plumps(){ton(190,70,0,.14,.3,"sine");ton(170,60,.2,.16,.3,"sine")},
-  tipp(){ton(420,660,0,.09,.14)},
-  gleich(){[67,71,74,79].forEach((n,i)=>ton(hz(n),hz(n),i*.08,.22,.14))},
-  anders(){ton(330,300,0,.16,.12,"square");ton(262,196,.17,.26,.1,"square")},
-  sonder(){[74,78,81,86,81,86].forEach((n,i)=>ton(hz(n),hz(n),i*.07,.12,.09,"square"))},
-  zurueck(){ton(520,300,0,.12,.1)},
-  tuckern(){for(let i=0;i<5;i++)ton(110+i*6,70,.35+i*.09,.07,.12,"square")},
-  tusch(){[[67,0],[67,.14],[67,.28],[72,.42],[76,.72],[74,.92],[79,1.06]].forEach(([n,w])=>{ton(hz(n),hz(n),w,.3,.14);ton(hz(n-12),hz(n-12),w,.3,.1,"square")})},
+const sounds={
+  squawk(){tone(900,1500,0,.09,.05,"sawtooth");tone(1500,760,.09,.22,.05,"sawtooth");tone(1350,700,.34,.18,.035,"sawtooth")},
+  thud(){tone(190,70,0,.14,.3,"sine");tone(170,60,.2,.16,.3,"sine")},
+  tap(){tone(420,660,0,.09,.14)},
+  same(){[67,71,74,79].forEach((n,i)=>tone(hz(n),hz(n),i*.08,.22,.14))},
+  different(){tone(330,300,0,.16,.12,"square");tone(262,196,.17,.26,.1,"square")},
+  special(){[74,78,81,86,81,86].forEach((n,i)=>tone(hz(n),hz(n),i*.07,.12,.09,"square"))},
+  back(){tone(520,300,0,.12,.1)},
+  chug(){for(let i=0;i<5;i++)tone(110+i*6,70,.35+i*.09,.07,.12,"square")},
+  fanfare(){[[67,0],[67,.14],[67,.28],[72,.42],[76,.72],[74,.92],[79,1.06]].forEach(([n,w])=>{tone(hz(n),hz(n),w,.3,.14);tone(hz(n-12),hz(n-12),w,.3,.1,"square")})},
 };
 setInterval(()=>{
-  if(!ac||ac.state!=="running"||S.ton<2||document.hidden){naechster=0;return}
-  if(!naechster){naechster=ac.currentTime+.1;stelle=0}
-  while(naechster+noten[stelle].s*ACHTEL<ac.currentTime+.35){
-    const n=noten[stelle];if(n.h)ton(hz(n.h),hz(n.h),Math.max(0,naechster+n.s*ACHTEL-ac.currentTime),n.l*ACHTEL*.95,n.v,"triangle",musik);
-    if(++stelle>=noten.length){stelle=0;naechster+=48*ACHTEL}
+  if(!ac||ac.state!=="running"||S.sound<2||document.hidden){nextTime=0;return}
+  if(!nextTime){nextTime=ac.currentTime+.1;position=0}
+  while(nextTime+notes[position].s*EIGHTH<ac.currentTime+.35){
+    const n=notes[position];if(n.h)tone(hz(n.h),hz(n.h),Math.max(0,nextTime+n.s*EIGHTH-ac.currentTime),n.l*EIGHTH*.95,n.v,"triangle",musicBus);
+    if(++position>=notes.length){position=0;nextTime+=48*EIGHTH}
   }
 },120);
 
-/* ============ VORLESEN ============ nur mit deutscher Stimme, die im Gerät steckt und kein Internet braucht */
-let stimme=null;const mund=window.speechSynthesis;
-function sucheStimme(){
-  try{const alle=mund?mund.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)&&v.localService):[];stimme=alle.find(v=>v.default)||alle.find(v=>/^de[-_]DE/i.test(v.lang))||alle[0]||null}catch(e){stimme=null}
-  $("sprich").hidden=!stimme;$("selbstFeld").hidden=!stimme;
+/* ============ READING ALOUD ============ only with a German voice that is built into the device and needs no internet */
+let voice=null;const speech=window.speechSynthesis;
+function findVoice(){
+  try{const german=speech?speech.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)&&v.localService):[];voice=german.find(v=>v.default)||german.find(v=>/^de[-_]DE/i.test(v.lang))||german[0]||null}catch(e){voice=null}
+  $("speak").hidden=!voice;$("autoReadField").hidden=!voice;
 }
-const leiser=an=>{if(musik)try{musik.gain.setTargetAtTime(an?.12:.8,ac.currentTime,.08)}catch(e){}};
-function still(){try{if(mund)mund.cancel()}catch(e){}leiser(false)}
-function sprich(){
-  const r=S.reise&&S.reise.runde;if(!stimme||!r)return;
-  still();
-  const f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder);
-  const satz=(s?"Sonderwurf! "+wurfText(s,r)+" ":"")+(f?`Würdest du eher ${f.a}? Oder ${f.b}?`:"");
-  try{const u=new SpeechSynthesisUtterance(satz);u.voice=stimme;u.lang=stimme.lang;u.rate=.95;u.onend=u.onerror=()=>leiser(false);leiser(true);mund.speak(u)}catch(e){leiser(false)}
+const duckMusic=on=>{if(musicBus)try{musicBus.gain.setTargetAtTime(on?.12:.8,ac.currentTime,.08)}catch(e){}};
+function stopSpeaking(){try{if(speech)speech.cancel()}catch(e){}duckMusic(false)}
+function speakQuestion(){
+  const r=S.trip&&S.trip.round;if(!voice||!r)return;
+  stopSpeaking();
+  const q=questionById(r.question),s=r.special&&specialById(r.special);
+  const sentence=(s?"Sonderwurf! "+specialText(s,r)+" ":"")+(q?`Würdest du eher ${q.a}? Oder ${q.b}?`:"");
+  try{const u=new SpeechSynthesisUtterance(sentence);u.voice=voice;u.lang=voice.lang;u.rate=.95;u.onend=u.onerror=()=>duckMusic(false);duckMusic(true);speech.speak(u)}catch(e){duckMusic(false)}
 }
 
-/* ============ SPIEL ============ */
+/* ============ GAME ============ */
 const $=id=>document.getElementById(id);
-const ruheFrage=matchMedia("(prefers-reduced-motion: reduce)"),ruhig=()=>ruheFrage.matches;
-const SPEICHER="zwickmoewe-stand";
-let S=(()=>{let t=null;try{t=localStorage.getItem(SPEICHER)}catch(e){}return leseStand(t)})();
-const sichern=()=>{if(!netz)try{localStorage.setItem(SPEICHER,schreibStand(S))}catch(e){}};
-const wurfText=(s,r)=>s.text.replace("{wer}",S.namen[r.wer]);
-let netz=null; // Runde mit Freunden, jeder am eigenen Gerät (runde.js)
-let ansicht="start",wurfUhr=0,sperreBis=0,zeigP=0,schnabel=0;
-const sperre=(ms=350)=>{sperreBis=performance.now()+ms}, gesperrt=()=>performance.now()<sperreBis;
+const motionQuery=matchMedia("(prefers-reduced-motion: reduce)"),reducedMotion=()=>motionQuery.matches;
+const SAVE_KEY="zwickmoewe-save";
+/* Saves from before the code was translated to English, converted once. parseSave() then checks them like any other save. */
+function convertOldSave(text){
+  try{
+    const d=JSON.parse(text),areas={fahrt:"drive",fehmarn:"fehmarn",gemischt:"mixed"},modes={beide:"both",rate:"guess"},question=id=>id==="eigen"?OWN:id,t=d.reise,r=t&&t.runde;
+    return JSON.stringify({names:d.namen,area:areas[d.bereich],mode:modes[d.modus],readAloud:d.vorlesen,phone:d.handy,tripLength:d.strecke,sound:d.ton,autoRead:d.selbst,
+      seen:d.gesehen,seenSpecials:d.sonderGesehen,lastQuestion:d.letzte,lastSpecial:d.letzterSonder,untilSpecial:d.bisSonder,
+      trip:t&&{goal:t.ziel,arrived:t.angekommen,history:Array.isArray(t.verlauf)?t.verlauf.map(v=>v&&{q:question(v.f),m:modes[v.m],s:v.s,g:v.g}):[],
+        round:r&&{question:question(r.frage),special:r.sonder,who:r.wer,mode:modes[r.modus],readAloud:r.vorlesen,phone:r.handy,choices:r.wahl}}});
+  }catch(e){return null}
+}
+function convertOldView(){
+  const view={ich:"first",klassisch:"classic"}[localStorage.getItem("zwickmoewe-sicht")];
+  if(view)localStorage.setItem(VIEW_KEY,view);return view;
+}
+let S=(()=>{let t=null;try{t=localStorage.getItem(SAVE_KEY);if(t===null&&(t=convertOldSave(localStorage.getItem("zwickmoewe-stand"))))localStorage.setItem(SAVE_KEY,t)}catch(e){}return parseSave(t)})();
+const save=()=>{if(!online)try{localStorage.setItem(SAVE_KEY,serializeSave(S))}catch(e){}};
+const specialText=(s,r)=>s.text.replace("{wer}",S.names[r.who]);
+let online=null; // Round with friends, everybody on their own device (multiplayer.js)
+let screenName="start",throwTimer=0,lockedUntil=0,shownProgress=0,beak=0;
+const lock=(ms=350)=>{lockedUntil=performance.now()+ms}, isLocked=()=>performance.now()<lockedUntil;
 
-/* ---- Sicht ---- eigener Merkzettel, damit der Spielstand nie berührt wird. Ohne Merkzettel gilt die Ich-Sicht. */
-const SICHTSPEICHER="zwickmoewe-sicht";
-let sicht=(()=>{try{return localStorage.getItem(SICHTSPEICHER)==="klassisch"?"klassisch":"ich"}catch(e){return "ich"}})();
-function setzeSicht(){
-  document.documentElement.dataset.sicht=sicht;
-  for(const b of document.querySelectorAll("[data-sicht-knopf]"))b.textContent=sicht==="ich"?"Sicht: Ich":"Sicht: Klassisch";
+/* ---- View ---- has its own note in storage, so that the save is never touched. Without a note the first-person view applies. */
+const VIEW_KEY="zwickmoewe-view";
+let view=(()=>{try{return (localStorage.getItem(VIEW_KEY)??convertOldView())==="classic"?"classic":"first"}catch(e){return "first"}})();
+function applyView(){
+  document.documentElement.dataset.view=view;
+  for(const b of document.querySelectorAll("[data-view-button]"))b.textContent=view==="first"?"Sicht: Ich":"Sicht: Klassisch";
 }
-function wechsleSicht(){
-  sicht=sicht==="ich"?"klassisch":"ich";try{localStorage.setItem(SICHTSPEICHER,sicht)}catch(e){}
-  setzeSicht();if(ansicht==="spiel")passeSchrift();malAlles();
+function toggleView(){
+  view=view==="first"?"classic":"first";try{localStorage.setItem(VIEW_KEY,view)}catch(e){}
+  applyView();if(screenName==="game")fitText();drawAll();
 }
-// Auto oder Strandkorb? Bei „Alles gemischt“ entscheidet die Frage.
-function szeneJetzt(){
-  const R=S.reise,f=R&&R.runde&&frageMit(R.runde.frage),da=!!R&&R.angekommen;
-  if(S.bereich==="gemischt")return (f?f.bereich==="fehmarn":da||R&&R.verlauf.length%2)?"korb":"fahrt";
-  return S.bereich==="fehmarn"||da?"korb":"fahrt";
+// Car or beach chair? With "Alles gemischt" (everything mixed) the question decides.
+function currentScene(){
+  const trip=S.trip,q=trip&&trip.round&&questionById(trip.round.question),arrived=!!trip&&trip.arrived;
+  if(S.area==="mixed")return (q?q.area==="fehmarn":arrived||trip&&trip.history.length%2)?"beach":"drive";
+  return S.area==="fehmarn"||arrived?"beach":"drive";
 }
 
-function zeige(name){
-  ansicht=name;for(const id of ["start","spiel","ende"])$(id).hidden=id!==name;
-  const insel=S.bereich==="fehmarn"||(S.reise&&S.reise.angekommen&&name!=="start");
-  document.documentElement.dataset.ort=insel?"insel":"fahrt";
-  $(name).scrollTop=0;malAlles();
+function showScreen(name){
+  screenName=name;for(const id of ["start","game","end"])$(id).hidden=id!==name;
+  const island=S.area==="fehmarn"||(S.trip&&S.trip.arrived&&name!=="start");
+  document.documentElement.dataset.place=island?"island":"drive";
+  $(name).scrollTop=0;drawAll();
 }
-/* ---- Startseite ---- */
-function maleEinstellungen(){
-  for(const n of ["bereich","modus","strecke","handy"])for(const i of document.getElementsByName(n))i.checked=i.value===String(S[n]);
-  $("vorlesen").checked=S.vorlesen;$("selbst").checked=S.selbst;$("handyFeld").hidden=!S.vorlesen;
-  for(const i of [0,1]){if(document.activeElement!==$("name"+i))$("name"+i).value=S.namen[i];$("handy"+i).textContent=S.namen[i]}
-  const imAuto=S.bereich!=="fehmarn",v=$("vorlesenText");
-  v.textContent=S.vorlesen?"Einer liest vor und tippt für beide. Wer fährt, hört nur zu und antwortet laut.":imAuto?"Achtung: Nur ausschalten, wenn keiner von euch beiden fährt!":"Ihr gebt das Handy hin und her.";
-  v.classList.toggle("achtung",!S.vorlesen&&imAuto);
-  const t=topf(S.bereich),o=t.filter(f=>!S.gesehen.has(f.id)).length;
-  $("vorrat").textContent=o?`Noch ${o} von ${t.length} Fragen sind neu für euch.`:`Alle ${t.length} Fragen waren dran. Jetzt wird neu gemischt!`;
-  const laeuft=S.reise&&(S.reise.verlauf.length||S.reise.runde);
-  $("neu").hidden=!laeuft;$("losfahren").textContent=laeuft?"Weiterfahren":"Losfahren";
-  document.documentElement.dataset.ort=S.bereich==="fehmarn"?"insel":"fahrt";
-  maleTon();
+/* ---- Start page ---- */
+function renderSettings(){
+  for(const n of ["area","mode","tripLength","phone"])for(const i of document.getElementsByName(n))i.checked=i.value===String(S[n]);
+  $("readAloud").checked=S.readAloud;$("autoRead").checked=S.autoRead;$("phoneField").hidden=!S.readAloud;
+  for(const i of [0,1]){if(document.activeElement!==$("name"+i))$("name"+i).value=S.names[i];$("phone"+i).textContent=S.names[i]}
+  const inCar=S.area!=="fehmarn",v=$("readAloudText");
+  v.textContent=S.readAloud?"Einer liest vor und tippt für beide. Wer fährt, hört nur zu und antwortet laut.":inCar?"Achtung: Nur ausschalten, wenn keiner von euch beiden fährt!":"Ihr gebt das Handy hin und her.";
+  v.classList.toggle("warning",!S.readAloud&&inCar);
+  const t=questionsFor(S.area),o=t.filter(q=>!S.seen.has(q.id)).length;
+  $("remaining").textContent=o?`Noch ${o} von ${t.length} Fragen sind neu für euch.`:`Alle ${t.length} Fragen waren dran. Jetzt wird neu gemischt!`;
+  const isUnderway=S.trip&&(S.trip.history.length||S.trip.round);
+  $("newTrip").hidden=!isUnderway;$("setOff").textContent=isUnderway?"Weiterfahren":"Losfahren";
+  document.documentElement.dataset.place=S.area==="fehmarn"?"island":"drive";
+  renderSound();
 }
-function maleTon(){for(const b of document.querySelectorAll("[data-ton]"))b.textContent=["Ton aus","Ohne Musik","Ton an"][S.ton]}
-$("einst").addEventListener("change",e=>{
+function renderSound(){for(const b of document.querySelectorAll("[data-sound]"))b.textContent=["Ton aus","Ohne Musik","Ton an"][S.sound]}
+$("settings").addEventListener("change",e=>{
   const i=e.target;
-  if(i.name==="bereich"){S.bereich=i.value;S.vorlesen=S.bereich!=="fehmarn"}
-  else if(i.name==="modus")S.modus=i.value;
-  else if(i.name==="strecke")S.strecke=+i.value;
-  else if(i.name==="handy")S.handy=+i.value;
-  else if(i.id==="vorlesen")S.vorlesen=i.checked;
-  else if(i.id==="selbst")S.selbst=i.checked;
-  else if(i.id==="name0"||i.id==="name1"){const n=+i.id.slice(-1);S.namen[n]=saubererName(i.value,n);i.value=S.namen[n]}
-  klang.tipp();sichern();maleEinstellungen();malAlles();
+  if(i.name==="area"){S.area=i.value;S.readAloud=S.area!=="fehmarn"}
+  else if(i.name==="mode")S.mode=i.value;
+  else if(i.name==="tripLength")S.tripLength=+i.value;
+  else if(i.name==="phone")S.phone=+i.value;
+  else if(i.id==="readAloud")S.readAloud=i.checked;
+  else if(i.id==="autoRead")S.autoRead=i.checked;
+  else if(i.id==="name0"||i.id==="name1"){const n=+i.id.slice(-1);S.names[n]=cleanName(i.value,n);i.value=S.names[n]}
+  sounds.tap();save();renderSettings();drawAll();
 });
-$("einst").addEventListener("submit",e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur()});
-function zumMenue(){if(netz)return window.Runde.menue();beendeWurf();still();zeige("start");maleEinstellungen();sichern()}
-function losfahren(){
-  if(!S.reise)neueReise(S);
-  if(passeRundeAn(S)){zeige("spiel");maleSpiel()}else naechsteFrage();
-  sichern();
+$("settings").addEventListener("submit",e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur()});
+function toMenu(){if(online)return window.Multiplayer.openMenu();endThrow();stopSpeaking();showScreen("start");renderSettings();save()}
+function setOff(){
+  if(!S.trip)newTrip(S);
+  if(adjustRound(S)){showScreen("game");renderGame()}else nextQuestion();
+  save();
 }
-function reiseVonVorn(){still();neueReise(S);zeigP=0;naechsteFrage()}
+function restartTrip(){stopSpeaking();newTrip(S);shownProgress=0;nextQuestion()}
 
-/* ---- Eine Runde ---- */
-function naechsteFrage(){
-  still();neueRunde(S,Math.random);sichern();
-  zeige("spiel");maleSpiel();
-  klang.kraeh();if(S.reise.runde.sonder)setTimeout(klang.sonder,420);
-  if(ruhig()){sperre();nachWurf();return}
-  schnabel=1;$("spiel").classList.add("wurf");clearTimeout(wurfUhr);wurfUhr=setTimeout(beendeWurf,900);
+/* ---- One round ---- */
+function nextQuestion(){
+  stopSpeaking();newRound(S,Math.random);save();
+  showScreen("game");renderGame();
+  sounds.squawk();if(S.trip.round.special)setTimeout(sounds.special,420);
+  if(reducedMotion()){lock();afterThrow();return}
+  beak=1;$("game").classList.add("throwing");clearTimeout(throwTimer);throwTimer=setTimeout(endThrow,900);
 }
-function beendeWurf(){
-  if(!$("spiel").classList.contains("wurf"))return false;
-  clearTimeout(wurfUhr);$("spiel").classList.remove("wurf");schnabel=0;sperre(250);klang.plumps();
-  if(ansicht==="spiel")nachWurf();
+function endThrow(){
+  if(!$("game").classList.contains("throwing"))return false;
+  clearTimeout(throwTimer);$("game").classList.remove("throwing");beak=0;lock(250);sounds.thud();
+  if(screenName==="game")afterThrow();
   return true;
 }
-function nachWurf(){if(S.selbst)sprich()}
-function tippe(seite){
-  if(netz)return netzTipp(seite);
-  if(ansicht!=="spiel"||gesperrt()||!waehle(S.reise,seite))return;
-  sperre();still();
-  if(fertig(S.reise)){ergebnis(S.reise,S.namen).gleich?klang.gleich():klang.anders();klang.tuckern()}else klang.tipp();
-  sichern();maleSpiel();
+function afterThrow(){if(S.autoRead)speakQuestion()}
+function pickSide(side){
+  if(online)return pickOnline(side);
+  if(screenName!=="game"||isLocked()||!choose(S.trip,side))return;
+  lock();stopSpeaking();
+  if(isDone(S.trip)){outcome(S.trip,S.names).same?sounds.same():sounds.different();sounds.chug()}else sounds.tap();
+  save();renderGame();
 }
-function weiter(){
-  if(netz)return;
-  if(ansicht!=="spiel"||gesperrt()||!fertig(S.reise))return;
-  const R=S.reise;
-  if(!R.angekommen&&R.verlauf.length>=R.ziel){R.angekommen=true;R.runde=null;sichern();still();zeigeEnde();klang.tusch();sperre(500)}
-  else naechsteFrage();
+function goOn(){
+  if(online)return;
+  if(screenName!=="game"||isLocked()||!isDone(S.trip))return;
+  const trip=S.trip;
+  if(!trip.arrived&&trip.history.length>=trip.goal){trip.arrived=true;trip.round=null;save();stopSpeaking();showEnd();sounds.fanfare();lock(500)}
+  else nextQuestion();
 }
-function zurueck(){
-  if(netz)return;
-  if(ansicht!=="spiel"||gesperrt())return;
-  if(nimmZurueck(S.reise)){still();klang.zurueck();sperre();sichern();maleSpiel()}else naechsteFrage();
+function goBack(){
+  if(online)return;
+  if(screenName!=="game"||isLocked())return;
+  if(undoChoice(S.trip)){stopSpeaking();sounds.back();lock();save();renderGame()}else nextQuestion();
 }
-function marke(platz,wer,istTipp){const c=document.createElement("canvas");if(istTipp)c.className="tipp1";platz.append(c);malKopf(c,wer)}
-function malKopf(c,wer){male(c,(g,b)=>{const s=b/88;g.translate(b/2,b*.93);g.scale(s,s);FIGUREN[wer](g,1)})}
-function maleSpiel(){
-  if(netz)return maleNetz();
-  const R=S.reise,r=R.runde,f=frageMit(r.frage),s=r.sonder&&wurfMit(r.sonder),aus=fertig(R),eigen=!f;
-  $("auftakt").textContent=eigen?"Sonderwurf!":"Würdest du eher …";
-  $("sonder").hidden=!s;if(s)$("sonder").textContent=wurfText(s,r);
-  const plan=planVon(R),texte=f?[f.a,f.b]:["die erste Idee","die zweite Idee"];
-  [$("wahlA"),$("wahlB")].forEach((b,i)=>{
-    b.querySelector(".text span").textContent=texte[i]+(i===1&&f?"?":"");b.disabled=aus;
-    b.classList.toggle("weg",aus&&!r.wahl.includes(i));
-    const m=b.querySelector(".marken");m.textContent="";
-    if(aus)plan.forEach((p,k)=>{if(r.wahl[k]===i)marke(m,p.wer,p.art==="tipp")});
+function addMarker(slot,who,isGuess){const c=document.createElement("canvas");if(isGuess)c.className="guess";slot.append(c);drawHead(c,who)}
+function drawHead(c,who){paint(c,(g,w)=>{const s=w/88;g.translate(w/2,w*.93);g.scale(s,s);CHARACTERS[who](g,1)})}
+function renderGame(){
+  if(online)return renderOnline();
+  const trip=S.trip,r=trip.round,q=questionById(r.question),s=r.special&&specialById(r.special),done=isDone(trip),own=!q;
+  $("lead").textContent=own?"Sonderwurf!":"Würdest du eher …";
+  $("special").hidden=!s;if(s)$("special").textContent=specialText(s,r);
+  const plan=planOf(trip),texts=q?[q.a,q.b]:["die erste Idee","die zweite Idee"];
+  [$("choiceA"),$("choiceB")].forEach((b,i)=>{
+    b.querySelector(".text span").textContent=texts[i]+(i===1&&q?"?":"");b.disabled=done;
+    b.classList.toggle("faded",done&&!r.choices.includes(i));
+    const m=b.querySelector(".markers");m.textContent="";
+    if(done)plan.forEach((p,k)=>{if(r.choices[k]===i)addMarker(m,p.who,p.kind==="guess")});
   });
-  let titel,unter;
-  if(aus){const e=ergebnis(R,S.namen);titel=e.titel;unter=s&&s.art!==EIGEN?"Und jetzt der Sonderwurf!":e.text}else [titel,unter]=ansage(R,S.namen);
-  $("titel").textContent=titel;$("unter").textContent=unter;
-  $("dran").hidden=aus;if(!aus)malKopf($("dran"),plan[r.wahl.length].wer);
-  $("weiter").hidden=!aus;$("weiter").textContent=!R.angekommen&&R.verlauf.length>=R.ziel?"Ankommen!":"Nächste Frage";
-  $("zurueck").textContent=r.wahl.length?"Ups, zurück":"Andere Frage";
-  const nr=R.verlauf.length+(aus?0:1);
-  $("zaehler").textContent=R.angekommen?`Frage ${nr}`:`Frage ${Math.min(nr,R.ziel)} von ${R.ziel}`;$("zaehler").hidden=aus;
-  $("strecke").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(fortschritt()*100)} Prozent`);
-  passeSchrift();malAlles();
+  let title,subtitle;
+  if(done){const e=outcome(trip,S.names);title=e.title;subtitle=s&&s.kind!==OWN?"Und jetzt der Sonderwurf!":e.text}else [title,subtitle]=announcement(trip,S.names);
+  $("title").textContent=title;$("subtitle").textContent=subtitle;
+  $("turn").hidden=done;if(!done)drawHead($("turn"),plan[r.choices.length].who);
+  $("next").hidden=!done;$("next").textContent=!trip.arrived&&trip.history.length>=trip.goal?"Ankommen!":"Nächste Frage";
+  $("back").textContent=r.choices.length?"Ups, zurück":"Andere Frage";
+  const number=trip.history.length+(done?0:1);
+  $("counter").textContent=trip.arrived?`Frage ${number}`:`Frage ${Math.min(number,trip.goal)} von ${trip.goal}`;$("counter").hidden=done;
+  $("route").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(progress()*100)} Prozent`);
+  fitText();drawAll();
 }
-// Schrift so groß wie möglich, beide Schilder gleich
-function passeSchrift(){
-  const felder=[...document.querySelectorAll(".schild .text")];if(!felder[0].clientWidth)return;
+// Text as large as possible, the same on both signs
+function fitText(){
+  const fields=[...document.querySelectorAll(".sign .text")];if(!fields[0].clientWidth)return;
   let p=Math.min(40,Math.max(26,innerWidth*.07));
-  const passt=()=>felder.every(f=>{const s=f.firstElementChild;return s.offsetHeight<=f.clientHeight&&s.scrollWidth<=f.clientWidth});
-  // Erst ohne Worttrennung probieren. Nur wenn die Schrift dabei zu klein würde, darf getrennt werden.
-  const ab=p,suche=bis=>{for(p=ab;p>bis;p--){for(const f of felder)f.style.fontSize=p+"px";if(passt())return true}return false};
-  $("schilder").classList.add("ganz");
-  if(!suche(Math.max(20,ab*.7))){$("schilder").classList.remove("ganz");suche(14)}
+  const fits=()=>fields.every(f=>{const s=f.firstElementChild;return s.offsetHeight<=f.clientHeight&&s.scrollWidth<=f.clientWidth});
+  // First try without hyphenation. Only if the text would get too small may words be split.
+  const largest=p,search=min=>{for(p=largest;p>min;p--){for(const f of fields)f.style.fontSize=p+"px";if(fits())return true}return false};
+  $("signs").classList.add("wholeWords");
+  if(!search(Math.max(20,largest*.7))){$("signs").classList.remove("wholeWords");search(14)}
 }
-function fortschritt(){const R=S.reise;if(!R)return 0;const n=R.verlauf.length;return R.angekommen?(n?((n-1)%R.ziel+1)/R.ziel:0):Math.min(1,n/R.ziel)}
+function progress(){const trip=S.trip;if(!trip)return 0;const n=trip.history.length;return trip.arrived?(n?((n-1)%trip.goal+1)/trip.goal:0):Math.min(1,n/trip.goal)}
 
-/* ---- Auswertung ---- */
-function zeigeEnde(){
-  const R=S.reise,z=zaehle(R.verlauf),u=urteil(z),liste=$("zahlen");
-  $("endeOben").textContent=`Angekommen nach ${R.verlauf.length} Fragen! Die Möwe sagt:`;
-  $("endeTitel").textContent=u.titel;$("endeSatz").textContent=u.satz;liste.textContent="";
-  const zeile=(text,p)=>{const l=document.createElement("li"),b=document.createElement("div"),i=document.createElement("i");l.textContent=text;b.className="balken";i.style.width=p+"%";b.append(i);l.append(b);liste.append(l)};
-  if(z.beide)zeile(`${z.gleich} von ${z.beide} Mal gleich gewählt: ${z.prozent} Prozent`+(z.serie>1?`, längste Serie ${z.serie}`:""),z.prozent);
-  for(const i of [0,1])if(z.tipps[i])zeile(`${S.namen[i]} hat ${z.treffer[i]} von ${z.tipps[i]} Mal richtig geraten`,Math.round(z.treffer[i]/z.tipps[i]*100));
-  const passend=R.verlauf.filter(v=>v.m==="beide"&&frageMit(v.f)),wahl=l=>l[Math.floor(Math.random()*l.length)];
-  const satz=(id,anfang,v,mitte)=>{const p=$(id);p.hidden=!v;if(!v)return;const f=frageMit(v.f),b=document.createElement("strong");b.textContent=anfang;p.textContent="";p.append(b," "+mitte(f))};
-  const gross=t=>t[0].toUpperCase()+t.slice(1);
-  const e=wahl(passend.filter(v=>v.s[0]===v.s[1])),a=wahl(passend.filter(v=>v.s[0]!==v.s[1]));
-  satz("einig","Da wart ihr euch einig:",e,f=>gross(e.s[0]?f.b:f.a)+".");
-  satz("uneinig","Da gar nicht:",a,f=>`${S.namen[0]} nahm „${a.s[0]?f.b:f.a}“, ${S.namen[1]} nahm „${a.s[1]?f.b:f.a}“.`);
-  $("fakt").textContent="";const w=document.createElement("strong");w.textContent="Echt wahr:";$("fakt").append(w," "+wahl(FAKTEN));
-  zeige("ende");
+/* ---- Results ---- */
+function showEnd(){
+  const trip=S.trip,z=tally(trip.history),u=verdict(z),list=$("stats");
+  $("endIntro").textContent=`Angekommen nach ${trip.history.length} Fragen! Die Möwe sagt:`;
+  $("endTitle").textContent=u.title;$("endSentence").textContent=u.sentence;list.textContent="";
+  const addRow=(text,p)=>{const l=document.createElement("li"),b=document.createElement("div"),i=document.createElement("i");l.textContent=text;b.className="bar";i.style.width=p+"%";b.append(i);l.append(b);list.append(l)};
+  if(z.both)addRow(`${z.same} von ${z.both} Mal gleich gewählt: ${z.percent} Prozent`+(z.streak>1?`, längste Serie ${z.streak}`:""),z.percent);
+  for(const i of [0,1])if(z.guesses[i])addRow(`${S.names[i]} hat ${z.hits[i]} von ${z.guesses[i]} Mal richtig geraten`,Math.round(z.hits[i]/z.guesses[i]*100));
+  const matching=trip.history.filter(v=>v.m==="both"&&questionById(v.q)),pickOne=l=>l[Math.floor(Math.random()*l.length)];
+  const showMoment=(id,lead,v,body)=>{const p=$(id);p.hidden=!v;if(!v)return;const q=questionById(v.q),b=document.createElement("strong");b.textContent=lead;p.textContent="";p.append(b," "+body(q))};
+  const capitalize=t=>t[0].toUpperCase()+t.slice(1);
+  const e=pickOne(matching.filter(v=>v.s[0]===v.s[1])),a=pickOne(matching.filter(v=>v.s[0]!==v.s[1]));
+  showMoment("agreed","Da wart ihr euch einig:",e,q=>capitalize(e.s[0]?q.b:q.a)+".");
+  showMoment("disagreed","Da gar nicht:",a,q=>`${S.names[0]} nahm „${a.s[0]?q.b:q.a}“, ${S.names[1]} nahm „${a.s[1]?q.b:q.a}“.`);
+  $("fact").textContent="";const w=document.createElement("strong");w.textContent="Echt wahr:";$("fact").append(w," "+pickOne(FACTS));
+  showScreen("end");
 }
-$("losfahren").onclick=losfahren;$("neu").onclick=reiseVonVorn;$("endeNeu").onclick=()=>{if(!gesperrt())reiseVonVorn()};
-$("weiterspielen").onclick=()=>{if(!gesperrt())naechsteFrage()};$("endeMenue").onclick=()=>{if(!gesperrt())zumMenue()};
-$("menue").onclick=zumMenue;$("sprich").onclick=()=>{beendeWurf();sprich()};
-$("wahlA").onclick=()=>tippe(0);$("wahlB").onclick=()=>tippe(1);$("weiter").onclick=weiter;$("zurueck").onclick=zurueck;
-$("moewe").onclick=()=>{klang.kraeh();schnabel=1;setTimeout(()=>schnabel=0,450)};
-function wechsleTon(){S.ton=(S.ton+2)%3;weck();maleTon();sichern();if(S.ton)klang.tipp()}
-for(const b of document.querySelectorAll("[data-ton]"))b.onclick=wechsleTon;
-for(const b of document.querySelectorAll("[data-sicht-knopf]"))b.onclick=wechsleSicht;
-// Ein Tipp während des Wurfs überspringt ihn nur. Er darf nicht gleich eine Antwort auslösen.
-$("spiel").addEventListener("click",e=>{if(e.target.closest(".kopf"))return;if(beendeWurf()){e.stopPropagation();e.preventDefault()}},true);
+$("setOff").onclick=setOff;$("newTrip").onclick=restartTrip;$("endNewTrip").onclick=()=>{if(!isLocked())restartTrip()};
+$("keepPlaying").onclick=()=>{if(!isLocked())nextQuestion()};$("endMenu").onclick=()=>{if(!isLocked())toMenu()};
+$("menu").onclick=toMenu;$("speak").onclick=()=>{endThrow();speakQuestion()};
+$("choiceA").onclick=()=>pickSide(0);$("choiceB").onclick=()=>pickSide(1);$("next").onclick=goOn;$("back").onclick=goBack;
+$("seagull").onclick=()=>{sounds.squawk();beak=1;setTimeout(()=>beak=0,450)};
+function cycleSound(){S.sound=(S.sound+2)%3;wakeAudio();renderSound();save();if(S.sound)sounds.tap()}
+for(const b of document.querySelectorAll("[data-sound]"))b.onclick=cycleSound;
+for(const b of document.querySelectorAll("[data-view-button]"))b.onclick=toggleView;
+// A tap during the throw only skips it. It must not trigger an answer straight away.
+$("game").addEventListener("click",e=>{if(e.target.closest(".header"))return;if(endThrow()){e.stopPropagation();e.preventDefault()}},true);
 
-/* ---- Runde mit Freunden ---- Alle bekommen dieselben Fragen. Die Antworten deckt der Server gemeinsam auf.
-   S wird so lange durch eine Kopie ersetzt und nicht gespeichert, die eigene Reise bleibt also, wie sie war. */
-function mischeFragen(ort,seed){
+/* ---- Round with friends ---- Everybody gets the same questions. The server reveals the answers for all at once.
+   S is replaced by a copy for that time and not saved, so your own trip stays as it was. */
+function shuffleQuestions(area,seed){
   let s=seed>>>0;const z=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,s|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296};
-  const l=[...topf(ort)];for(let i=l.length-1;i>0;i--){const j=Math.floor(z()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l;
+  const l=[...questionsFor(area)];for(let i=l.length-1;i>0;i--){const j=Math.floor(z()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l;
 }
-function netzStart(l){
-  beendeWurf();const ort=BEREICHE[l.wahl.ort];
-  netz={alt:S,fragen:mischeFragen(ort,l.seed),nr:-1,auf:false};
-  S={...S,bereich:ort,modus:"beide",vorlesen:false,selbst:false,strecke:10,reise:null};neueReise(S);zeigP=0;
+function startOnline(info){
+  endThrow();const area=AREAS[info.options.place];
+  online={previous:S,questions:shuffleQuestions(area,info.seed),question:-1,revealed:false};
+  S={...S,area:area,mode:"both",readAloud:false,autoRead:false,tripLength:10,trip:null};newTrip(S);shownProgress=0;
 }
-function netzEnde(){
-  if(!netz)return;
-  beendeWurf();still();const ton=S.ton;S=netz.alt;netz=null;S.ton=ton;
-  $("zurueck").hidden=false;zeige("start");maleEinstellungen();
+function endOnline(){
+  if(!online)return;
+  endThrow();stopSpeaking();const sound=S.sound;S=online.previous;online=null;S.sound=sound;
+  $("back").hidden=false;showScreen("start");renderSettings();
 }
-function netzStand(r){
-  if(!netz||r.phase!=="lauf"||!r.sp)return;
-  const sp=r.sp,R=S.reise,neu=sp.nr!==netz.nr,auf=sp.auf&&!netz.auf;netz.sp=sp;netz.leute=r.plaetze.filter(p=>p.dabei);netz.ich=r.ich;
-  if(neu){netz.nr=sp.nr;R.runde={frage:netz.fragen[sp.nr%netz.fragen.length].id,sonder:null,wer:0,modus:"beide",vorlesen:false,handy:0,wahl:[]}}
-  netz.auf=sp.auf;R.ziel=sp.von;R.verlauf=Array(sp.nr+(sp.auf?1:0)).fill({});R.runde.wahl=sp.auf?[0,0]:[];
-  if(neu){
-    zeige("spiel");klang.kraeh();
-    if(!ruhig()&&!sp.auf&&!sp.schon.length){schnabel=1;$("spiel").classList.add("wurf");clearTimeout(wurfUhr);wurfUhr=setTimeout(beendeWurf,900)}
+function onRoom(r){
+  if(!online||r.phase!=="run"||!r.state)return;
+  const state=r.state,trip=S.trip,isNew=state.question!==online.question,revealed=state.revealed&&!online.revealed;online.state=state;online.players=r.seats.filter(p=>p.playing);online.me=r.me;
+  if(isNew){online.question=state.question;trip.round={question:online.questions[state.question%online.questions.length].id,special:null,who:0,mode:"both",readAloud:false,phone:0,choices:[]}}
+  online.revealed=state.revealed;trip.goal=state.total;trip.history=Array(state.question+(state.revealed?1:0)).fill({});trip.round.choices=state.revealed?[0,0]:[];
+  if(isNew){
+    showScreen("game");sounds.squawk();
+    if(!reducedMotion()&&!state.revealed&&!state.answered.length){beak=1;$("game").classList.add("throwing");clearTimeout(throwTimer);throwTimer=setTimeout(endThrow,900)}
   }
-  if(auf){const a=Object.values(sp.a);a.length>1&&a.every(x=>x===a[0])?klang.gleich():klang.anders()}
-  maleSpiel();
+  if(revealed){const a=Object.values(state.answers);a.length>1&&a.every(x=>x===a[0])?sounds.same():sounds.different()}
+  renderGame();
 }
-function netzTipp(seite){
-  const sp=netz.sp;if(ansicht!=="spiel"||gesperrt()||!sp||sp.auf||netz.getippt===sp.nr||sp.a[netz.ich]!==undefined||Runde.zeit()<0)return;
-  netz.getippt=sp.nr;netz.seite=seite;klang.tipp();
-  Runde.melde({a:"antwort",frage:sp.nr,seite},r=>r.phase==="lauf"&&r.sp?.nr===sp.nr&&!r.sp.auf&&r.sp.a[r.ich]===undefined);
-  maleSpiel();
+function pickOnline(side){
+  const state=online.state;if(screenName!=="game"||isLocked()||!state||state.revealed||online.pickedFor===state.question||state.answers[online.me]!==undefined||Multiplayer.time()<0)return;
+  online.pickedFor=state.question;online.side=side;sounds.tap();
+  Multiplayer.report({a:"answer",question:state.question,side},r=>r.phase==="run"&&r.state?.question===state.question&&!r.state.revealed&&r.state.answers[r.me]===undefined);
+  renderGame();
 }
-function maleNetz(){
-  const {sp,leute,ich}=netz,f=frageMit(S.reise.runde.frage),meine=sp.a[ich]??(netz.getippt===sp.nr?netz.seite:undefined);
-  $("auftakt").textContent="Würdest du eher …";$("sonder").hidden=true;
-  [$("wahlA"),$("wahlB")].forEach((b,i)=>{
-    b.querySelector(".text span").textContent=[f.a,f.b+"?"][i];b.disabled=sp.auf||meine!==undefined;
-    const wer=leute.filter(p=>sp.auf?sp.a[p.nr]===i:p.nr===ich&&meine===i),m=b.querySelector(".marken");
-    b.classList.toggle("weg",sp.auf?!wer.length:meine===1-i);m.textContent="";m.classList.toggle("viele",wer.length>2);
-    for(const p of wer){const c=document.createElement("span");c.className="freund";c.append(Runde.bild(p.figur),p.nr===ich?"Du":p.name);m.append(c)}
+function renderOnline(){
+  const {state,players,me}=online,q=questionById(S.trip.round.question),mine=state.answers[me]??(online.pickedFor===state.question?online.side:undefined);
+  $("lead").textContent="Würdest du eher …";$("special").hidden=true;
+  [$("choiceA"),$("choiceB")].forEach((b,i)=>{
+    b.querySelector(".text span").textContent=[q.a,q.b+"?"][i];b.disabled=state.revealed||mine!==undefined;
+    const who=players.filter(p=>state.revealed?state.answers[p.seat]===i:p.seat===me&&mine===i),m=b.querySelector(".markers");
+    b.classList.toggle("faded",state.revealed?!who.length:mine===1-i);m.textContent="";m.classList.toggle("many",who.length>2);
+    for(const p of who){const c=document.createElement("span");c.className="friend";c.append(Multiplayer.portrait(p.character),p.seat===me?"Du":p.name);m.append(c)}
   });
-  const da=leute.filter(p=>!p.aus),noch=da.filter(p=>!sp.schon.includes(p.nr)&&p.nr!==ich).map(p=>p.name),a=Object.values(sp.a);
-  let titel,unter;
-  if(sp.auf){
-    const eins=a.filter(x=>x===0).length,gleich=a.length>1&&(!eins||eins===a.length);
-    titel=a.length<2?"Zu wenige Antworten!":gleich?GLEICH[sp.nr%GLEICH.length]:a.length===2?ANDERS[sp.nr%ANDERS.length]:Math.max(eins,a.length-eins)+" von "+a.length+" sind sich einig!";
-    unter=sp.nr+1<sp.von?"Gleich kommt die nächste Frage.":"Das war die letzte Frage.";
-  }else if(meine===undefined){titel="Was nimmst du?";unter="Die anderen sehen deine Antwort erst, wenn alle fertig sind."}
-  else{titel="Gemerkt!";unter=noch.length?"Es fehlt noch: "+noch.join(", ")+".":"Gleich wird aufgedeckt."}
-  $("titel").textContent=titel;$("unter").textContent=unter;$("dran").hidden=$("weiter").hidden=$("zurueck").hidden=true;
-  $("zaehler").hidden=false;$("zaehler").textContent=`Frage ${sp.nr+1} von ${sp.von}`;
-  $("strecke").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(fortschritt()*100)} Prozent`);
-  passeSchrift();malAlles();
+  const present=players.filter(p=>!p.out),missing=present.filter(p=>!state.answered.includes(p.seat)&&p.seat!==me).map(p=>p.name),a=Object.values(state.answers);
+  let title,subtitle;
+  if(state.revealed){
+    const votesA=a.filter(x=>x===0).length,same=a.length>1&&(!votesA||votesA===a.length);
+    title=a.length<2?"Zu wenige Antworten!":same?SAME_LINES[state.question%SAME_LINES.length]:a.length===2?DIFFERENT_LINES[state.question%DIFFERENT_LINES.length]:Math.max(votesA,a.length-votesA)+" von "+a.length+" sind sich einig!";
+    subtitle=state.question+1<state.total?"Gleich kommt die nächste Frage.":"Das war die letzte Frage.";
+  }else if(mine===undefined){title="Was nimmst du?";subtitle="Die anderen sehen deine Antwort erst, wenn alle fertig sind."}
+  else{title="Gemerkt!";subtitle=missing.length?"Es fehlt noch: "+missing.join(", ")+".":"Gleich wird aufgedeckt."}
+  $("title").textContent=title;$("subtitle").textContent=subtitle;$("turn").hidden=$("next").hidden=$("back").hidden=true;
+  $("counter").hidden=false;$("counter").textContent=`Frage ${state.question+1} von ${state.total}`;
+  $("route").setAttribute("aria-label",`Reise-Fortschritt: ${Math.round(progress()*100)} Prozent`);
+  fitText();drawAll();
 }
-setInterval(()=>{ // die letzten Sekunden der Bedenkzeit ansagen
-  const sp=netz&&netz.sp;if(!sp||sp.auf)return;const s=Math.ceil((sp.bis-Runde.serverzeit())/1000);
-  $("zaehler").textContent=`Frage ${sp.nr+1} von ${sp.von}`+(s<=10&&s>0?` · noch ${s} s`:"");
+setInterval(()=>{ // announce the last seconds of thinking time
+  const state=online&&online.state;if(!state||state.revealed)return;const s=Math.ceil((state.until-Multiplayer.serverTime())/1000);
+  $("counter").textContent=`Frage ${state.question+1} von ${state.total}`+(s<=10&&s>0?` · noch ${s} s`:"");
 },500);
-const netzPaare=(e,nr)=>(e.paare||[]).filter(p=>p[0]===nr||p[1]===nr).map(p=>({mit:e.zeilen.find(z=>z.nr===(p[0]===nr?p[1]:p[0]))?.name,k:p[2],n:p[3]})).sort((a,b)=>b.k/b.n-a.k/a.n);
+const pairsOf=(e,seat)=>(e.pairs||[]).filter(p=>p[0]===seat||p[1]===seat).map(p=>({partner:e.rows.find(z=>z.seat===(p[0]===seat?p[1]:p[0]))?.name,same:p[2],asked:p[3]})).sort((a,b)=>b.same/b.asked-a.same/a.asked);
 if(location.protocol.startsWith("http")){
-  const lade=(src,dann)=>{const s=document.createElement("script");s.src=src;s.onload=dann;s.onerror=dann;document.head.append(s)};
-  lade("../rangliste.js",()=>lade("../runde.js",()=>window.Runde?.spiel({
-    id:"zwickmoewe",knopf:$("bZusammen"),so:"Alle beantworten gleichzeitig dieselben Fragen. Wer tickt gleich?",
-    wahl:{ort:{titel:"Welche Fragen?",namen:["Auf der Fahrt","Auf Fehmarn","Alles gemischt"]},laenge:{titel:"Wie viele?",namen:["10 Fragen","20 Fragen"]}},
-    start:netzStart,raum:netzStand,ende:netzEnde,heim:netzEnde,
-    titel(e){const s=(e.paare||[]).reduce((s,p)=>[s[0]+p[2],s[1]+p[3]],[0,0]);return s[1]?`Ihr tickt zu ${Math.round(s[0]/s[1]*100)} % gleich`:"Die Reise ist vorbei"},
-    zeile(z,e){const [p]=netzPaare(e,z.nr);return !p?"keine Antwort":e.zeilen.length>2?`${p.k} von ${p.n} wie ${p.mit}`:`${p.k} von ${p.n} gleich`},
+  const load=(src,then)=>{const s=document.createElement("script");s.src=src;s.onload=then;s.onerror=then;document.head.append(s)};
+  load("../leaderboard.js",()=>load("../multiplayer.js",()=>window.Multiplayer?.register({
+    id:"zwickmoewe",button:$("bMultiplayer"),description:"Alle beantworten gleichzeitig dieselben Fragen. Wer tickt gleich?",
+    options:{place:{title:"Welche Fragen?",names:["Auf der Fahrt","Auf Fehmarn","Alles gemischt"]},length:{title:"Wie viele?",names:["10 Fragen","20 Fragen"]}},
+    start:startOnline,onRoom:onRoom,end:endOnline,home:endOnline,
+    resultTitle(e){const s=(e.pairs||[]).reduce((s,p)=>[s[0]+p[2],s[1]+p[3]],[0,0]);return s[1]?`Ihr tickt zu ${Math.round(s[0]/s[1]*100)} % gleich`:"Die Reise ist vorbei"},
+    rowText(z,e){const [p]=pairsOf(e,z.seat);return !p?"keine Antwort":e.rows.length>2?`${p.same} von ${p.asked} wie ${p.partner}`:`${p.same} von ${p.asked} gleich`},
   })));
 }
 
-/* ---- Tastatur ---- A/B, Pfeile, Leertaste, Z zurück, L vorlesen, V Sicht, M Ton, Esc Menü */
+/* ---- Keyboard ---- A/B, arrows, space bar, Z back, L read aloud, V view, M sound, Esc menu */
 addEventListener("keydown",e=>{
-  weck();
+  wakeAudio();
   if(e.target.matches("input:not([type=radio]):not([type=checkbox])")||e.ctrlKey||e.metaKey||e.altKey)return;
-  const t=e.key.toLowerCase(),druck=t==="enter"||t===" ",amKnopf=!!e.target.closest("button,a");
-  if(e.repeat){if(druck)e.preventDefault();return}
-  if(t==="m"){wechsleTon();return}
-  if(t==="v"){wechsleSicht();return}
-  if(ansicht==="start"){if(t==="enter"&&!amKnopf){e.preventDefault();losfahren()}return}
-  if(ansicht==="ende"){if(druck&&!amKnopf){e.preventDefault();$("weiterspielen").click()}else if(t==="escape")zumMenue();return}
-  if(t==="escape"){zumMenue();return}
-  if($("spiel").classList.contains("wurf")){if(!["tab","shift"].includes(t)){e.preventDefault();beendeWurf()}return}
-  if(t==="a"||t==="1"||t==="arrowleft"||t==="arrowup"){e.preventDefault();tippe(0)}
-  else if(t==="b"||t==="2"||t==="arrowright"||t==="arrowdown"){e.preventDefault();tippe(1)}
-  else if(t==="z"||t==="backspace"){e.preventDefault();zurueck()}
-  else if(t==="l")sprich();
-  else if(druck&&!amKnopf){e.preventDefault();weiter()}
+  const t=e.key.toLowerCase(),isPress=t==="enter"||t===" ",onButton=!!e.target.closest("button,a");
+  if(e.repeat){if(isPress)e.preventDefault();return}
+  if(t==="m"){cycleSound();return}
+  if(t==="v"){toggleView();return}
+  if(screenName==="start"){if(t==="enter"&&!onButton){e.preventDefault();setOff()}return}
+  if(screenName==="end"){if(isPress&&!onButton){e.preventDefault();$("keepPlaying").click()}else if(t==="escape")toMenu();return}
+  if(t==="escape"){toMenu();return}
+  if($("game").classList.contains("throwing")){if(!["tab","shift"].includes(t)){e.preventDefault();endThrow()}return}
+  if(t==="a"||t==="1"||t==="arrowleft"||t==="arrowup"){e.preventDefault();pickSide(0)}
+  else if(t==="b"||t==="2"||t==="arrowright"||t==="arrowdown"){e.preventDefault();pickSide(1)}
+  else if(t==="z"||t==="backspace"){e.preventDefault();goBack()}
+  else if(t==="l")speakQuestion();
+  else if(isPress&&!onButton){e.preventDefault();goOn()}
 });
-addEventListener("pointerdown",weck,{passive:true});addEventListener("click",weck,true);
+addEventListener("pointerdown",wakeAudio,{passive:true});addEventListener("click",wakeAudio,true);
 
-/* ---- Bilder ---- */
-function male(c,fn,scharf=2.5){
-  const b=c.clientWidth,h=c.clientHeight;if(!b||!h)return;
-  const k=Math.min(scharf,devicePixelRatio||1),W=Math.round(b*k),H=Math.round(h*k);
+/* ---- Pictures ---- */
+function paint(c,fn,maxScale=2.5){
+  const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const k=Math.min(maxScale,devicePixelRatio||1),W=Math.round(w*k),H=Math.round(h*k);
   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-  const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);fn(g,b,h);
+  const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);fn(g,w,h);
 }
-let zeit=1;
-// Ich-Sicht: weg = gefahrene Meter, horizont gleitet, wetter blendet über, vornStand = womit #strecke zuletzt gemalt wurde
-let weg=0,tempo=2,horizont=0,wetter=null,vornStand="";
-const wetterZiel=()=>WETTER[Math.floor(Math.max(0,(S.reise?S.reise.verlauf.length:0)-(S.reise&&S.reise.runde&&fertig(S.reise)?1:0))/2)%WETTER.length];
-function malIch(rollt){
-  const R=S.reise,r=R.runde,szene=szeneJetzt(),st=$("strecke"),b=st.clientWidth,h=st.clientHeight,oben=$("schilder").getBoundingClientRect().bottom-12,yB=st.getBoundingClientRect().bottom-brettHoehe(h);
-  document.documentElement.dataset.szene=szene;
-  tempo+=((rollt?5:2)-tempo)*.05; // gemächlich, damit niemandem schlecht wird
-  const ziel=oben+(yB-oben)*(szene==="fahrt"?.5:.42);horizont=ruhig()||!horizont||Math.abs(ziel-horizont)>160?ziel:horizont+(ziel-horizont)*.08;
-  wetter=ruhig()||!wetter?wetterZiel():mische(wetter,wetterZiel(),.03);
-  const kopf=document.querySelector(".kopf").getBoundingClientRect().bottom+6;
-  male($("ich"),(g,W,H)=>{
-    if(szene==="fahrt")malFahrt(g,W,H,horizont,yB,R.angekommen?1:zeigP,zeit,weg);else malMeer(g,W,H,horizont,yB,zeigP,zeit,wetter);
-    malRahmen(g,W,H,szene,kopf,yB+brettHoehe(h));
+let time=1;
+// First-person view: distance = metres driven, horizon glides, weather cross-fades, foregroundKey = what #route was last painted with
+let distance=0,speed=2,horizon=0,weather=null,foregroundKey="";
+const targetWeather=()=>WEATHER[Math.floor(Math.max(0,(S.trip?S.trip.history.length:0)-(S.trip&&S.trip.round&&isDone(S.trip)?1:0))/2)%WEATHER.length];
+function drawFirstPerson(rolling){
+  const trip=S.trip,r=trip.round,scene=currentScene(),st=$("route"),w=st.clientWidth,h=st.clientHeight,signsBottom=$("signs").getBoundingClientRect().bottom-12,yB=st.getBoundingClientRect().bottom-dashHeight(h);
+  document.documentElement.dataset.scene=scene;
+  speed+=((rolling?5:2)-speed)*.05; // leisurely, so that nobody feels sick
+  const target=signsBottom+(yB-signsBottom)*(scene==="drive"?.5:.42);horizon=reducedMotion()||!horizon||Math.abs(target-horizon)>160?target:horizon+(target-horizon)*.08;
+  weather=reducedMotion()||!weather?targetWeather():mix(weather,targetWeather(),.03);
+  const headerBottom=document.querySelector(".header").getBoundingClientRect().bottom+6;
+  paint($("firstPerson"),(g,W,H)=>{
+    if(scene==="drive")drawDrive(g,W,H,horizon,yB,trip.arrived?1:shownProgress,time,distance);else drawSea(g,W,H,horizon,yB,shownProgress,time,weather);
+    drawSurroundings(g,W,H,scene,headerBottom,yB+dashHeight(h));
   },1.5);
-  // Vorn sitzt, wer das Handy hält. Im Auto lenkt der andere, ohne Vorlesemodus die Möwe.
-  const plan=planVon(R),ich=r.vorlesen?r.handy:plan[Math.min(1,r.wahl.length)].wer,fahrer=r.vorlesen?1-r.handy:2;
-  const stand=[b,h,devicePixelRatio,szene,ich,fahrer,Math.round(zeigP*300)].join();if(stand===vornStand)return;
-  vornStand=stand;male(st,(g,W,H)=>malVorn(g,W,H,szene,ich,fahrer,R.angekommen?1:zeigP));
+  // Whoever holds the phone sits in front. In the car the other one drives, without read-aloud mode the seagull does.
+  const plan=planOf(trip),me=r.readAloud?r.phone:plan[Math.min(1,r.choices.length)].who,driver=r.readAloud?1-r.phone:2;
+  const key=[w,h,devicePixelRatio,scene,me,driver,Math.round(shownProgress*300)].join();if(key===foregroundKey)return;
+  foregroundKey=key;paint(st,(g,W,H)=>drawForeground(g,W,H,scene,me,driver,trip.arrived?1:shownProgress));
 }
-const vogel=(id,auf)=>male($(id),(g,b)=>{const s=b/112;g.translate(b*.53,b);g.scale(s,s);malMoewe(g,zeit,auf)});
-function malBewegtes(){
-  if(ansicht==="start"){
-    vogel("moeweStart",Math.max(0,Math.sin(zeit*1.3)-.8)*4);
-    if(sicht==="ich")male($("streckeStart"),(g,b,h)=>{if(S.bereich==="fehmarn")malMeer(g,b,h,h*.42,h*1.15,ruhig()?.3:zeit*.02%1,zeit,WETTER[0]);else malFahrt(g,b,h,h*.42,h*1.05,ruhig()?.3:zeit*.02%1,zeit,weg)});
-    else male($("streckeStart"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,ruhig()?.3:zeit*.03%1,zeit,S.bereich==="fehmarn",true)});
-  }else if(ansicht==="spiel"){
-    vogel("moewe",schnabel);
-    const z=fortschritt(),rollt=Math.abs(z-zeigP)>.002;zeigP=ruhig()||!rollt||z<zeigP?z:zeigP+(z-zeigP)*.06;
-    if(sicht==="ich"){malIch(rollt);return}
-    vornStand="";
-    male($("strecke"),(g,b,h)=>{const k=h/100;g.scale(k,k);malStrecke(g,b/k,zeigP,zeit,S.bereich==="fehmarn"||S.reise.angekommen,rollt)});
-  }else male($("bild"),(g,b,h)=>{
-    // Je ähnlicher die beiden ticken, desto näher rücken sie zusammen
-    const z=zaehle(S.reise.verlauf),p=(z.prozent??z.ratProzent??50)/100,k=h/210,W=b/k;g.scale(k,k);
-    if(sicht==="ich"){malMeer(g,W,210,112,236,.9,zeit,WETTER[0]);malRahmen(g,W,210,"korb",16,210)}else{
+const drawBird=(id,open)=>paint($(id),(g,w)=>{const s=w/112;g.translate(w*.53,w);g.scale(s,s);drawSeagull(g,time,open)});
+function drawMoving(){
+  if(screenName==="start"){
+    drawBird("startSeagull",Math.max(0,Math.sin(time*1.3)-.8)*4);
+    if(view==="first")paint($("startRoute"),(g,w,h)=>{if(S.area==="fehmarn")drawSea(g,w,h,h*.42,h*1.15,reducedMotion()?.3:time*.02%1,time,WEATHER[0]);else drawDrive(g,w,h,h*.42,h*1.05,reducedMotion()?.3:time*.02%1,time,distance)});
+    else paint($("startRoute"),(g,w,h)=>{const k=h/100;g.scale(k,k);drawRoute(g,w/k,reducedMotion()?.3:time*.03%1,time,S.area==="fehmarn",true)});
+  }else if(screenName==="game"){
+    drawBird("seagull",beak);
+    const z=progress(),rolling=Math.abs(z-shownProgress)>.002;shownProgress=reducedMotion()||!rolling||z<shownProgress?z:shownProgress+(z-shownProgress)*.06;
+    if(view==="first"){drawFirstPerson(rolling);return}
+    foregroundKey="";
+    paint($("route"),(g,w,h)=>{const k=h/100;g.scale(k,k);drawRoute(g,w/k,shownProgress,time,S.area==="fehmarn"||S.trip.arrived,rolling)});
+  }else paint($("picture"),(g,w,h)=>{
+    // The more alike the two tick, the closer together they move
+    const z=tally(S.trip.history),p=(z.percent??z.guessPercent??50)/100,k=h/210,W=w/k;g.scale(k,k);
+    if(view==="first"){drawSea(g,W,210,112,236,.9,time,WEATHER[0]);drawSurroundings(g,W,210,"beach",16,210)}else{
     g.fillStyle="#fff3b0";ell(g,W*.82,48,24);
-    g.fillStyle="#2f8fb5";g.fillRect(0,118,W,60);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect((i*53+Math.sin(zeit+i)*5)%W,126+(i*9)%28,18,2);
+    g.fillStyle="#2f8fb5";g.fillRect(0,118,W,60);g.fillStyle="#7cc3d8";for(let i=0;i<W/40;i++)g.fillRect((i*53+Math.sin(time+i)*5)%W,126+(i*9)%28,18,2);
     g.fillStyle="#efd799";g.beginPath();g.moveTo(0,210);g.lineTo(0,160);g.quadraticCurveTo(W*.5,142,W,164);g.lineTo(W,210);g.fill();
-    g.save();g.translate(W*.1,162);malLeuchtturm(g,zeit,1.5);g.restore()}
+    g.save();g.translate(W*.1,162);drawLighthouse(g,time,1.5);g.restore()}
     const d=36+(1-p)*Math.min(110,W/2-86);
-    for(const [i,x] of [[0,-d],[1,d]]){g.save();g.translate(W/2+x,196-Math.abs(Math.sin(zeit*3+i))*7*p);g.scale(1.12,1.12);FIGUREN[i](g,zeit+i);g.restore()}
-    g.save();g.translate(W/2+8,88+Math.sin(zeit*2)*3);g.scale(.62,.62);malMoewe(g,zeit,.25+.25*Math.sin(zeit*6));g.restore();
+    for(const [i,x] of [[0,-d],[1,d]]){g.save();g.translate(W/2+x,196-Math.abs(Math.sin(time*3+i))*7*p);g.scale(1.12,1.12);CHARACTERS[i](g,time+i);g.restore()}
+    g.save();g.translate(W/2+8,88+Math.sin(time*2)*3);g.scale(.62,.62);drawSeagull(g,time,.25+.25*Math.sin(time*6));g.restore();
   });
 }
-function malAlles(){for(const c of document.querySelectorAll("[data-figur]"))malKopf(c,+c.dataset.figur);malBewegtes()}
-let zuletzt=0;
-function bild(ms){requestAnimationFrame(bild);if(document.hidden||ruhig()||ms-zuletzt<(sicht==="ich"?46:30))return;const dt=Math.min(.1,(ms-zuletzt)/1000);zeit+=dt;weg+=dt*tempo;zuletzt=ms;malBewegtes()}
-let messUhr=0;
-addEventListener("resize",()=>{clearTimeout(messUhr);messUhr=setTimeout(()=>{if(ansicht==="spiel")maleSpiel();else malAlles()},60)});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){still();if(ac)ac.suspend().catch(()=>{})}else if(ac&&S.ton)ac.resume().catch(()=>{})});
-if(ruheFrage.addEventListener)ruheFrage.addEventListener("change",()=>{beendeWurf();malAlles()});
+function drawAll(){for(const c of document.querySelectorAll("[data-character]"))drawHead(c,+c.dataset.character);drawMoving()}
+let lastTime=0;
+function frame(ms){requestAnimationFrame(frame);if(document.hidden||reducedMotion()||ms-lastTime<(view==="first"?46:30))return;const dt=Math.min(.1,(ms-lastTime)/1000);time+=dt;distance+=dt*speed;lastTime=ms;drawMoving()}
+let resizeTimer=0;
+addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(screenName==="game")renderGame();else drawAll()},60)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSpeaking();if(ac)ac.suspend().catch(()=>{})}else if(ac&&S.sound)ac.resume().catch(()=>{})});
+if(motionQuery.addEventListener)motionQuery.addEventListener("change",()=>{endThrow();drawAll()});
 
-if(mund)try{sucheStimme();if(mund.addEventListener)mund.addEventListener("voiceschanged",sucheStimme);else mund.onvoiceschanged=sucheStimme}catch(e){}
-setzeSicht();maleEinstellungen();zeige("start");requestAnimationFrame(bild);
+if(speech)try{findVoice();if(speech.addEventListener)speech.addEventListener("voiceschanged",findVoice);else speech.onvoiceschanged=findVoice}catch(e){}
+applyView();renderSettings();showScreen("start");requestAnimationFrame(frame);
 </script>
 </body>
 </html>
