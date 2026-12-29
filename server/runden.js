@@ -179,7 +179,7 @@ export const ARTEN = {
       const misch = n => { const a = [...Array(n).keys()]; for(let i=n-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
       const fig = misch(10), los = misch(alle.length), dreh = Math.random()<.5 ? 1 : 0;
       r.sp = { wirt:(alle.find(p => p.nr===r.chef && p.da) || alle.find(p => p.da) || alle[0]).nr, seit:r.um, minuten, zusammen,
-        leute:alle.map((p,i) => ({ nr:p.nr, fig:fig[i], seite:zusammen ? 0 : (los[i]+dreh)%2 })), bis:r.um+(minuten*90+240)*1000 };
+        leute:alle.map((p,i) => ({ nr:p.nr, fig:fig[i], seite:zusammen ? 0 : (los[i]+dreh)%2 })), bis:r.um+(minuten*60+480)*1000 };
     },
     melde(r, p, m, t){
       const s = r.sp, n = s.leute.length;
@@ -188,7 +188,9 @@ export const ARTEN = {
       if(m.a!=="ende" || p.nr!==s.wirt || t-r.um<s.minuten*60e3-5000) return false; // die Uhr im Spiel läuft nie schneller als die echte
       if(!Array.isArray(m.tore) || m.tore.length!==2 || !m.tore.every(x => ganz(x,0,99))) return false;
       const eigene = Array.isArray(m.eigene) && m.eigene.length===n && m.eigene.every(x => ganz(x,0,99)) ? m.eigene : Array(n).fill(0);
-      Object.assign(s, { ende:true, tore:[...m.tore], eigene:[...eigene] });
+      // Steht es gleich, zählt das Elfmeterschießen
+      const e = m.elfer, elfer = m.tore[0]===m.tore[1] && Array.isArray(e) && e.length===2 && e.every(x => ganz(x,0,99)) && e[0]!==e[1] ? [...e] : null;
+      Object.assign(s, { ende:true, tore:[...m.tore], eigene:[...eigene], ...(elfer ? { elfer } : {}) });
       return true;
     },
     lebt: (r, p) => Math.max(r.sp.seit, p.zuletzt||0)+SPIELE[r.spiel].still*1000,
@@ -205,11 +207,11 @@ export const ARTEN = {
     fertig: r => !!r.sp.ende || offen(r).length<2,
     ergebnis(r){
       const s = r.sp, da = s.leute.map((l,i) => ({ ...l, i, p:r.plaetze.find(p => p.nr===l.nr) })).filter(l => l.p?.dabei), noch = da.filter(l => !l.p.aus);
-      let seite = -1; if(s.tore) seite = s.tore[0]>s.tore[1] ? 0 : s.tore[1]>s.tore[0] ? 1 : -1;
+      const zaehlt = s.elfer || s.tore; let seite = -1; if(zaehlt) seite = zaehlt[0]>zaehlt[1] ? 0 : zaehlt[1]>zaehlt[0] ? 1 : -1;
       const weg = !s.tore && !s.zusammen && noch.length===1 && Date.now()-r.um>=SPIELE[r.spiel].mindest*1000; // die anderen haben aufgegeben
       const sieger = weg ? [noch[0].nr] : s.tore ? noch.filter(l => l.seite===seite).map(l => l.nr) : [];
       const zeile = l => ({ nr:l.nr, platz:sieger.includes(l.nr) || seite<0 && !weg ? 1 : 2, seite:l.seite, fig:l.fig, tore:s.eigene?.[l.i]||0, ...(l.p.aus ? { aus:true } : {}) });
-      return { zeilen:da.map(zeile).sort((a,b) => a.platz-b.platz || b.tore-a.tore), sieger:sieger.length ? sieger : null, stand:s.tore||null, seite, gemeinsam:s.zusammen, grund:s.tore ? "schluss" : weg ? "aufgegeben" : "abbruch" };
+      return { zeilen:da.map(zeile).sort((a,b) => a.platz-b.platz || b.tore-a.tore), sieger:sieger.length ? sieger : null, stand:s.tore||null, ...(s.elfer ? { elfer:s.elfer } : {}), seite, gemeinsam:s.zusammen, grund:s.tore ? "schluss" : weg ? "aufgegeben" : "abbruch" };
     },
   },
   /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben

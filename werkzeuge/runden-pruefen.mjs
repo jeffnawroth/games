@@ -225,11 +225,14 @@ const FAELLE = {
     pruefe("Die Mannschaft mit mehr Toren gewinnt zusammen", art.fertig(r) && e.sieger.join()===blau.join() && e.zeilen.find(z => z.nr===3).tore===2 && e.zeilen.every(z => z.platz===(blau.includes(z.nr)?1:2)), e);
     pruefe("Ein Ende reicht", !ende(r, [9,0]) && r.sp.tore.join()==="1,3");
     r = neu(2); ende(r, [2,2]); e = art.ergebnis(r); pruefe("Unentschieden gewinnt niemand", e.sieger===null && e.zeilen.every(z => z.platz===1), e);
+    r = neu(2); ende(r, [2,2], { elfer:[3,4] }); e = art.ergebnis(r); const b2 = r.sp.leute.find(l => l.seite===1).nr;
+    pruefe("Das Elfmeterschießen entscheidet", e.sieger.join()===String(b2) && e.elfer.join()==="3,4" && e.stand.join()==="2,2" && e.zeilen[0].nr===b2 && e.zeilen[1].platz===2, e);
+    for(const [tore, elfer] of [[[2,1],[0,3]],[[2,2],[3,3]],[[2,2],[3,"4"]],[[2,2],[3]]]){ r = neu(2); ende(r, tore, { elfer }); e = art.ergebnis(r); pruefe("Unsinniges Elfmeterschießen zählt nicht", !e.elfer && e.seite===(tore[0]>tore[1] ? 0 : -1), { elfer }); }
     r = neu(4, { teams:1 }); pruefe("Alle zusammen", r.sp.zusammen && r.sp.leute.every(l => l.seite===0)); ende(r, [2,0]); pruefe("Alle gewinnen", art.ergebnis(r).sieger.length===4);
     r = neu(3, { teams:1 }); ende(r, [0,1]); e = art.ergebnis(r); pruefe("Gegen den Computer kann man verlieren", e.sieger===null && e.zeilen.every(z => z.platz===2), e);
     r = neu(2); r.plaetze[1].aus = true; e = art.ergebnis(r); pruefe("Wer aufgibt, verliert", art.fertig(r) && e.sieger?.join()==="1" && e.grund==="aufgegeben", e);
     r = neu(2, {}, 100e3); pruefe("Zu frühes Ende zählt nicht", !ende(r, [5,0])); r.sp.bis = Date.now()-1; art.weiter(r, Date.now()); pruefe("Nach der Höchstzeit ist Schluss ohne Sieg", art.fertig(r) && art.ergebnis(r).sieger===null);
-    pruefe("Höchstzeit passt in den Durchgang", SPIELE.flutlichtpokal.minuten.every(m => m*90+240<=SPIELE.flutlichtpokal.dauer));
+    pruefe("Höchstzeit passt in den Durchgang", SPIELE.flutlichtpokal.minuten.every(m => m*60+480<=SPIELE.flutlichtpokal.dauer));
   },
   async rechnung(){ // Ausgang eines Elfmeters: Spiel und Server müssen immer dasselbe ausrechnen
     const { elfmeter } = await import("../server/runden.js"), t = await (await import("node:fs/promises")).readFile(new URL("../pupspokal/index.html", import.meta.url), "utf8");

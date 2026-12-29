@@ -13,7 +13,7 @@ Online kann man sich mit Freunden messen: Gruppe gründen, Link verschicken, spi
 | [Pupspokal](pupspokal/index.html) | Albernes Fußballturnier bei 50 Grad: Elfmeter, Mini-WM und Freistoß-Finale vor 50.000 Gurken |
 | [Happs ahoi](happsahoi/index.html) | Schnellboot gegen übermüdete Megalodons: Inseln, U-Boot, Schnarchgrund, vier Kapitel, und im Hai-Modus happst du selbst |
 | [Klotzmos](klotzmos/index.html) | 3D-Abenteuer aus deinen Augen: eckige Planeten, Leuchtwaffen, Superkräfte, eigenes Raumschiff und ein Lavadrache mit kalter Stirn |
-| [Flutlichtpokal](flutlichtpokal/index.html) | Ernster 3D-Fußball im großen Stadion, die Neuauflage vom Pupspokal: Mini-WM einzeln oder zu zweit, 5 gegen 5 auf Zeit, als Feldspieler oder Torwart |
+| [Flutlichtpokal](flutlichtpokal/index.html) | Ernster 3D-Fußball im großen Stadion, die Neuauflage vom Pupspokal: Mini-WM einzeln oder zu zweit, 5 gegen 5 in zwei Halbzeiten, als Feldspieler oder Torwart, mit Freistößen, Ecken, Elfmetern und Karten |
 
 ## Neues Spiel hinzufügen
 
@@ -129,7 +129,7 @@ Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf �
 | Klotzmos | Wettlauf durch dasselbe Kapitel, jeder mit eigenen Gegnern | 2 bis 6 |
 | Pupspokal | Elfmeterschießen reihum, einer schießt, einer steht im Tor | 2 bis 4 |
 | Happs ahoi | Reihum ist einer der Hai, die anderen halten ihn mit Booten auf | 2 bis 5 |
-| Flutlichtpokal | 5 gegen 5, gegeneinander oder alle zusammen gegen den Computer | 2 bis 6 |
+| Flutlichtpokal | 5 gegen 5, gegeneinander oder alle zusammen gegen den Computer, bei Gleichstand mit Verlängerung und Elfmeterschießen | 2 bis 6 |
 | Zwickmöwe | Gleichzeitig antworten und zählen, wer gleich denkt. Hier gewinnt niemand | 2 bis 6 |
 | Gurkalender | Nichts. Türchen öffnet jeder für sich | |
 
