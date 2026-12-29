@@ -167,7 +167,7 @@ Gurkenblitz ist die beste Vorlage.
 
 ## Veröffentlichen
 
-Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste, `runde.js` und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Vorher kommen neue Dateien aus `server/migrationen` in die Datenbank und der Worker aus `runden/` ins Netz.
+Alles auf `main` geht automatisch online (`.github/workflows/deploy.yml`, Cloudflare Pages). Veröffentlicht werden die Übersicht, die Rangliste, `runde.js` und jeder Ordner mit einer `index.html`, eingesammelt von `werkzeuge/einsammeln.sh`. Dabei bekommen `rangliste.js` und `runde.js` eine Prüfsumme an ihre Adresse, damit Browser nach einer Änderung nicht noch stundenlang das alte Skript benutzen. Vorher kommen neue Dateien aus `server/migrationen` in die Datenbank und der Worker aus `runden/` ins Netz.
 
 Zum Ausprobieren im Netz den Ablauf „Deploy“ auf GitHub von Hand auf einem anderen Branch starten. Er landet dann unter einer Vorschau-Adresse mit eigener Datenbank und eigenem Worker.
 
