@@ -10,7 +10,7 @@ const FARBEN=["#e8402c","#1f7fe0","#e59a00","#8a3fd1","#0f9a6b","#e0489b"]; // j
 const WINKE=["👋","👍","😂","🎉","😮","💪"];
 const SCHLUSS={1000:"",4000:"Diese Runde ist vorbei.",4001:"Du spielst gerade in einem anderen Fenster weiter.",4002:"Diese Runde ist schon voll.",4003:"Da ging etwas schief. Lade die Seite neu und versuch es noch mal.",4005:"Du bist nicht mehr in dieser Runde."};
 
-let spiel=null,code=null,ws=null,raum=null,verbunden=false,zuletzt=0,versuch=0,wecker=0,ende=true,lauf=0,offenMenue=false,ich={},grund="",gruppeWahl=true;
+let spiel=null,code=null,ws=null,raum=null,verbunden=false,zuletzt=0,versuch=0,wecker=0,ende=true,lauf=0,offenMenue=false,ich={},grund="";
 let abstand=0,besterWeg=1e9;              // Uhr des Servers = performance.now()+abstand
 const spuren=new Map(),winke=new Map();   // Lagen der anderen, letzte Winke
 let meldungen=[];                         // wird wiederholt, bis der Server sie kennt
@@ -180,18 +180,18 @@ function ausweis(los,tun){
   n.onkeydown=e=>{if(e.key==="Enter")k.click()};
   f.append(l,fig,fehler,reihe(k,knopf("Zurück",zu,"weg")));return f;
 }
-/* Neue Runde: in der Gruppe oder ohne */
+/* Neue Runde: Wer in einer Gruppe ist, spielt für sie. Alle anderen geben sich Spitznamen und Figur. */
 function anfang(){
   const g=window.Rangliste?.aktive?.()||null,kopf=neu("h2","","Zusammen spielen"),so=neu("p","",spiel.so);
   const oeffne=async(wer,gruppe)=>{const {code:c}=await ruf("neu",{spiel:spiel.id,gruppe});betritt(c,wer)};
-  if(g&&gruppeWahl){
+  if(g){
     const m=g.mitglieder.find(m=>m.id===g.ich),fehler=neu("p","fehler"),l=neu("ul"),z=neu("li","ich");fehler.setAttribute("role","alert");
     z.append(bild(m.figur),neu("span","name",m.name));l.append(z);
     const k=knopf("Runde öffnen",async()=>{k.disabled=true;try{await oeffne({name:m.name,figur:m.figur},g.id)}catch(e){fehler.textContent=e.message;k.disabled=false}},"haupt");
     const offene=(g.offen||[]).map(o=>{const z=neu("li"),n=neu("span","name",o.von+" wartet");n.append(neu("small","",titel(o.spiel)+", "+(o.anzahl===1?"eine Person":o.anzahl+" Leute")+" da"));z.append(n,knopf("Mitspielen",()=>{if(o.spiel===spiel.id)betritt(o.runde,{name:m.name,figur:m.figur});else location.href=START+o.spiel+"/#runde="+o.runde}));return z});
     const lo=neu("ul");lo.append(...offene);
-    zeigeKarte(kopf,so,l,neu("p","klein","Für „"+g.name+"“. Alle aus der Gruppe sehen deine Runde, andere kommen über den Link dazu. Siege zählen in der Gruppe."),fehler,reihe(k,knopf("Ohne Gruppe",()=>{gruppeWahl=false;anfang()}),knopf("Zurück",zu,"weg")),offene.length?neu("h3","","Schon offen"):null,offene.length?lo:null);
-  }else{gruppeWahl=true;zeigeKarte(kopf,so,neu("p","klein","Du bekommst einen Link zum Verschicken. Ein Konto braucht niemand."),ausweis("Runde öffnen",wer=>oeffne(wer,null)))}
+    zeigeKarte(kopf,so,l,neu("p","klein","„"+g.name+"“ sieht deine Runde sofort. Alle anderen holst du mit dem Link dazu."),fehler,reihe(k,knopf("Zurück",zu,"weg")),offene.length?neu("h3","","Schon offen"):null,offene.length?lo:null);
+  }else zeigeKarte(kopf,so,neu("p","klein","Du bekommst einen Link zum Verschicken. Ein Konto braucht niemand."),ausweis("Runde öffnen",wer=>oeffne(wer,null)));
 }
 const NAMEN={gurkenblitz:"Gurkenblitz",kometenhuepfer:"Kometenhüpfer",pupspokal:"Pupspokal",happsahoi:"Happs ahoi",klotzmos:"Klotzmos",zwickmoewe:"Zwickmöwe",flutlichtpokal:"Flutlichtpokal"};
 const HOECHSTENS={pupspokal:4,happsahoi:5}; // sonst 6, wie in server/runden.js
@@ -204,15 +204,15 @@ async function einladung(c){
     return zeigeKarte(neu("h2","",e.message),reihe(e.status===404?knopf("Neue Runde",anfang,"haupt"):knopf("Noch mal versuchen",()=>einladung(c),"haupt"),knopf("Zu",zu)));
   }
   if(r.spiel!==spiel.id){location.replace(START+r.spiel+"/#runde="+c);return}
-  if((lies("platz",{})[c]&&!grund)||(r.ich&&r.leute.some(p=>p.name===r.ich.name)))return betritt(c,r.ich||lies("ich",{})); // nach dem Neuladen gleich weiter
+  if(!grund&&(lies("platz",{})[c]||(r.ich&&r.leute.some(p=>p.name===r.ich.name))))return betritt(c,r.ich||lies("ich",{})); // nach dem Neuladen gleich weiter
   const chef=r.leute.find(p=>p.chef)||r.leute[0],l=neu("ul","zwei");
   for(const p of r.leute){const z=neu("li");z.append(bild(p.figur),neu("span","name",p.name));l.append(z)}
   const kopf=neu("h2","",chef?chef.name+" wartet auf dich":"Du bist eingeladen"),so=neu("p","",spiel.so);
-  if(r.ich)zeigeKarte(kopf,so,l,neu("p","","Du spielst als "+r.ich.name+"."),reihe(knopf("Mitspielen",()=>betritt(c,r.ich),"haupt"),knopf("Nein danke",zu,"weg")));
+  if(r.ich)zeigeKarte(kopf,so,l,grund?neu("p","fehler",grund):neu("p","","Du spielst als "+r.ich.name+"."),reihe(knopf("Mitspielen",()=>betritt(c,r.ich),"haupt"),knopf("Nein danke",zu,"weg")));
   else zeigeKarte(kopf,so,l,ausweis("Mitspielen",async wer=>betritt(c,wer)));
 }
 function einlader(art){
-  const k=knopf("Freunde einladen",null,art);
+  const k=knopf("Link zur Runde schicken",null,art);
   window.Rangliste.teileKnopf(k,()=>["Komm, wir spielen zusammen "+titel(spiel.id)+"!",START+spiel.id+"/#runde="+code]);return k;
 }
 const aufzaehlung=n=>n.length<2?n.join(""):n.slice(0,-1).join(", ")+" und "+n.at(-1);
@@ -265,10 +265,10 @@ function male(){
     for(const q of raum.plaetze)if(!e.zeilen.some(z=>z.nr===q.nr))l.append(zeilePlatz(q,"",q.da?"ist neu dabei":"gerade weg"));
     const vorn=[e.sieger??[]].flat(),s=vorn.length>0,namen=e.zeilen.filter(z=>vorn.includes(z.nr)).map(z=>z.name);
     const kopf=neu("h2","",spiel.titel?.(e,raum.ich)||(vorn.includes(raum.ich)?vorn.length>1?"Ihr gewinnt!":"Du gewinnst!":s?aufzaehlung(namen)+(vorn.length>1?" gewinnen!":" gewinnt!"):"Niemand gewinnt"));
-    return zeigeKarte(kopf,l,e.zaehlt?neu("p","klein",e.zusammen?"Die Runde steht in eurer Gruppe.":s?"Der Sieg zählt in eurer Gruppe.":"Die Runde steht in eurer Gruppe."):null,winkReihe(),...einst,warten,...fuss,reihe(los("Noch mal"),andere,einlader(),knopf("Verlassen",verlasse,"weg")),spiele);
+    return zeigeKarte(kopf,l,e.zaehlt?neu("p","klein",e.zusammen?"Die Runde steht in eurer Gruppe.":s?"Der Sieg zählt in eurer Rangliste.":"Die Runde steht in eurer Gruppe."):null,winkReihe(),...einst,warten,...fuss,reihe(los("Noch mal"),andere,einlader(),knopf("Verlassen",verlasse,"weg")),spiele);
   }
   for(const q of raum.plaetze){
-    const x=zeilePlatz(q,q.siege?siege(q.siege):"",!q.da?"gerade weg":q.nr===raum.chef?"startet die Runde":q.gast?"zu Gast, ohne Gruppe":"");
+    const x=zeilePlatz(q,q.siege?siege(q.siege):"",!q.da?"gerade weg":q.nr===raum.chef?"startet die Runde":q.gast?"zu Gast":"");
     if(chef&&q.nr!==raum.ich){const k=knopf("Raus",()=>{if(k.dataset.sicher)sende({a:"raus",nr:q.nr});else{k.dataset.sicher=1;k.textContent="Wirklich?"}});k.setAttribute("aria-label",q.name+" aus der Runde nehmen");x.append(k)}
     l.append(x);
   }

@@ -114,7 +114,12 @@ export class Runde extends DurableObject {
     let p = r.plaetze.find(x => x.schluessel===schluessel), name, figur;
     try {
       ({ name, figur } = a.mitglied || p || { name:pruefeName(m.name), figur:pruefeFigur(m.figur) });
-      if(r.plaetze.some(x => x!==p && x.name.toLowerCase()===name.toLowerCase())) throw new Fehler(409,"name","Den Spitznamen gibt es in dieser Runde schon.");
+      const doppelt = this.namens(name, p);
+      if(doppelt && !a.mitglied) throw new Fehler(409,"name","Den Spitznamen gibt es in dieser Runde schon.");
+      if(doppelt) for(let n=2; ; n++){ // in der Gruppe heißt man, wie man heißt: Der Gast mit demselben Namen bekommt eine Nummer
+        const neu = [...name].slice(0,13).join("").trim()+" "+n;
+        if(!this.namens(neu)){ doppelt.name = neu; break; }
+      }
     } catch(e){ return this.sende(ws, { a:"nein", art:e.art||"name", text:e.message }); }
     if(!p){
       if(r.plaetze.length>=SPIELE[r.spiel].max){ // ein verlassener Platz macht Neuen Platz
@@ -136,6 +141,8 @@ export class Runde extends DurableObject {
     for(const [n,d] of this.lagen) if(n!==p.nr) this.sende(ws, { a:"z", n, t:Math.max(0,Date.now()-r.um), d });
   }
 
+  namens(name, ausser){ return this.r.plaetze.find(x => x!==ausser && x.name.toLowerCase()===name.toLowerCase()); }
+
   /* ---------- Durchgang ---------- */
   starte(da, t){
     const r = this.r, { art, dauer } = SPIELE[r.spiel];
@@ -146,12 +153,12 @@ export class Runde extends DurableObject {
     ARTEN[art].start(r, t); this.melde();
   }
   beende(){
-    const r = this.r, leute = r.plaetze.filter(p => p.dabei), { zeilen, sieger, ...mehr } = ARTEN[SPIELE[r.spiel].art].ergebnis(r);
+    const r = this.r, leute = r.plaetze.filter(p => p.dabei), { zeilen, sieger, abbruch, ...mehr } = ARTEN[SPIELE[r.spiel].art].ergebnis(r);
     for(const z of zeilen){ const p = leute.find(x => x.nr===z.nr); z.name = p.name; z.figur = p.figur; }
     const siegt = p => [sieger].flat().includes(p.nr);
     for(const p of leute) if(siegt(p)) p.siege++;
-    // In der Gruppe zählt es nur, wenn mindestens zwei Mitglieder mitgespielt haben.
-    const mit = leute.filter(p => p.mitglied), zaehlt = !!r.gruppe && mit.length>1 && zeilen.length>1;
+    // In der Gruppe zählt es nur, wenn mindestens zwei Mitglieder mitgespielt haben und die Runde zu Ende ging.
+    const mit = leute.filter(p => p.mitglied), zaehlt = !abbruch && !!r.gruppe && mit.length>1 && zeilen.length>1;
     r.ergebnis = { lauf:r.lauf, zeilen, sieger, zaehlt, ...mehr };
     if(zaehlt) r.buchungen.push({ lauf:r.id+":"+r.lauf, spiel:r.spiel, leute:mit.map(p => [p.mitglied, siegt(p)?1:0]), versuch:0, um:0 });
     r.phase = "ergebnis"; r.sp = null; this.lagen.clear();

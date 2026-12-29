@@ -97,6 +97,21 @@ const FAELLE = {
     pruefe("Ohne Ziel kein Sieg", A3.raum().ergebnis.sieger===null && !A3.raum().ergebnis.zaehlt && A3.raum().ergebnis.zeilen[0].nr===1);
     A3.sende({ a:"weg" }); pruefe("Leitung geht weiter", await spaet.bis(() => spaet.raum().chef===spaet.raum().ich)); spaet.sende({ a:"weg" });
   },
+  async namen(){ // ein Gast heißt wie ein Mitglied: Das Mitglied kommt trotzdem herein
+    const G = await gruppe("Anna","Ben"), [a, b] = G.g, { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz", gruppe:G.id });
+    const A = await a.leitung(code), gast = new Geraet("Ben"), l = await gast.leitung(code), B = await b.leitung(code);
+    pruefe("Mitglied behält seinen Namen", B.raum()?.plaetze.find(p => p.nr===B.raum().ich)?.name==="Ben", B.alles);
+    pruefe("Gast bekommt eine Nummer", await l.bis(() => l.raum().plaetze.find(p => p.nr===l.raum().ich).name==="Ben 2"), l.raum());
+    l.ws.close(); await warte(200); const l2 = await gast.leitung(code);
+    pruefe("Gast kommt wieder herein", l2.raum()?.plaetze.find(p => p.nr===l2.raum().ich)?.name==="Ben 2", l2.alles);
+    pruefe("Zweiter Gast muss sich anders nennen", (await new Geraet("ben").leitung(code)).alles.some(m => m.a==="nein" && m.art==="name"));
+    l2.sende({ a:"weg" }); await warte(200);
+    await losgehts(A, B); aus(A); aus(B);
+    pruefe("Abgebrochene Runde endet ohne Buchung", await A.bis(phase("ergebnis")) && A.raum().ergebnis.zaehlt===false, A.raum());
+    await warte(500); const s = await G.stand();
+    pruefe("Abgebrochene Runde steht nirgends", s.mitglieder.every(m => !Object.keys(m.zusammen||{}).length), s.mitglieder);
+    A.sende({ a:"weg" }); B.sende({ a:"weg" }); await G.weg();
+  },
   async punkte(){
     const G = await gruppe("Gina","Gero","Gabi"), [a,b,c] = G.g, { code } = await a.ruf("runde/neu", { spiel:"gurkenblitz", gruppe:G.id });
     const A = await a.leitung(code), B = await b.leitung(code, { name:"Schwindel" }), gast = await new Geraet("Gast").leitung(code);
@@ -115,8 +130,8 @@ const FAELLE = {
     pruefe("Bestwerte unberührt", s.mitglieder.every(m => !Object.keys(m.werte).length));
     pruefe("Sieg auch im Raum", A.raum().plaetze[0].siege===1);
     // Noch mal, und mittendrin löscht sich jemand
-    await losgehts(A, B); await b.ruf("ich/loeschen", { gruppe:G.id }); aus(A); aus(B); aus(gast); await A.bis(phase("ergebnis")); await warte(500);
-    const s2 = await G.stand(); pruefe("Gelöschtes Mitglied bekommt nichts mehr", s2.mitglieder.length===2 && s2.mitglieder.find(m => m.name==="Gina").zusammen.gurkenblitz.runden===2, s2.mitglieder);
+    await losgehts(A, B); await b.ruf("ich/loeschen", { gruppe:G.id }); aus(B); aus(gast); await fertig(A); await A.bis(phase("ergebnis")); await warte(500);
+    const s2 = await G.stand(); pruefe("Gelöschtes Mitglied bekommt nichts mehr", s2.mitglieder.length===2 && s2.mitglieder.find(m => m.name==="Gina").zusammen.gurkenblitz.siege===2, s2.mitglieder);
     for(const l of [A,B,gast]) l.sende({ a:"weg" }); await warte(500);
     pruefe("Verlassene Runde verschwindet aus der Gruppe", (await G.stand()).offen.length===0);
     pruefe("Aufgeräumt", (await G.weg()).status===200);
@@ -189,8 +204,8 @@ const FAELLE = {
     await losgehts(A, B, C); const D = L.find((l,i) => i+1===A.raum().sp.hai); pruefe("Reihum kommen alle dran", D===C);
     for(let i=0; i<41; i++){ C.sende({ a:"z", t:i*1000, d:lage(i) }); await warte(1000); }
     ende(C, "satt"); await A.bis(phase("ergebnis")); pruefe("Der satte Hai gewinnt allein", A.raum().ergebnis.sieger?.join()==="3" && A.raum().ergebnis.zeilen[0].punkte===40, A.raum().ergebnis);
-    await A.bis(() => A.alles.filter(m => m.a==="gebucht").length>2); await warte(300);
-    const z = (await G.stand()).mitglieder?.map(m => [m.name, m.zusammen?.happsahoi]); pruefe("Drei Runden, Siege genau einmal", z && ["Hella","Hanno","Hedi"].every((n,i) => { const x = z.find(y => y[0]===n)?.[1]; return x?.runden===3 && x.siege===[0,1,2][i]; }), z);
+    await A.bis(() => A.alles.filter(m => m.a==="gebucht").length>1); await warte(300);
+    const z = (await G.stand()).mitglieder?.map(m => [m.name, m.zusammen?.happsahoi]); pruefe("Siege genau einmal, die abgebrochene Jagd zählt nicht", z && ["Hella","Hanno","Hedi"].every((n,i) => { const x = z.find(y => y[0]===n)?.[1]; return x?.runden===2 && x.siege===[0,1,2][i]; }), z);
     const E = await new Geraet("Egon").leitung(code); E.sende("x".repeat(1900)); pruefe("Auch hier gibt es eine Grenze", await E.bis(() => E.zu===4003));
     for(const l of L) l.sende({ a:"weg" });
     await G.weg();

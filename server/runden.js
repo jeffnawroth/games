@@ -58,7 +58,8 @@ export function elfmeter(w, k, l){
 }
 
 /* Eine Art hat: start(r,t), melde(r,p,m,t) → hat sich etwas geändert?, frist(r) → Zeitpunkt oder null,
-   weiter(r,t) nach Ablauf der Frist, fertig(r) → vorbei?, ergebnis(r) → { zeilen, sieger }.
+   weiter(r,t) nach Ablauf der Frist, fertig(r) → vorbei?, ergebnis(r) → { zeilen, sieger, abbruch }.
+   abbruch: Die Runde ging nicht zu Ende und zählt nirgends.
    sieger ist eine Nummer, eine Liste von Nummern (gewinnen gemeinsam) oder null. */
 export const ARTEN = {
   /* Alle fahren für sich dieselbe Strecke. Es zählt die Zeit seit dem gemeinsamen Start, gemessen am Server. */
@@ -77,7 +78,7 @@ export const ARTEN = {
     fertig: r => !offen(r).length,
     ergebnis(r){
       for(const p of dabei(r)) p.erg = p.fertig ? { zeit:p.zeit } : { strecke:Math.round(p.strecke||0), aus:true };
-      return platziere(dabei(r), p => p.fertig ? 1e9-p.zeit : (p.strecke||0)-1e7, p => p.fertig);
+      return { ...platziere(dabei(r), p => p.fertig ? 1e9-p.zeit : (p.strecke||0)-1e7, p => p.fertig), abbruch:!dabei(r).some(p => p.fertig) };
     },
   },
   /* Elfmeterschießen reihum: Eine Person schießt, die nächste steht im Tor. Schuss und Sprung hält der Server zurück, bis beides
@@ -140,7 +141,8 @@ export const ARTEN = {
     ergebnis(r){
       const s = r.sp, summe = p => s.tore[p.nr].filter(Boolean).length;
       for(const p of dabei(r)) p.erg = { tore:summe(p), von:s.tore[p.nr].length, ...(p.aus ? { aus:true } : {}) };
-      return platziere(dabei(r), p => summe(p)-(p.aus?1000:0), p => !p.aus && s.runde>0);
+      const e = platziere(dabei(r), p => summe(p)-(p.aus?1000:0), p => !p.aus && s.runde>0);
+      return { ...e, abbruch:!s.ende && e.sieger===null };
     },
   },
   /* Hai gegen Boote: Reihum ist jemand der Hai, die anderen fahren gemeinsam gegen ihn. Was der Hai erwischt und was ihn trifft, rechnet
@@ -168,7 +170,7 @@ export const ARTEN = {
       const grund = s.grund || (hai.aus ? "haiweg" : "booteweg"), satt = s.ende ? grund==="satt" : !hai.aus;
       const sieger = !s.ende && !lang ? [] : satt ? [hai.nr] : noch.map(p => p.nr);
       const zeile = p => ({ nr:p.nr, platz:sieger.includes(p.nr)||!sieger.length ? 1 : 2, hai:p===hai, punkte:Math.round(p.strecke||0), ...(p.aus ? { aus:true } : {}) });
-      return { zeilen:[hai, ...boote].map(zeile).sort((a,b) => a.platz-b.platz || b.punkte-a.punkte), sieger:sieger.length ? sieger : null, grund };
+      return { zeilen:[hai, ...boote].map(zeile).sort((a,b) => a.platz-b.platz || b.punkte-a.punkte), sieger:sieger.length ? sieger : null, grund, abbruch:!sieger.length };
     },
   },
   /* 5 gegen 5: Ein Gerät, der Wirt, rechnet das ganze Spiel und meldet den Endstand, die anderen schicken ihm ihre Tasten.
@@ -211,7 +213,7 @@ export const ARTEN = {
       const weg = !s.tore && !s.zusammen && noch.length===1 && Date.now()-r.um>=SPIELE[r.spiel].mindest*1000; // die anderen haben aufgegeben
       const sieger = weg ? [noch[0].nr] : s.tore ? noch.filter(l => l.seite===seite).map(l => l.nr) : [];
       const zeile = l => ({ nr:l.nr, platz:sieger.includes(l.nr) || seite<0 && !weg ? 1 : 2, seite:l.seite, fig:l.fig, tore:s.eigene?.[l.i]||0, ...(l.p.aus ? { aus:true } : {}) });
-      return { zeilen:da.map(zeile).sort((a,b) => a.platz-b.platz || b.tore-a.tore), sieger:sieger.length ? sieger : null, stand:s.tore||null, ...(s.elfer ? { elfer:s.elfer } : {}), seite, gemeinsam:s.zusammen, grund:s.tore ? "schluss" : weg ? "aufgegeben" : "abbruch" };
+      return { zeilen:da.map(zeile).sort((a,b) => a.platz-b.platz || b.tore-a.tore), sieger:sieger.length ? sieger : null, stand:s.tore||null, ...(s.elfer ? { elfer:s.elfer } : {}), seite, gemeinsam:s.zusammen, grund:s.tore ? "schluss" : weg ? "aufgegeben" : "abbruch", abbruch:!s.tore && !weg };
     },
   },
   /* Alle beantworten gleichzeitig dieselbe Frage. Die Antworten hält der Server zurück, bis alle geantwortet haben
@@ -246,7 +248,7 @@ export const ARTEN = {
     },
     ergebnis(r){
       const paare = Object.entries(r.sp.paare).map(([k,[gleich,von]]) => [...k.split("-").map(Number), gleich, von]);
-      return { zeilen:dabei(r).map(p => ({ nr:p.nr, platz:1 })), sieger:null, zusammen:true, paare };
+      return { zeilen:dabei(r).map(p => ({ nr:p.nr, platz:1 })), sieger:null, zusammen:true, paare, abbruch:r.sp.nr+(r.sp.auf?1:0)<r.sp.von };
     },
   },
 };

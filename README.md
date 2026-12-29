@@ -74,7 +74,7 @@ Auf der Übersicht gründet man eine Gruppe und verschickt den Einladungslink. W
 | Klotzmos | 100 Punkte je geschafftes Kapitel, 10 je Sternschnipsel |
 | Gurkalender, Zwickmöwe | Nichts. Türchen öffnen und Fragen beantworten ist kein Wettkampf |
 
-Für die **Gesamtwertung** gibt es in jedem Spiel Punkte nach Platz: 10, 8, 6, 4 und für alle weiteren 2. So zählt jedes Spiel gleich viel, egal wie groß seine Zahlen sind.
+Es gibt **eine Rangliste** je Gruppe. In jedem Spiel bekommt man Punkte nach Platz: 10, 8, 6, 4 und für alle weiteren 2. So zählt jedes Spiel gleich viel, egal wie groß seine Zahlen sind. Die Siege aus gemeinsamen Runden, alle Spiele zusammengezählt, sind dabei wie ein weiteres Spiel. Wer noch keine Punkte hat, steht am Ende ohne Platz. Tippt man auf ein Spiel, sieht man die Bestwerte und wer dort wie oft gewonnen hat.
 
 ### Ein neues Spiel anschließen
 
@@ -97,13 +97,13 @@ Freiwillig und nur, wenn es zum Spiel passt.
 4. Überall, wo die Tafel verschwindet oder etwas anderes zeigt: `window.Rangliste?.weg()`.
 5. Gibt es schon einen gespeicherten Rekord, ihn beim Laden nachmelden: im Schnipsel aus Schritt 2 vor `document.head` noch `s.onload=()=>Rangliste.merke("meinspiel",rekord);` einfügen.
 
-Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nicht, und das Spiel muss trotzdem laufen. Gemeldet wird immer der Bestwert, doppelt melden schadet also nicht. Wer etwas zählt, zum Beispiel Pokale, meldet die Gesamtzahl.
+Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nicht, und das Spiel muss trotzdem laufen. Gemeldet wird immer der Bestwert, doppelt melden schadet also nicht. Wer etwas zählt, zum Beispiel Pokale, meldet die Gesamtzahl und zählt dabei ab `Math.max(eigener Stand, Rangliste.best("meinspiel"))` weiter. Browser löschen ihren Speicher manchmal, der Server kennt die Zahl dann noch.
 
 ### Wie es gebaut ist
 
 - `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
 - Gespeichert werden nur Spitzname, Figur, Punkte und die Siege aus gemeinsamen Runden. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
-- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Seinen eigenen Eintrag kann jeder löschen. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
+- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Verlassen kann eine Gruppe jeder, dabei wird der eigene Eintrag gelöscht. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
 - **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
 
 ### Auf dem eigenen Rechner ausprobieren
@@ -120,7 +120,7 @@ Dann die angezeigte Adresse öffnen. Nach Änderungen an den Seiten den ersten B
 
 ## Zusammen spielen
 
-Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf „Los geht’s“ tippen. Wer in derselben Gruppe ist, sieht die offene Runde auch auf der Übersicht. Ohne Gruppe geht es genauso, dann mit Spitznamen und Figur nur für diese Runde.
+Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf „Los geht’s“ tippen. Wer in derselben Gruppe ist, sieht die offene Runde auch auf der Übersicht. Wer in keiner Gruppe ist, sucht sich Spitznamen und Figur nur für diese Runde aus. Heißt ein Gast wie jemand aus der Gruppe, bekommt der Gast eine Nummer an den Namen.
 
 | Spiel | Was man zusammen macht | Leute |
 |---|---|---|
@@ -133,7 +133,7 @@ Im Spiel oder auf der Übersicht eine Runde öffnen, den Link verschicken, auf �
 | Zwickmöwe | Gleichzeitig antworten und zählen, wer gleich denkt. Hier gewinnt niemand | 2 bis 6 |
 | Gurkalender | Nichts. Türchen öffnet jeder für sich | |
 
-**Punkte:** Siege stehen in der Rangliste der Gruppe unter „Zusammen“. Eine Runde zählt dort, wenn mindestens zwei aus der Gruppe mitgespielt haben. Gesamtwertung, Bestwerte und Spielstände bleiben unberührt.
+**Punkte:** Siege zählen in der Rangliste der Gruppe, zusammen so viel wie ein Spiel. Dafür müssen mindestens zwei aus der Gruppe mitgespielt haben. Abgebrochene Runden zählen nicht. Bestwerte und Spielstände bleiben unberührt.
 
 ### Wie es gebaut ist
 

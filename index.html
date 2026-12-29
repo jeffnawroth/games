@@ -91,7 +91,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 /* Mit Freunden: der Zettel mit der Rangliste und die Fenster dazu. Nur online zu sehen, siehe rangliste.js */
 #freunde{max-width:760px;margin:clamp(40px,6vw,64px) auto 0;padding:clamp(18px,4vw,34px);background:var(--papier);box-shadow:0 14px 20px #0004;scroll-margin-top:16px}
 #freunde h2,.fenst h2{margin:0;font:900 clamp(25px,4.4vw,36px)/1.1 var(--rund);overflow-wrap:anywhere;text-wrap:balance}
-#freunde h3{margin:24px 0 0;font:900 20px/1.2 var(--rund)}
+#freunde h3,.fenst h3{margin:24px 0 0;font:900 20px/1.2 var(--rund)}
 #freunde p,.fenst p{margin:10px 0 0;font-size:17px;line-height:1.45;text-wrap:pretty}
 #freunde .klein,.fenst .klein{font-size:15px;color:#5b5270}
 .reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -103,7 +103,8 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 #freunde :focus-visible,.fenst :focus-visible{outline:4px solid var(--matte);outline-offset:2px}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .wahl button{font:700 16px/1.1 var(--text);color:var(--tinte);background:none;border:2px solid #23194240;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
-.wahl .spiel{padding:9px 14px;font-size:17px;text-align:left}.wahl .spiel small{display:block;font:15px/1.3 var(--text);color:#5b5270}
+.spiele{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:10px}
+.spiele .knopf{justify-content:flex-start;text-align:left;padding:9px 14px;font-size:17px;overflow-wrap:anywhere;min-width:0}.spiele small{display:block;font:15px/1.3 var(--text);color:#5b5270}
 .wahl button[aria-pressed=true]{background:var(--tinte);border-color:var(--tinte);color:var(--papier)}
 .plaetze{list-style:none;margin:10px 0 0;padding:0}
 .plaetze li{display:grid;grid-template-columns:2.2em 54px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:7px 10px;border-bottom:2px dashed #23194226;font-size:18px}
@@ -113,6 +114,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .plaetze .platz{font:900 24px/1 var(--rund);text-align:center}
 .plaetze .name{font-weight:700;overflow-wrap:anywhere}
 .plaetze .wert{font:900 18px/1.1 var(--rund);text-align:right}
+.plaetze .ohne .wert{font:15px/1.2 var(--text);color:#5b5270}
 .plaetze small,.leute small{display:block;font:15px/1.3 var(--text);color:#5b5270}
 .fenst{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:10px;padding:clamp(18px,4vw,30px);background:var(--papier);color:var(--tinte);box-shadow:0 20px 50px #0007}
 .fenst::backdrop{background:#0b2f2bbf}
@@ -1305,7 +1307,7 @@ function sicherKnopf(text,frage,tun){
   let dran=0;const k=knopf(text,()=>{if(dran){clearTimeout(dran);dran=0;k.textContent=text;tun(k)}else{k.textContent=frage;dran=setTimeout(()=>{dran=0;k.textContent=text},5000)}},"weg");
   return k;
 }
-let tabelle="gesamt",blattAlt="";
+let blattAlt="";
 const fenst=$("fenst");
 function oeffne(titel,...inhalt){
   const h=neu("h2","",titel);h.id="fenstTitel";fenst.replaceChildren(h,...inhalt.filter(Boolean));
@@ -1373,74 +1375,74 @@ const zurTafel=()=>$("freunde").scrollIntoView({behavior:ruhig.matches?"auto":"s
 
 /* Eigener Eintrag und, für die Leitung, die ganze Gruppe */
 function verwalten(){
-  const g=Rangliste.aktive(),ich=eigen(g),fehler=neu("p","fehler");fehler.setAttribute("role","alert");
+  const g=Rangliste.aktive(),ich=eigen(g),fehler=neu("p","fehler"),teile=[];fehler.setAttribute("role","alert");
   const tue=(weg,inhalt,danach)=>async k=>{k.disabled=true;fehler.textContent="";try{await Rangliste.ruf(weg,{gruppe:g.id,...inhalt});danach()}catch(e){fehler.textContent=meldung(e)}k.disabled=false};
-  const teile=[neu("p","","Du bist hier "+ich.name+"."),reihe(knopf("Name oder Figur ändern",()=>oeffne("Mein Eintrag",ausweis("Speichern",async a=>{await Rangliste.ruf("ich/aendern",{gruppe:g.id,...a});schliesse()},ich))),
-    sicherKnopf("Meinen Eintrag löschen","Wirklich löschen?",tue("ich/loeschen",{},schliesse))),
-    neu("p","klein","Löschen entfernt dich und deine Punkte aus dieser Gruppe. Deine Spielstände auf diesem Gerät bleiben."+(g.mitglieder.length===1?" Weil du allein bist, verschwindet auch die Gruppe.":ich.chef?" Die Leitung geht an die Person, die am längsten dabei ist.":""))];
-  if(ich.chef){
-    const andere=g.mitglieder.filter(m=>m!==ich),h=neu("h2","","Du leitest die Gruppe");h.style.cssText="font-size:22px;margin-top:28px";teile.push(h);
-    if(andere.length){
-      const l=neu("ul","leute");
-      for(const m of andere){const z=neu("li"),k=sicherKnopf("Entfernen","Wirklich?",tue("mitglied/entfernen",{id:m.id},verwalten));k.setAttribute("aria-description",m.name);z.append(malFreund(m.figur),neu("span","name",m.name),k);l.append(z)}
-      teile.push(l,neu("p","klein","Nach dem Entfernen gilt der alte Einladungslink nicht mehr. Lade neue Freunde dann mit dem neuen Link ein."));
-    }
-    teile.push(reihe(sicherKnopf("Ganze Gruppe löschen","Wirklich für alle löschen?",tue("gruppe/loeschen",{},schliesse))));
+  teile.push(neu("p","","Du bist hier "+ich.name+(ich.chef?" und leitest die Gruppe.":".")),reihe(
+    knopf("Name oder Figur ändern",()=>oeffne("Mein Eintrag",ausweis("Speichern",async a=>{await Rangliste.ruf("ich/aendern",{gruppe:g.id,...a});schliesse()},ich))),
+    knopf("Noch eine Gruppe gründen",gruenden)));
+  const andere=g.mitglieder.filter(m=>m!==ich);
+  if(ich.chef&&andere.length){
+    const l=neu("ul","leute");l.style.marginTop="18px";
+    for(const m of andere){const z=neu("li"),k=sicherKnopf("Entfernen","Wirklich?",tue("mitglied/entfernen",{id:m.id},verwalten));k.setAttribute("aria-description",m.name);z.append(malFreund(m.figur),neu("span","name",m.name),k);l.append(z)}
+    teile.push(l,neu("p","klein","Wenn du jemanden entfernst, gilt der alte Einladungslink nicht mehr."));
   }
-  oeffne(g.name,...teile,fehler,reihe(knopf("Fertig",schliesse)));
+  teile.push(reihe(sicherKnopf("Gruppe verlassen","Wirklich verlassen?",tue("ich/loeschen",{},schliesse)),ich.chef&&andere.length?sicherKnopf("Gruppe für alle löschen","Wirklich für alle löschen?",tue("gruppe/loeschen",{},schliesse)):null),
+    neu("p","klein",andere.length?"Beim Verlassen verschwinden dein Name und deine Punkte aus der Gruppe. Deine Spielstände bleiben."+(ich.chef?" Die Leitung bekommt, wer am längsten dabei ist.":""):"Du bist allein hier. Wenn du gehst, verschwindet auch die Gruppe. Deine Spielstände bleiben."));
+  oeffne(g.name,...teile,fehler,reihe(knopf("Fertig",schliesse,"haupt")));
 }
 
-function platzliste(g,zeilen,wert){
+/* Zeilen { m, platz, wert }. Platz 0 heißt: steht dabei, hat aber noch keinen Platz. klein: was unter dem Namen steht */
+function platzliste(g,zeilen,wert,klein=()=>""){
   const l=neu("ol","plaetze");
-  for(const z of zeilen){const e=neu("li",z.m.id===g.ich?"ich":""),p=neu("span","platz",z.platz+".");e.append(p,malFreund(z.m.figur),neu("span","name",z.m.name+(z.m.id===g.ich?" (du)":"")),neu("span","wert",wert(z)));l.append(e)}
+  for(const z of zeilen){const e=neu("li",(z.m.id===g.ich?"ich":"")+(z.platz?"":" ohne")),n=neu("span","name",z.m.name+(z.m.id===g.ich?" (du)":"")),k=klein(z);if(k)n.append(neu("small","",k));e.append(neu("span","platz",z.platz?z.platz+".":""),malFreund(z.m.figur),n,neu("span","wert",wert(z)));l.append(e)}
   return l;
 }
-const siegliste=(g,spiel)=>{const z=window.Rangliste.zusammen(g,spiel);
-  if(!z.length)return null;
-  const l=platzliste(g,z,x=>x.wert+(x.wert===1?" Sieg":" Siege"));
-  [...l.children].forEach((e,i)=>e.querySelector(".name").append(neu("small","",z[i].runden+(z[i].runden===1?" Runde":" Runden")+" mitgespielt")));return l};
-/* Einstieg in gemeinsame Runden: offene Runden der Gruppe und je Spiel ein Knopf */
-function zusammenTeile(g){
-  const w=neu("div","wahl"),offen=neu("ul","leute"),geh=(o,anker)=>{const a=neu("a","knopf");a.href=o+"/index.html#"+anker;a.onclick=()=>merke({ordner:o});return a};
-  for(const o of g?.offen||[]){if(!ZUSAMMEN[o.spiel])continue;const z=neu("li"),n=neu("span","name",o.von+" wartet auf euch"),a=geh(o.spiel,"runde="+encodeURIComponent(o.runde));
-    a.classList.add("haupt");a.textContent="Mitspielen";n.append(neu("small","",spielName(o.spiel)+", "+(o.anzahl===1?"eine Person":o.anzahl+" Leute")+" da"));z.append(n,a);offen.append(z)}
-  for(const [o,was] of Object.entries(ZUSAMMEN)){const a=geh(o,"zusammen"),n=neu("span","",spielName(o));n.append(neu("small","",was));a.classList.add("spiel");a.append(n);w.append(a)}
-  return[neu("h3","","Zusammen spielen"),offen.children.length?offen:null,
-    neu("p","","Such ein Spiel aus, öffne eine Runde und schick den Link herum. Dann spielt ihr gleichzeitig, jeder am eigenen Gerät."),w].filter(Boolean);
+const zahlwort=(n,eins,viele)=>n+" "+(n===1?eins:viele);
+const spielLink=(o,text,anker="",art="")=>{const a=neu("a","knopf "+art,text);a.href=o+"/index.html"+anker;a.onclick=()=>merke({ordner:o});return a};
+/* Alles zu einem Spiel: losspielen, Bestwerte, gemeinsame Siege */
+function zeigeSpiel(o){
+  const R=window.Rangliste,g=R.aktive(),wertungen=R.stand().wertungen.filter(w=>w.spiel===o),teile=[];
+  teile.push(reihe(wertungen.length?spielLink(o,"Allein spielen","","haupt"):null,ZUSAMMEN[o]?spielLink(o,"Zusammen spielen","#zusammen",wertungen.length?"":"haupt"):null));
+  for(const w of wertungen){
+    const z=R.plaetze(g,w.id);
+    teile.push(neu("h3","",wertungen.length>1?w.name:"Bestwerte"),neu("p","klein",w.erklaerung),z.length?platzliste(g,z,x=>R.text(w,x.wert)):neu("p","","Hier ist Platz 1 noch frei."));
+  }
+  const z=R.zusammen(g,o),runden=x=>zahlwort(x.runden,"Runde","Runden");
+  if(ZUSAMMEN[o])teile.push(neu("h3","","Zusammen gespielt"),!z.length?neu("p","","Noch keine gemeinsame Runde."):
+    z.some(x=>x.wert)?platzliste(g,z,x=>zahlwort(x.wert,"Sieg","Siege"),runden):platzliste(g,z.map(x=>({...x,platz:0})),runden));
+  oeffne(spielName(o),...teile,reihe(knopf("Schließen",schliesse)));
+}
+/* Runden aus der Gruppe, bei denen man gleich einsteigen kann */
+function offeneRunden(g){
+  const l=neu("ul","leute");
+  for(const o of g.offen||[]){if(!ZUSAMMEN[o.spiel])continue;const z=neu("li"),n=neu("span","name",o.von===eigen(g).name?"Deine Runde ist noch offen":o.von+" wartet auf euch");
+    n.append(neu("small","",spielName(o.spiel)+", "+(o.anzahl===1?"eine Person":o.anzahl+" Leute")+" da"));z.append(n,spielLink(o.spiel,"Mitspielen","#runde="+encodeURIComponent(o.runde),"haupt"));l.append(z)}
+  return l.children.length?l:null;
+}
+function spielwahl(eintraege){
+  const w=neu("div","spiele");for(const [k,klein] of eintraege){const n=neu("span","",k.textContent);n.append(neu("small","",klein));k.replaceChildren(n);w.append(k)}return w;
 }
 function zeigeFreunde(){
-  const R=window.Rangliste,s=R.stand(),g=R.aktive(),blatt=$("freunde"),abdruck=JSON.stringify([s,g&&g.id,tabelle]);
+  const R=window.Rangliste,s=R.stand(),g=R.aktive(),blatt=$("freunde"),abdruck=JSON.stringify([s,g&&g.id]);
   blatt.hidden=$("zuFreunden").hidden=false;
   if(abdruck===blattAlt)return;blattAlt=abdruck; // nichts Neues: Knöpfe und Fokus in Ruhe lassen
-  const titel=neu("h2","",g?g.name:"Mit Freunden battlen");titel.id="freundeTitel";
+  const titel=neu("h2","",g?g.name:"Mit Freunden spielen");titel.id="freundeTitel";
   const daten=neu("p","klein","Gespeichert werden nur Spitzname, Figur, Punkte und Siege. Keine Anmeldung, keine Werbung.");
   $("zuFreunden").textContent=g?"Rangliste":"Mit Freunden";
   if(!g){
-    blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Alle spielen auf dem eigenen Gerät, und hier seht ihr, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),...zusammenTeile(null),neu("p","klein","Das geht auch ohne Gruppe. Mit Gruppe zählen eure Siege."),daten);
+    blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Dann seht ihr hier, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),
+      neu("h3","","Oder gleich zusammen spielen"),neu("p","","Runde öffnen, Link verschicken, los. Jeder spielt am eigenen Gerät."),spielwahl(Object.entries(ZUSAMMEN).map(([o,was])=>[spielLink(o,spielName(o),"#zusammen"),was])),daten);
     return;
   }
   const teile=[titel],fokus=document.activeElement?.dataset?.tab;
   if(s.gruppen.length>1){const w=neu("div","wahl");w.setAttribute("aria-label","Gruppe");w.setAttribute("role","group");for(const x of s.gruppen){const k=neu("button","",x.name);k.type="button";k.dataset.tab="g"+x.id;k.setAttribute("aria-pressed",x===g);k.onclick=()=>R.waehle(x.id);w.append(k)}teile.push(w)}
-  const spiele=[...new Set(s.wertungen.map(w=>w.spiel))].map(o=>s.wertungen.filter(w=>w.spiel===o)),tabs=neu("div","wahl");
-  tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Rangliste auswählen");
-  if(tabelle!=="zusammen"&&!spiele.some(w=>w[0].spiel===tabelle))tabelle="gesamt";
-  for(const [id,name] of [["gesamt","Gesamt"],["zusammen","Zusammen"],...spiele.map(w=>[w[0].spiel,w[0].titel])]){const k=neu("button","",name);k.type="button";k.dataset.tab=id;k.setAttribute("aria-pressed",id===tabelle);k.onclick=()=>{tabelle=id;zeigeFreunde()};tabs.append(k)}
-  teile.push(reihe(knopf("Freunde einladen",()=>einladen(),"haupt"),knopf("Verwalten",verwalten)),...zusammenTeile(g),neu("h3","","Rangliste"),tabs);
-  if(tabelle==="gesamt"){
-    const z=R.gesamt(g);
-    teile.push(z.length?platzliste(g,z,x=>x.wert+(x.wert===1?" Punkt":" Punkte")):neu("p","","Noch hat niemand gespielt. Such dir ein Spiel aus und leg vor!"),
-      neu("p","klein","Platz 1 bringt in jedem Spiel "+R.punkte[0]+" Punkte. Danach gibt es "+R.punkte.slice(1).join(", ")+" und für alle weiteren "+R.trost+". So zählt jedes Spiel gleich viel."));
-  }else if(tabelle==="zusammen"){
-    teile.push(siegliste(g)||neu("p","","Noch keine gemeinsame Runde. Wer holt den ersten Sieg?"),
-      neu("p","klein","Hier zählen die Siege aus gemeinsamen Runden, wenn mindestens zwei aus der Gruppe dabei waren. In der Zwickmöwe gewinnt niemand, da zählt nur das Mitspielen. „Gesamt“ und eure Bestwerte ändern sich dadurch nicht."));
-  }else for(const w of spiele.find(w=>w[0].spiel===tabelle)){
-    const z=R.plaetze(g,w.id);
-    teile.push(neu("h3","",w.name),neu("p","klein",w.erklaerung),z.length?platzliste(g,z,x=>R.text(w,x.wert)):neu("p","","Hier ist Platz 1 noch frei."));
-  }
-  if(ZUSAMMEN[tabelle]&&siegliste(g,tabelle))teile.push(neu("h3","","Zusammen gespielt"),siegliste(g,tabelle));
-  if(tabelle!=="gesamt"&&tabelle!=="zusammen"){const los=neu("a","knopf haupt","Jetzt spielen");los.href=tabelle+"/index.html";los.onclick=()=>merke({ordner:tabelle});teile.push(reihe(los))}
-  teile.push(reihe(knopf("Noch eine Gruppe gründen",gruenden)),daten);
-  blatt.replaceChildren(...teile);
+  const siege=new Map(R.zusammen(g).map(z=>[z.m,z.wert])),allein=g.mitglieder.length<2;
+  teile.push(offeneRunden(g),platzliste(g,R.gesamt(g),x=>x.platz?zahlwort(x.wert,"Punkt","Punkte"):"noch ohne Punkte",x=>siege.get(x.m)?zahlwort(siege.get(x.m),"Sieg","Siege"):""),
+    neu("p","klein",allein?"Noch bist du allein hier. Schick deinen Freunden den Link!":"Je Spiel gibt es 10 Punkte für Platz 1, danach 8, 6, 4 und 2. Eure Siege beim Zusammenspielen zählen wie ein weiteres Spiel."),
+    reihe(knopf("Freunde einladen",()=>einladen(),"haupt"),knopf("Verwalten",verwalten)),neu("h3","","Spiele"));
+  const vorn=o=>{const v=R.vorn(g,o);return!s.wertungen.some(w=>w.spiel===o)?"Nur zusammen":!v.length?"Platz 1 ist frei":v.length>1?"Gleichstand":v[0].id===g.ich?"Du liegst vorn":v[0].name+" liegt vorn"};
+  teile.push(spielwahl([...new Set([...s.wertungen.map(w=>w.spiel),...Object.keys(ZUSAMMEN)])].map(o=>{const k=knopf(spielName(o),()=>zeigeSpiel(o));k.dataset.tab=o;return[k,vorn(o)]})),daten);
+  blatt.replaceChildren(...teile.filter(Boolean));
   if(fokus)blatt.querySelector('[data-tab="'+fokus+'"]')?.focus({preventScroll:true});
 }
 $("zuFreunden").onclick=zurTafel;

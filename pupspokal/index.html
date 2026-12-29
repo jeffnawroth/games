@@ -1393,7 +1393,7 @@ function zeigeSieg(){
   tafel("tafel",ich<0?`${NAME(w)} gewinnt!`:zwei?`Spieler ${ich+1} holt den Pupspokal!`:"Du holst den Pupspokal!",
     (S.siegGrund==="applaus"?`Nach ${MAX_PAARE} Gleichständen entscheidet der Applaus der Gurken. `:"")+`Der Pupspokal geht an ${NAME(w)}. 50.000 Gurken halten sich die Nase zu und jubeln.`,[[w],[],{pokal:true}],["Nochmal!",start],["Andere Figur wählen",zumMenu]);
   tafelBild=[[w],[],{pokal:true}];
-  if(ich>=0&&!zwei){solo++;try{localStorage.setItem("pupspokal-solo",solo)}catch(e){}window.Rangliste?.runde("pupspokal",solo,$("mGo").parentNode)}
+  if(ich>=0&&!zwei){solo=Math.max(solo,window.Rangliste?.best("pupspokal")||0)+1;try{localStorage.setItem("pupspokal-solo",solo)}catch(e){}window.Rangliste?.runde("pupspokal",solo,$("mGo").parentNode)}
 }
 
 /* Was die Logik meldet, wird hier zu Ton und Ansage */

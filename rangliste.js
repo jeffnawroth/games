@@ -3,6 +3,7 @@
    Im Spiel:
      Rangliste.runde("wertung", wert, kasten)  Runde vorbei: Bestwert melden und im Element kasten den eigenen Platz zeigen
      Rangliste.merke("wertung", wert)          nur melden, zum Beispiel einen alten Rekord beim Laden
+     Rangliste.best("wertung")                 bisheriger Bestwert, auch wenn das Spiel seinen eigenen Stand verloren hat
      Rangliste.weg()                           den Platz wieder ausblenden, wenn die Tafel etwas anderes zeigt
    Wertungen stehen in server/regeln.js. Es zählt immer der Bestwert, doppelt melden schadet nicht.
 
@@ -30,6 +31,9 @@ function nimm(s){
   if(!Array.isArray(s?.gruppen))return;
   const vorher=stand.gruppen.map(g=>g.id);
   stand={gruppen:s.gruppen,wertungen:s.wertungen||[]};schreib("stand",stand.gruppen.length?stand:null);
+  for(const g of stand.gruppen){ // Hat der Browser seinen Speicher verloren, kennt der Server die eigenen Bestwerte noch
+    const meine=g.mitglieder.find(m=>m.id===g.ich)?.werte||{};for(const k in meine)behalte(k,meine[k]);
+  }
   if(stand.gruppen.some(g=>!vorher.includes(g.id)))schreib("sicher",null); // neue Gruppe: alle Bestwerte noch einmal schicken
   if(kasten)kasten.male();
   document.dispatchEvent(new Event("rangliste"));
@@ -60,17 +64,23 @@ function platziere(liste){
   for(const z of liste)z.platz=1+liste.filter(x=>x.wert>z.wert).length;
   return liste;
 }
-/* Gemeinsame Runden: Siege je Mitglied, für ein Spiel oder für alle zusammen. Eigene Wertung, zählt nicht in „Gesamt“ */
+/* Gemeinsame Runden: Siege je Mitglied, für ein Spiel oder für alle zusammen */
 const zusammen=(g,spiel)=>platziere(g.mitglieder.map(m=>{const z=Object.entries(m.zusammen||{}).filter(([s])=>!spiel||s===spiel).map(([,w])=>w);
   return{m,wert:z.reduce((n,w)=>n+w.siege,0),runden:z.reduce((n,w)=>n+w.runden,0)}}).filter(z=>z.runden));
 const plaetze=(g,id)=>platziere(g.mitglieder.filter(m=>m.werte[id]!=null).map(m=>({m,wert:m.werte[id]})));
-/* Gesamtwertung: In jedem Spiel gibt es Pokalpunkte nach Platz. Hat ein Spiel mehrere Wertungen, teilen sie sich die Punkte. */
-const FUER_PLATZ=[10,8,6,4],TROST=2;
-function gesamt(g){
-  const summe=new Map(g.mitglieder.map(m=>[m,0])),alle=stand.wertungen||[];
-  for(const w of alle){const n=alle.filter(x=>x.spiel===w.spiel).length;for(const z of plaetze(g,w.id))summe.set(z.m,summe.get(z.m)+(FUER_PLATZ[z.platz-1]??TROST)/n)}
-  return platziere([...summe].filter(([,s])=>s>0).map(([m,wert])=>({m,wert})));
+/* Punkte nach Platz: 10, 8, 6, 4, sonst 2. Hat ein Spiel mehrere Wertungen, teilen sie sich die Punkte. */
+const fuerPlatz=(liste,teiler=1)=>liste.map(z=>[z.m,([10,8,6,4][z.platz-1]??2)/teiler]);
+function summiere(g,paare){
+  const summe=new Map(g.mitglieder.map(m=>[m,0]));for(const [m,p] of paare)summe.set(m,summe.get(m)+p);
+  return platziere([...summe].map(([m,wert])=>({m,wert})));
 }
+const spielpunkte=(g,spiel)=>(stand.wertungen||[]).filter(w=>w.spiel===spiel).flatMap((w,i,alle)=>fuerPlatz(plaetze(g,w.id),alle.length));
+/* Die eine Rangliste der Gruppe: alle Spiele, dazu die gemeinsamen Siege wie ein weiteres Spiel. Alle Mitglieder stehen drin, ohne Punkte mit Platz 0. */
+function gesamt(g){
+  const spiele=[...new Set((stand.wertungen||[]).map(w=>w.spiel))],siege=zusammen(g).filter(z=>z.wert); // ohne Sieg keine Punkte, sonst wären alle Erste
+  return summiere(g,[...spiele.flatMap(s=>spielpunkte(g,s)),...fuerPlatz(siege)]).map(z=>z.wert?z:{...z,platz:0});
+}
+const vorn=(g,spiel)=>summiere(g,spielpunkte(g,spiel)).filter(z=>z.wert&&z.platz===1).map(z=>z.m);
 const aktive=()=>{const id=lies("aktiv",null);return stand.gruppen.find(g=>g.id===id)||stand.gruppen[0]||null};
 
 /* ---------- Verschicken ---------- */
@@ -136,9 +146,9 @@ addEventListener("online",()=>abgleich());
 addEventListener("pagehide",()=>{const d=lies("duell",null);if(d&&werte[d.wertung]>d.wert)schreib("duell",null)});
 abgleich();
 
-return {runde,merke,weg, // für die Spiele
+return {runde,merke,weg,best:id=>werte[id]||0, // für die Spiele
   // für die Übersicht
   laden:()=>abgleich(true),ruf:async(w,i)=>{const s=await ruf(w,i);nimm(s);if(s.gruppen)abgleich();return s},
   stand:()=>stand,aktive,waehle:id=>{schreib("aktiv",id);document.dispatchEvent(new Event("rangliste"))},
-  duell:d=>schreib("duell",d),plaetze,gesamt,zusammen,text,zahl,link,teileKnopf,punkte:FUER_PLATZ,trost:TROST};
+  duell:d=>schreib("duell",d),plaetze,gesamt,vorn,zusammen,text,zahl,link,teileKnopf};
 })();
