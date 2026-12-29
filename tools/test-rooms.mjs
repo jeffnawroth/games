@@ -34,7 +34,8 @@ async function createGroup(...names){
   for(const x of devices.slice(1)) await x.call("group/join", { code:a.groups[0].code, name:x.name, character:x.character });
   return { devices, id, remove:() => devices[0].call("group/delete", { group:id }), state:async () => (await devices[0].call("state")).groups[0] };
 }
-const startRun = async (...l) => { l[0].send({ a:"start" }); await Promise.all(l.map(x => x.until(phase("run")))); await wait(Math.max(0, l[0].room().startsAt-Date.now()+150)); };
+// Over a real network the devices learn of a change at different times, so always wait for everybody.
+const startRun = async (...l) => { await Promise.all(l.map(x => x.until(() => x.room().phase!=="run"))); l[0].send({ a:"start" }); await Promise.all(l.map(x => x.until(phase("run")))); await wait(Math.max(0, l[0].room().startsAt-Date.now()+150)); };
 
 const CASES = {
   async door(){
@@ -156,7 +157,7 @@ const CASES = {
     const a = new Device("Fee"), b = new Device("Fin"), { code } = await a.call("room/create", { game:"zwickmoewe" }), A = await a.connect(code), B = await b.connect(code);
     await startRun(A, B);
     const answer = (l, side, question=l.room().state.question) => l.send({ a:"answer", run:l.room().run, question, side });
-    answer(A,7); answer(A,1,5); answer(A,1); await B.until(() => B.room().state.answered.length);
+    answer(A,7); answer(A,1,5); answer(A,1); await Promise.all([A,B].map(l => l.until(() => l.room().state.answered.length)));
     check("Somebody else's answer stays hidden", !Object.keys(B.room().state.answers).length && A.room().state.answers[1]===1, B.room().state);
     answer(A,0); await wait(200); answer(B,1); await A.until(() => A.room().state.revealed);
     check("Revealed, the first answer counts", A.room().state.answers[1]===1 && A.room().state.answers[2]===1, A.room().state);
@@ -198,7 +199,7 @@ const CASES = {
     end(B, "tired"); end(A, "full"); end(A, "nonsense"); A.send({ a:"s", t:300, d:snapshot(7) }); B.send({ a:"s", t:300, d:[3,1,2,0] });
     check("The shark's big snapshot arrives", await C.until(() => C.messages.some(m => m.a==="s" && m.n===1 && m.d.length===142)));
     await wait(300); check("Boat, early win and nonsense end nothing", A.room().phase==="run");
-    end(A, "tired"); await C.until(phase("result")); const e = C.room().result;
+    end(A, "tired"); await Promise.all(L.map(l => l.until(phase("result")))); const e = C.room().result;
     check("All boats win together", e?.winner?.join()==="2,3" && e.rows[2].seat===1 && e.rows[2].points===7 && e.rows[2].shark && e.reason==="tired", e);
     check("Both boats have a win", A.room().seats.map(p => p.wins).join()==="0,1,1");
     await startRun(A, B, C); check("Next time somebody else is the shark", A.room().state.shark===2 && A.room().state.boats.join()==="1,3", A.room().state);
