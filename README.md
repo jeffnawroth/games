@@ -62,7 +62,7 @@ Ohne Namen malt der Befehl alle Link-Bilder neu, mit `start` nur das der Übersi
 
 ## Rangliste mit Freunden
 
-Auf der Übersicht gründet man eine Gruppe und verschickt den Einladungslink. Wer ihn öffnet, sucht sich Spitznamen und Figur aus und ist dabei, ohne Konto. Danach melden die Spiele ihre Bestwerte von selbst.
+Auf der Übersicht gründet man eine Gruppe, gibt ihr einen Namen oder nimmt den gewürfelten und verschickt den Einladungslink. Wer ihn öffnet, sucht sich Spitznamen und Figur aus und ist dabei, ohne Konto. Danach melden die Spiele ihre Bestwerte von selbst.
 
 | Spiel | Was zählt |
 |---|---|
@@ -102,8 +102,8 @@ Das `?.` ist wichtig: Ohne Internet und per Doppelklick gibt es `Rangliste` nich
 ### Wie es gebaut ist
 
 - `rangliste.js` läuft im Browser, `functions/api/[[pfad]].js` auf dem Server (Cloudflare Pages Functions), gespeichert wird in einer D1-Datenbank in der EU. Alles bleibt im kostenlosen Rahmen.
-- Gespeichert werden nur Spitzname, Figur, Punkte und die Siege aus gemeinsamen Runden. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
-- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann andere entfernen, danach gilt ein neuer Link. Verlassen kann eine Gruppe jeder, dabei wird der eigene Eintrag gelöscht. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
+- Gespeichert werden nur Gruppenname, Spitzname, Figur, Punkte und die Siege aus gemeinsamen Runden. Dazu kommt je Gerät ein zufälliges Cookie, damit man seinen Eintrag wiederfindet. Gegen zu viele Anfragen zählt der Server mit. Dafür merkt er sich von der Internetadresse nur einen Prüfwert, aus dem sie sich nicht ablesen lässt. Die erste Anfrage an einem neuen Tag löscht die alten Prüfwerte.
+- Gruppen findet man nur über ihren Link. Wer eine Gruppe leitet, kann sie umbenennen und andere entfernen. Nach dem Entfernen gilt ein neuer Link. Verlassen kann eine Gruppe jeder, dabei wird der eigene Eintrag gelöscht. Gruppen, die ein Jahr lang niemand besucht, verschwinden.
 - **Schummelsicher ist es nicht.** Der Server lehnt unmögliche Werte ab, aber wer sich auskennt, kann einen möglichen Wert erfinden. Unter Freunden reicht das.
 
 ### Auf dem eigenen Rechner ausprobieren

@@ -52,7 +52,13 @@ r=await fremd.ruf("werte",werte(w0.max));pruefe("ohne Gruppe landet nichts",r.s=
 r=await b.ruf("gruppe/ansehen",{code:g.code,wertung:w0.id,von:g.ich});pruefe("Herausforderung nennt den echten Wert",r.j.duell?.von.wert===w0.min+240,r);
 
 console.log("Rechte");
-const h=(await c.ruf("gruppe/neu",{name:"Fremd",figur:"farn"})).j.gruppen[0];
+for(const [was,gruppenname] of [["zu kurz","a"],["zu lang","a".repeat(31)],["HTML","<b>Wir</b>"],["Telefonnummer","Ruf 0171234"],["kein Text",5],["null",null]])
+  {r=await c.ruf("gruppe/neu",{name:"Fremd",figur:"farn",gruppenname});pruefe("Gruppenname "+was+" abgelehnt",r.s===400&&r.j.art==="gruppenname",r)}
+const h=(await c.ruf("gruppe/neu",{name:"Fremd",figur:"farn",gruppenname:"Klasse 4b"})).j.gruppen[0];pruefe("eigener Gruppenname beim Gründen",h?.name==="Klasse 4b",h);
+r=await a.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"  Mia &  die Bande "});pruefe("Leitung benennt die Gruppe um",r.j.gruppen?.[0].name==="Mia & die Bande",r);
+r=await b.ruf("stand");pruefe("neuer Name kommt bei allen an",r.j.gruppen[0].name==="Mia & die Bande"&&r.j.gruppen[0].code===g.code,r);
+r=await b.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"Meine"});pruefe("ohne Leitung: umbenennen geht nicht",r.s===403,r);
+r=await c.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:"Meine"});pruefe("fremde Gruppe: umbenennen geht nicht",r.s===403,r);
 r=await c.ruf("ich/loeschen",{gruppe:g.id});pruefe("fremde Gruppe: verlassen geht nicht",r.s===403,r);
 r=await c.ruf("gruppe/loeschen",{gruppe:g.id});pruefe("fremde Gruppe: löschen geht nicht",r.s===403,r);
 r=await c.ruf("mitglied/entfernen",{gruppe:h.id,id:mia.id});pruefe("Mitglied fremder Gruppe entfernen geht nicht",r.s===404,r);

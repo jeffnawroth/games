@@ -102,7 +102,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .knopf:disabled{opacity:.55;cursor:default}
 #freunde :focus-visible,.fenst :focus-visible{outline:4px solid var(--matte);outline-offset:2px}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.wahl button{font:700 16px/1.1 var(--text);color:var(--tinte);background:none;border:2px solid #23194240;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.wahl button{font:700 16px/1.1 var(--text);color:var(--tinte);background:none;border:2px solid #23194240;border-radius:12px;min-height:46px;max-width:100%;overflow-wrap:anywhere;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 .spiele{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:10px}
 .spiele .knopf{justify-content:flex-start;text-align:left;padding:9px 14px;font-size:17px;overflow-wrap:anywhere;min-width:0}.spiele small{display:block;font:15px/1.3 var(--text);color:#5b5270}
 .wahl button[aria-pressed=true]{background:var(--tinte);border-color:var(--tinte);color:var(--papier)}
@@ -135,7 +135,7 @@ h1 i{font-style:normal;display:grid;place-items:center;width:1.12em;height:1.32e
 .leute .name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
 #zuFreunden{font:900 18px/1.2 var(--rund);color:var(--papier);background:none;border:3px solid var(--papier);border-radius:16px;min-height:60px;padding:10px 20px;cursor:pointer;touch-action:manipulation;margin-left:auto}
 #zuFreunden:hover{background:#ffffff1f}
-@media (max-width:620px){#zuFreunden{width:100%;margin:-8px 0 0;order:3}.reihe .knopf{flex:1 1 auto}.plaetze li{padding:7px 4px;gap:4px 8px;grid-template-columns:1.6em 46px minmax(0,1fr) auto}.plaetze canvas{width:46px;height:46px}}
+@media (max-width:620px){.spiele .knopf{padding:9px 10px;font-size:16px}#zuFreunden{width:100%;margin:-8px 0 0;order:3}.reihe .knopf{flex:1 1 auto}.plaetze li{padding:7px 4px;gap:4px 8px;grid-template-columns:1.6em 46px minmax(0,1fr) auto}.plaetze canvas{width:46px;height:46px}}
 .hinweis{background:var(--papier);padding:20px 24px;font-size:20px;margin:0}
 .leise{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){
@@ -1317,26 +1317,40 @@ const schliesse=()=>fenst.close();
 fenst.addEventListener("close",()=>{if(/^#gruppe=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)});
 fenst.addEventListener("click",e=>{if(e.target===fenst&&!fenst.querySelector("input"))schliesse()});
 
-/* Spitzname und Figur, fürs Gründen, Beitreten und Ändern */
-function ausweis(los,senden,ich){
-  const f=neu("form"),l=neu("label","","Dein Spitzname"),zeile=neu("div","eingabe"),ein=neu("input"),fehler=neu("p","fehler"),feld=neu("fieldset"),figuren=neu("div","figuren"),ok=neu("button","knopf haupt",los);
-  ein.id="spitzname";l.htmlFor=ein.id;ein.maxLength=16;ein.autocomplete="off";ein.spellcheck=false;ein.required=true;ein.enterKeyHint="done";ein.value=ich?ich.name:"";ein.setAttribute("aria-describedby","spitzhinweis");
-  const hinweis=neu("p","klein","Bitte nicht deinen vollen Namen. Alle in der Gruppe sehen ihn.");hinweis.id="spitzhinweis";
-  zeile.append(ein,knopf("Würfeln",()=>{ein.value=waehle(["Turbo","Blubber","Pups","Glitzer","Donner","Wackel","Knatter","Zitter"])+waehle(["gurke","möwe","farn","hai","krebs","robbe","keks","rakete"])+" "+(2+Math.floor(Math.random()*98));fehler.textContent=""}));
-  feld.append(neu("legend","","Deine Figur"),figuren);
-  const dran=ich?ich.figur:waehle(FREUNDE)[0];
-  for(const [id,name] of FREUNDE){const w=neu("label"),r=neu("input");r.type="radio";r.name="figur";r.value=id;r.checked=id===dran;r.setAttribute("aria-label",name);w.append(malFreund(id,66),r);figuren.append(w)}
-  fehler.setAttribute("role","alert");ok.type="submit";
-  f.append(l,zeile,hinweis,feld,fehler,reihe(ok,knopf("Abbrechen",schliesse)));
-  f.noValidate=true;
+/* Textfeld mit Würfel */
+function wuerfelfeld(id,text,max,wert,wurf){
+  const l=neu("label","",text),zeile=neu("div","eingabe"),ein=neu("input");
+  ein.id=id;l.htmlFor=id;ein.maxLength=max;ein.autocomplete="off";ein.spellcheck=false;ein.required=true;ein.enterKeyHint="done";ein.value=wert;
+  const w=knopf("Würfeln",()=>{ein.value=wurf()});w.setAttribute("aria-label",text+" würfeln");zeile.append(ein,w);return{l,zeile,ein,text};
+}
+/* Formular zum Abschicken. felder: Art der Fehlermeldung → Textfeld, in das der Fokus dann springt */
+function formular(los,felder,inhalt,senden){
+  const f=neu("form"),fehler=neu("p","fehler"),ok=neu("button","knopf haupt",los);fehler.setAttribute("role","alert");ok.type="submit";
+  f.append(...inhalt,fehler,reihe(ok,knopf("Abbrechen",schliesse)));f.noValidate=true;f.addEventListener("click",e=>{if(e.target.closest(".eingabe .knopf"))fehler.textContent=""});
+  const melde=(text,feld)=>{ // direkt unter dem Feld, sonst sieht man sie auf kleinen Handys nicht
+    if(feld)feld.zeile.after(fehler);else f.lastChild.before(fehler);
+    fehler.textContent=text;feld?.ein.focus();
+  };
   f.onsubmit=async e=>{
     e.preventDefault();if(ok.disabled)return;
-    if([...ein.value.trim()].length<2){fehler.textContent="Der Spitzname braucht mindestens 2 Zeichen.";ein.focus();return}
+    for(const x of Object.values(felder))if([...x.ein.value.trim()].length<2)return melde("„"+x.text+"“ braucht mindestens 2 Zeichen.",x);
     ok.disabled=true;fehler.textContent="";
-    try{await senden({name:ein.value,figur:new FormData(f).get("figur")})}catch(e){fehler.textContent=meldung(e);if(e.art==="name")ein.focus()}
+    try{await senden(f)}catch(e){melde(meldung(e),felder[e.art])}
     ok.disabled=false;
   };
   return f;
+}
+const gruppenfeld=wert=>{const wurf=()=>"Die "+waehle(["Turbo","Blubber","Glitzer","Donner","Kometen","Pups","Zitter","Wackel","Raketen","Knatter"])+"-"+waehle(["Gurken","Möwen","Haie","Farne","Krebse","Robben","Eintöpfe","Drachen","Klötze","Bananen"]);
+  return wuerfelfeld("gruppenname","Name der Gruppe",30,wert??wurf(),wurf)};
+/* Spitzname und Figur, fürs Gründen, Beitreten und Ändern. Beim Gründen kommt der Name der Gruppe dazu */
+function ausweis(los,senden,ich,gruppe){
+  const name=wuerfelfeld("spitzname","Dein Spitzname",16,ich?ich.name:"",()=>waehle(["Turbo","Blubber","Pups","Glitzer","Donner","Wackel","Knatter","Zitter"])+waehle(["gurke","möwe","farn","hai","krebs","robbe","keks","rakete"])+" "+(2+Math.floor(Math.random()*98)));
+  const hinweis=neu("p","klein","Bitte nicht deinen vollen Namen. Alle in der Gruppe sehen ihn."),feld=neu("fieldset"),figuren=neu("div","figuren");hinweis.id="spitzhinweis";name.ein.setAttribute("aria-describedby",hinweis.id);name.ein.autofocus=true;
+  feld.append(neu("legend","","Deine Figur"),figuren);
+  const dran=ich?ich.figur:waehle(FREUNDE)[0];
+  for(const [id,name] of FREUNDE){const w=neu("label"),r=neu("input");r.type="radio";r.name="figur";r.value=id;r.checked=id===dran;r.setAttribute("aria-label",name);w.append(malFreund(id,66),r);figuren.append(w)}
+  return formular(los,{...(gruppe?{gruppenname:gruppe}:{}),name},[...(gruppe?[gruppe.l,gruppe.zeile]:[]),name.l,name.zeile,hinweis,feld],
+    f=>senden({name:name.ein.value,figur:new FormData(f).get("figur"),...(gruppe?{gruppenname:gruppe.ein.value}:{})}));
 }
 const meldung=e=>e.status?e.message:"Gerade keine Verbindung. Probier es gleich noch mal.";
 const eigen=g=>g.mitglieder.find(m=>m.id===g.ich);
@@ -1344,7 +1358,7 @@ const eigen=g=>g.mitglieder.find(m=>m.id===g.ich);
 function gruenden(){
   oeffne("Neue Gruppe",neu("p","","Danach bekommst du einen Link für deine Freunde."),ausweis("Gruppe gründen",async a=>{
     const s=await Rangliste.ruf("gruppe/neu",a);Rangliste.waehle(s.gruppe);einladen(true);
-  }));
+  },null,gruppenfeld()));
 }
 function einladen(frisch){
   const g=Rangliste.aktive(),k=knopf("Link verschicken",null,"haupt"),l=neu("label","","Oder selbst kopieren"),f=neu("input");
@@ -1379,6 +1393,7 @@ function verwalten(){
   const tue=(weg,inhalt,danach)=>async k=>{k.disabled=true;fehler.textContent="";try{await Rangliste.ruf(weg,{gruppe:g.id,...inhalt});danach()}catch(e){fehler.textContent=meldung(e)}k.disabled=false};
   teile.push(neu("p","","Du bist hier "+ich.name+(ich.chef?" und leitest die Gruppe.":".")),reihe(
     knopf("Name oder Figur ändern",()=>oeffne("Mein Eintrag",ausweis("Speichern",async a=>{await Rangliste.ruf("ich/aendern",{gruppe:g.id,...a});schliesse()},ich))),
+    ich.chef?knopf("Gruppe umbenennen",()=>{const n=gruppenfeld(g.name);oeffne("Gruppe umbenennen",formular("Speichern",{gruppenname:n},[n.l,n.zeile],async()=>{await Rangliste.ruf("gruppe/umbenennen",{gruppe:g.id,gruppenname:n.ein.value});schliesse()}))}):null,
     knopf("Noch eine Gruppe gründen",gruenden)));
   const andere=g.mitglieder.filter(m=>m!==ich);
   if(ich.chef&&andere.length){
@@ -1427,7 +1442,7 @@ function zeigeFreunde(){
   blatt.hidden=$("zuFreunden").hidden=false;
   if(abdruck===blattAlt)return;blattAlt=abdruck; // nichts Neues: Knöpfe und Fokus in Ruhe lassen
   const titel=neu("h2","",g?g.name:"Mit Freunden spielen");titel.id="freundeTitel";
-  const daten=neu("p","klein","Gespeichert werden nur Spitzname, Figur, Punkte und Siege. Keine Anmeldung, keine Werbung.");
+  const daten=neu("p","klein","Gespeichert werden nur Gruppenname, Spitzname, Figur, Punkte und Siege. Keine Anmeldung, keine Werbung.");
   $("zuFreunden").textContent=g?"Rangliste":"Mit Freunden";
   if(!g){
     blatt.replaceChildren(titel,neu("p","","Gründe eine Gruppe und schick deinen Freunden den Link. Dann seht ihr hier, wer vorne liegt."),reihe(knopf("Gruppe gründen",gruenden,"haupt")),

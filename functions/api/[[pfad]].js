@@ -1,9 +1,10 @@
 /* Server der Rangliste: Cloudflare Pages Function mit einer D1-Datenbank (Bindung DB).
    Wer man ist, steht in einem Cookie, den JavaScript nicht lesen kann. In der Datenbank liegt nur sein Hash. */
 import { WERTUNGEN, GRENZEN } from "../../server/regeln.js";
-import { Fehler, antwort, hash, zufall, heute, jetzt, koerper, bremse, adresse, leseSchluessel, keks, pruefeName, pruefeFigur, pruefeCode, pruefeId } from "../../server/gemeinsam.js";
+import { Fehler, antwort, hash, zufall, heute, jetzt, koerper, bremse, adresse, leseSchluessel, keks, pruefeName, pruefeGruppenname, pruefeFigur, pruefeCode, pruefeId } from "../../server/gemeinsam.js";
 
 const eins = liste => liste[crypto.getRandomValues(new Uint32Array(1))[0]%liste.length];
+/* Falls niemand einen Namen mitschickt */
 const gruppenname = () => "Die "+eins(["Turbo","Blubber","Glitzer","Donner","Kometen","Pups","Zitter","Wackel","Raketen","Knatter","Schlummer","Konfetti"])
   +"-"+eins(["Gurken","Möwen","Haie","Farne","Krebse","Robben","Eintöpfe","Schneemänner","Drachen","Klötze","Pokale","Bananen"]);
 
@@ -45,12 +46,13 @@ const nameVergeben = e => /UNIQUE constraint failed: spieler\.gruppe, spieler\.n
 /* ---------- Was man tun kann ---------- */
 const AKTIONEN = {
   async "gruppe/neu"({ db, k, geheim, wer }){
+    const gruppe = k.gruppenname===undefined ? gruppenname() : pruefeGruppenname(k.gruppenname);
     const name = pruefeName(k.name), figur = pruefeFigur(k.figur), { n } = await db.prepare("SELECT count(*) AS n FROM spieler WHERE geheim=?").bind(geheim).first();
     if(n>=GRENZEN.gruppen) throw new Fehler(409,"voll",`Mehr als ${GRENZEN.gruppen} Gruppen gehen nicht.`);
     await bremse(db, [["neu",wer,20,3600]]); // erst jetzt, damit Tippfehler im Namen nicht mitzählen
     const id = zufall(9);
     await db.batch([
-      db.prepare("INSERT INTO gruppen (id,code,name,aktiv) VALUES (?,?,?,?)").bind(id, zufall(16), gruppenname(), heute()),
+      db.prepare("INSERT INTO gruppen (id,code,name,aktiv) VALUES (?,?,?,?)").bind(id, zufall(16), gruppe, heute()),
       db.prepare("INSERT INTO spieler (id,gruppe,geheim,name,name_klein,figur,chef) VALUES (?,?,?,?,?,?,1)").bind(zufall(9), id, geheim, name, name.toLowerCase(), figur),
     ]);
     return { gruppe:id };
@@ -104,7 +106,7 @@ const AKTIONEN = {
   /* Jemanden entfernen. Der alte Einladungslink gilt danach nicht mehr, sonst wäre die Person gleich wieder da. */
   async "mitglied/entfernen"({ db, k, geheim }){
     const ich = await nurChef(db, geheim, k.gruppe), wen = pruefeId(k.id);
-    if(wen===ich.id) throw new Fehler(400,"id","Dich selbst löschst du über „Mein Eintrag“.");
+    if(wen===ich.id) throw new Fehler(400,"id","Dich selbst löschst du über „Gruppe verlassen“.");
     if(!await db.prepare("SELECT 1 FROM spieler WHERE id=? AND gruppe=?").bind(wen, ich.gruppe).first()) throw new Fehler(404,"id","Diese Person ist nicht mehr dabei.");
     await db.batch([
       db.prepare("DELETE FROM werte WHERE spieler=?").bind(wen),
@@ -112,6 +114,11 @@ const AKTIONEN = {
       db.prepare("DELETE FROM spieler WHERE id=?").bind(wen),
       db.prepare("UPDATE gruppen SET code=? WHERE id=?").bind(zufall(16), ich.gruppe),
     ]);
+    return {};
+  },
+  async "gruppe/umbenennen"({ db, k, geheim }){
+    const { gruppe } = await nurChef(db, geheim, k.gruppe);
+    await db.prepare("UPDATE gruppen SET name=? WHERE id=?").bind(pruefeGruppenname(k.gruppenname), gruppe).run();
     return {};
   },
   async "gruppe/loeschen"({ db, k, geheim }){

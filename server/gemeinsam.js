@@ -12,15 +12,17 @@ export const antwort = (inhalt, status=200, kopf={}) => new Response(JSON.string
   headers:{ "content-type":"application/json; charset=utf-8", "cache-control":"no-store", "x-content-type-options":"nosniff", ...kopf } });
 
 /* ---------- Prüfen ---------- */
-export function pruefeName(roh){
-  if(typeof roh!=="string" || roh.length>200) throw new Fehler(400,"name","Der Spitzname passt so nicht.");
+function pruefeText(roh, art, wort, max, zeichen){
+  if(typeof roh!=="string" || roh.length>200) throw new Fehler(400,art,`Der ${wort} passt so nicht.`);
   const name = roh.normalize("NFC").trim().replace(/\s+/g," "), laenge = [...name].length;
-  if(laenge<2) throw new Fehler(400,"name","Der Spitzname braucht mindestens 2 Zeichen.");
-  if(laenge>16) throw new Fehler(400,"name","Der Spitzname darf höchstens 16 Zeichen haben.");
-  if(!/^[\p{L}\p{N}][\p{L}\p{N} ._!'-]*$/u.test(name)) throw new Fehler(400,"name","Im Spitznamen gehen nur Buchstaben, Zahlen, Leerzeichen und . _ ! ' -");
-  if((name.match(/\p{N}/gu)||[]).length>4) throw new Fehler(400,"name","Bitte höchstens 4 Ziffern, damit keine Telefonnummer im Namen landet.");
+  if(laenge<2) throw new Fehler(400,art,`Der ${wort} braucht mindestens 2 Zeichen.`);
+  if(laenge>max) throw new Fehler(400,art,`Der ${wort} darf höchstens ${max} Zeichen haben.`);
+  if(!/^[\p{L}\p{N}]/u.test(name) || [...name].some(z => !/[\p{L}\p{N} ]/u.test(z) && !zeichen.includes(z))) throw new Fehler(400,art,`Im ${wort}n gehen nur Buchstaben, Zahlen, Leerzeichen und ${zeichen}`);
+  if((name.match(/\p{N}/gu)||[]).length>4) throw new Fehler(400,art,"Bitte höchstens 4 Ziffern, damit keine Telefonnummer im Namen landet.");
   return name;
 }
+export const pruefeName = roh => pruefeText(roh, "name", "Spitzname", 16, ". _ ! ' -");
+export const pruefeGruppenname = roh => pruefeText(roh, "gruppenname", "Gruppenname", 30, ". _ ! ' & -");
 export const pruefeFigur = f => { if(!FIGUREN.includes(f)) throw new Fehler(400,"figur","Diese Figur gibt es nicht."); return f; };
 export const pruefeCode = c => { if(typeof c!=="string" || !/^[\w-]{22}$/.test(c)) throw new Fehler(404,"link","Dieser Link gilt nicht mehr. Lass dir einen neuen schicken."); return c; };
 export const pruefeId = i => { if(typeof i!=="string" || !/^[\w-]{12}$/.test(i)) throw new Fehler(400,"id","Das hat nicht geklappt."); return i; };
