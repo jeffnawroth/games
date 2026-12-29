@@ -132,8 +132,9 @@ const CASES = {
     // Once more, and in the middle of it somebody deletes themselves
     await startRun(A, B); await b.call("me/delete", { group:G.id }); giveUp(B); giveUp(guest); await finish(A); await A.until(phase("result")); await wait(500);
     const s2 = await G.state(); check("A deleted member gets nothing any more", s2.members.length===2 && s2.members.find(m => m.name==="Gina").together.gurkenblitz.wins===2, s2.members);
-    for(const l of [A,B,guest]) l.send({ a:"leave" }); await wait(500);
-    check("An abandoned room disappears from the group", (await G.state()).open.length===0);
+    for(const l of [A,B,guest]) l.send({ a:"leave" });
+    let open; for(let i=0; i<20 && open!==0; i++){ await wait(250); open = (await G.state()).open.length; }
+    check("An abandoned room disappears from the group", open===0, open);
     check("Cleaned up", (await G.remove()).status===200);
   },
   async disconnect(){
@@ -167,9 +168,10 @@ const CASES = {
     const a = new Device("Ela"), b = new Device("Eli"), { code } = await a.call("room/create", { game:"pupspokal" }), A = await a.connect(code), B = await b.connect(code);
     A.send({ a:"options", options:{ length:0 } }); await startRun(A, B);
     const state = l => l.room().state, bySeat = seat => seat===1 ? A : B, act = (l, m) => l.send({ run:l.room().run, turn:state(l).turn, ...m });
-    act(A, { a:"character", i:4 }); act(B, { a:"character", i:4 }); await A.until(() => state(A).locked && state(A).fig[2]!==4);
+    act(A, { a:"character", i:4 }); await B.until(() => state(B).fig[1]===4); act(B, { a:"character", i:4 }); await A.until(() => state(A).locked && state(A).fig[2]!==4);
     check("A character is taken only once", state(A).fig[1]===4 && state(A).fig[2]!==4, state(A).fig);
     for(let n=0; n<8; n++){ // 1 always scores; 2 also scores in the first three rounds, then no more
+      await B.until(() => state(B).turn===state(A).turn && !state(B).revealed); // over a real network B learns of the next shot later than A
       const s = state(A), S = bySeat(s.shooter), T = bySeat(s.keeper), goal = s.shooter===1 || s.round<3;
       if(!n){
         act(T, { a:"shot", aim:.5, power:.5 }); act(S, { a:"dive", dive:1 }); act(S, { a:"shot", aim:9, power:.5 }); act(S, { a:"shot", aim:.5, power:.5, turn:3 }); await wait(200);

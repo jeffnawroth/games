@@ -13,6 +13,7 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.room = ctx.storage.kv.get("room") || null;
     this.buckets = new WeakMap(); this.snapshots = new Map(); this.lastHeard = new WeakMap();
+    this.announced = Promise.resolve();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping","pong"));
   }
 
@@ -187,14 +188,17 @@ export class Room extends DurableObject {
       if(ok) this.broadcast({ a:"booked", run:b.run.split(":")[1]|0 });
     }
   }
-  /* Show the room as open in the group. If that fails, only the link works. */
+  /* Show the room as open in the group. If that fails, only the link works.
+     One update after the other: if they overtook each other, a room everybody has left would still look open. */
   announce(closed){
     const r = this.room; if(!r.group) return;
     const count = r.seats.filter(p => p.online).length, hostName = r.seats.find(p => p.seat===r.host)?.name || "";
-    this.ctx.waitUntil((closed ? this.env.DB.prepare("DELETE FROM open_rooms WHERE room=?").bind(r.code)
+    const update = closed ? this.env.DB.prepare("DELETE FROM open_rooms WHERE room=?").bind(r.code)
       : this.env.DB.prepare(`INSERT INTO open_rooms (room,group_id,game,host,count,expires_at) SELECT ?1,id,?3,?4,?5,?6 FROM groups WHERE id=?2
           ON CONFLICT(room) DO UPDATE SET game=excluded.game, host=excluded.host, count=excluded.count, expires_at=excluded.expires_at`)
-        .bind(r.code, r.group, r.game, hostName, count, nowSeconds()+7200)).run().catch(e => console.error("Open rooms:", e?.message)));
+        .bind(r.code, r.group, r.game, hostName, count, nowSeconds()+7200);
+    this.announced = this.announced.then(() => update.run()).catch(e => console.error("Open rooms:", e?.message));
+    this.ctx.waitUntil(this.announced);
   }
 
   /* ---------- Coming and going ---------- */
